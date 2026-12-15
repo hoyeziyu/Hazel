@@ -1,0 +1,18 @@
+Prefab:
+  - Entity: 10069443060331666480
+    TagComponent:
+      Tag: LavaDeadlyTile
+    Parent: 0
+    Children: []
+    PrefabComponent:
+      Prefab: 20402389245123987122
+      Entity: 10069443060331666480
+    TransformComponent:
+      Translation: [0, 0, 0]
+      Rotation: [0, 0, 0]
+      Scale: [1, 1, 1]
+    StaticMeshComponent:
+      StaticMesh: 18402389245123987316
+      Material: 19402389245123987103
+      Color: [1, 0.12, 0.05, 1]
+      Visible: true

@@ -29,6 +29,8 @@
 | M16 | NativeScript 增强 | ✅ 完成 | [module-16-nativescript.md](./module-16-nativescript.md) |
 | M17 | miniaudio 基础 | ✅ 完成 | [module-17-miniaudio.md](./module-17-miniaudio.md) |
 | M18 | AnimationGraph 缩小版 | ✅ 完成 | [module-18-animation.md](./module-18-animation.md) |
+| M19–M22 | Runtime / SoundBank / Play-from-Pack | ✅ 完成 | [ROADMAP.md](./ROADMAP.md) |
+| M23 | LD51 关卡壳（Phase M：原版 A–Z） | ✅ 本阶段完成 | [module-23-ld51-shell.md](./module-23-ld51-shell.md) |
 
 完整路线见 [ROADMAP.md](./ROADMAP.md)。
 

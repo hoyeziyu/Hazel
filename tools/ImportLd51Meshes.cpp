@@ -26,6 +26,11 @@ namespace {
 		{ "Axe.gltf", "Axe", 17402389245123987309ull, 18402389245123987310ull },
 		{ "GrassTile.gltf", "GrassTileLd51", 17402389245123987311ull, 18402389245123987312ull },
 		{ "LavaTile.gltf", "LavaTileLd51", 17402389245123987313ull, 18402389245123987314ull },
+		{ "LavaTile_Deadly.gltf", "LavaTileDeadly", 17402389245123987315ull, 18402389245123987316ull },
+		{ "Ocean.gltf", "OceanLd51", 17402389245123987317ull, 18402389245123987318ull },
+		{ "Ocean_Deadly.gltf", "OceanDeadlyLd51", 17402389245123987319ull, 18402389245123987320ull },
+		{ "DesertTile.gltf", "DesertTileLd51", 17402389245123987321ull, 18402389245123987322ull },
+		{ "Desert_Deadly.gltf", "DesertDeadlyLd51", 17402389245123987323ull, 18402389245123987324ull },
 	};
 
 	bool WriteTextFile(const std::filesystem::path& path, const std::string& contents)

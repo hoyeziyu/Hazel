@@ -25,6 +25,11 @@ namespace LD51
 		public Prefab LevelContainer = null!;
 		public Prefab SpikesTile = null!;
 		public Prefab LavaTile = null!;
+		public Prefab LavaDeadlyTile = null!;
+		public Prefab OceanTile = null!;
+		public Prefab OceanDeadlyTile = null!;
+		public Prefab DesertTile = null!;
+		public Prefab DesertDeadlyTile = null!;
 		public Prefab PressurePlateItem = null!;
 		public Prefab BridgeUpDownItem = null!;
 		public Prefab BridgeLeftRightItem = null!;
@@ -72,7 +77,11 @@ namespace LD51
 			m_TilePrefabs[TileType.Grass] = GrassTile;
 			m_TilePrefabs[TileType.Spikes] = SpikesTile;
 			m_TilePrefabs[TileType.Lava] = LavaTile;
-			m_TilePrefabs[TileType.LavaDeadly] = LavaTile;
+			m_TilePrefabs[TileType.LavaDeadly] = LavaDeadlyTile;
+			m_TilePrefabs[TileType.Ocean] = OceanTile;
+			m_TilePrefabs[TileType.OceanDeadly] = OceanDeadlyTile;
+			m_TilePrefabs[TileType.Desert] = DesertTile;
+			m_TilePrefabs[TileType.DesertDeadly] = DesertDeadlyTile;
 			m_ItemPrefabs[ItemType.Goal] = GoalItem;
 			m_ItemPrefabs[ItemType.PressurePlate] = PressurePlateItem;
 			m_ItemPrefabs[ItemType.BridgeUpDown] = BridgeUpDownItem;
@@ -549,7 +558,12 @@ namespace LD51
 					TrapType trap = level.Traps[x, y];
 					Entity? trapEntity = null;
 					if (trap != TrapType.None)
+					{
 						trapEntity = tileEntity.InstantiateChild(AxeTrapItem, Vector3.Zero);
+						// HazelGame uses a second prefab (AxeTrapRotated) for the up/down blade.
+						if (trapEntity != null && trap == TrapType.AxeUpDown)
+							trapEntity.Rotation = new Vector3(0, Mathf.PI * 0.5f, 0);
+					}
 
 					bool bridgeOpen = !IsBridgeItem(item);
 					var tileData = new TileData

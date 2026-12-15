@@ -41,6 +41,21 @@ Entities:
         - Name: LavaTile
           Type: Prefab
           Value: 20402389245123987117
+        - Name: LavaDeadlyTile
+          Type: Prefab
+          Value: 20402389245123987122
+        - Name: OceanTile
+          Type: Prefab
+          Value: 20402389245123987123
+        - Name: OceanDeadlyTile
+          Type: Prefab
+          Value: 20402389245123987124
+        - Name: DesertTile
+          Type: Prefab
+          Value: 20402389245123987125
+        - Name: DesertDeadlyTile
+          Type: Prefab
+          Value: 20402389245123987126
         - Name: PressurePlateItem
           Type: Prefab
           Value: 20402389245123987118

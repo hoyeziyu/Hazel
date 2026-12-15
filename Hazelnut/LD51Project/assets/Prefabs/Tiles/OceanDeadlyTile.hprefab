@@ -1,0 +1,18 @@
+Prefab:
+  - Entity: 10069443060331666482
+    TagComponent:
+      Tag: OceanDeadlyTile
+    Parent: 0
+    Children: []
+    PrefabComponent:
+      Prefab: 20402389245123987124
+      Entity: 10069443060331666482
+    TransformComponent:
+      Translation: [0, 0, 0]
+      Rotation: [0, 0, 0]
+      Scale: [1, 1, 1]
+    StaticMeshComponent:
+      StaticMesh: 18402389245123987320
+      Material: 19402389245123987103
+      Color: [0.05, 0.2, 0.55, 1]
+      Visible: true

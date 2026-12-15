@@ -65,6 +65,36 @@ Assets:
   - Handle: 18402389245123987314
     FilePath: meshes/LavaTileLd51.hsm
     Type: StaticMesh
+  - Handle: 17402389245123987315
+    FilePath: meshes/LavaTileDeadly.hmesh
+    Type: MeshSource
+  - Handle: 18402389245123987316
+    FilePath: meshes/LavaTileDeadly.hsm
+    Type: StaticMesh
+  - Handle: 17402389245123987317
+    FilePath: meshes/OceanLd51.hmesh
+    Type: MeshSource
+  - Handle: 18402389245123987318
+    FilePath: meshes/OceanLd51.hsm
+    Type: StaticMesh
+  - Handle: 17402389245123987319
+    FilePath: meshes/OceanDeadlyLd51.hmesh
+    Type: MeshSource
+  - Handle: 18402389245123987320
+    FilePath: meshes/OceanDeadlyLd51.hsm
+    Type: StaticMesh
+  - Handle: 17402389245123987321
+    FilePath: meshes/DesertTileLd51.hmesh
+    Type: MeshSource
+  - Handle: 18402389245123987322
+    FilePath: meshes/DesertTileLd51.hsm
+    Type: StaticMesh
+  - Handle: 17402389245123987323
+    FilePath: meshes/DesertDeadlyLd51.hmesh
+    Type: MeshSource
+  - Handle: 18402389245123987324
+    FilePath: meshes/DesertDeadlyLd51.hsm
+    Type: StaticMesh
   - Handle: 11402389245123987105
     FilePath: Audio/Configs/SC_Click.hsoundc
     Type: SoundConfig
@@ -91,6 +121,21 @@ Assets:
     Type: Prefab
   - Handle: 20402389245123987117
     FilePath: Prefabs/Tiles/LavaTile.hprefab
+    Type: Prefab
+  - Handle: 20402389245123987122
+    FilePath: Prefabs/Tiles/LavaDeadlyTile.hprefab
+    Type: Prefab
+  - Handle: 20402389245123987123
+    FilePath: Prefabs/Tiles/OceanTile.hprefab
+    Type: Prefab
+  - Handle: 20402389245123987124
+    FilePath: Prefabs/Tiles/OceanDeadlyTile.hprefab
+    Type: Prefab
+  - Handle: 20402389245123987125
+    FilePath: Prefabs/Tiles/DesertTile.hprefab
+    Type: Prefab
+  - Handle: 20402389245123987126
+    FilePath: Prefabs/Tiles/DesertDeadlyTile.hprefab
     Type: Prefab
   - Handle: 20402389245123987118
     FilePath: Prefabs/Items/PressurePlateItem.hprefab

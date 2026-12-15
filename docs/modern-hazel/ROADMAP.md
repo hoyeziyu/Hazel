@@ -53,7 +53,7 @@
 
 | 模块 | 游戏 | 说明 | 状态 | 笔记 |
 |------|------|------|------|------|
-| M23 | LD51 Dichotomy Shell | 层级 + Prefab 树（Phase A） | ✅ | [module-23-ld51-shell.md](./module-23-ld51-shell.md) |
+| M23 | LD51 Dichotomy Shell | 原版 A–Z 关卡 + 海洋/沙漠地块（Phase M） | ✅ | [module-23-ld51-shell.md](./module-23-ld51-shell.md) |
 
 ---
 

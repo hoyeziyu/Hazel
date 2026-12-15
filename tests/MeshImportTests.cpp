@@ -64,3 +64,18 @@ TEST(MeshImportTest, Ld51TileFlatObjImports)
 	EXPECT_GE(mesh->GetPositions().size(), 4u);
 	EXPECT_GE(mesh->GetIndices().size(), 3u);
 }
+
+TEST(MeshImportTest, Ld51OceanGltfImports)
+{
+	const std::filesystem::path gltfPath =
+		std::filesystem::path(HAZEL_REPO_ROOT) / "Hazelnut/LD51Project/assets/models/ld51/Ocean.gltf";
+
+	if (!std::filesystem::exists(gltfPath))
+		GTEST_SKIP() << "LD51 Ocean.gltf not found";
+
+	Hazel::AssimpMeshImporter importer(gltfPath);
+	Hazel::Ref<Hazel::MeshSource> mesh = importer.ImportToMeshSource();
+	ASSERT_TRUE(mesh);
+	EXPECT_GE(mesh->GetPositions().size(), 4u);
+	EXPECT_GE(mesh->GetIndices().size(), 3u);
+}
