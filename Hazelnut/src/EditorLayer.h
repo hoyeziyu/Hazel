@@ -27,7 +27,7 @@ namespace Hazel {
 	class EditorLayer : public Layer
 	{
 	public:
-		EditorLayer();
+		EditorLayer(const std::filesystem::path& startupProject = {}, bool playOnStart = false);
 		virtual ~EditorLayer() = default;
 		virtual void OnAttach() override;
 		virtual void OnDetach() override;
@@ -80,6 +80,9 @@ namespace Hazel {
 		void SyncScriptStorageAfterReload();
 		void CheckScriptAssemblyHotReload();
 		void TryOpenStartupProject();
+
+		std::filesystem::path m_StartupProject;
+		bool m_PlayOnStart = false;
 
 		std::string m_AssetPackStatus;
 		std::optional<std::filesystem::file_time_type> m_ScriptDllWriteTime;

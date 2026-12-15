@@ -5,6 +5,7 @@
 #include "Hazel/Scene/Entity.h"
 
 #include <memory>
+#include <unordered_set>
 
 namespace Hazel {
 
@@ -31,6 +32,7 @@ namespace Hazel {
 
 	private:
 		Entity CreatePrefabFromEntity(Entity entity);
+		std::unordered_set<AssetHandle> GetAssetList(bool recursive, std::unordered_set<AssetHandle>& visited);
 
 	private:
 		Ref<Scene> m_Scene;

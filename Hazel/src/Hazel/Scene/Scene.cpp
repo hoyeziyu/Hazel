@@ -922,6 +922,55 @@ namespace Hazel {
 			}
 		}
 
+		{
+			auto view = m_Registry.view<SkinnedMeshComponent>();
+			for (auto entity : view)
+			{
+				const auto& mesh = view.get<SkinnedMeshComponent>(entity);
+				if (mesh.StaticMesh && (uint64_t)mesh.StaticMesh != 0)
+					result.insert(mesh.StaticMesh);
+				if (mesh.Material && (uint64_t)mesh.Material != 0)
+					result.insert(mesh.Material);
+			}
+		}
+
+		{
+			auto view = m_Registry.view<AnimationComponent>();
+			for (auto entity : view)
+			{
+				const auto& animation = view.get<AnimationComponent>(entity);
+				if (animation.AnimationController && (uint64_t)animation.AnimationController != 0)
+					result.insert(animation.AnimationController);
+			}
+		}
+
+		for (const auto& [entityID, entityStorage] : m_ScriptStorage.EntityStorage)
+		{
+			(void)entityID;
+			for (const auto& [fieldID, fieldStorage] : entityStorage.Fields)
+			{
+				(void)fieldID;
+				if (fieldStorage.GetType() != DataType::Prefab)
+					continue;
+
+				if (fieldStorage.IsArray())
+				{
+					for (uint64_t i = 0; i < fieldStorage.GetLength(); ++i)
+					{
+						const UUID value = fieldStorage.GetValue<UUID>((uint32_t)i);
+						if ((uint64_t)value != 0)
+							result.insert(value);
+					}
+				}
+				else
+				{
+					const UUID value = fieldStorage.GetValue<UUID>();
+					if ((uint64_t)value != 0)
+						result.insert(value);
+				}
+			}
+		}
+
 		return result;
 	}
 

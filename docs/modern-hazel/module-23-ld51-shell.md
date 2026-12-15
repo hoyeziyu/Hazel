@@ -121,10 +121,21 @@ cd build\msvc-debug; ctest -C Debug --output-on-failure
 cmake --build --preset=debug --target ImportLd51Meshes hazel-engine HazelTests Hazelnut
 .\bin\Debug-windows-x86_64\Tools\ImportLd51Meshes.exe
 ctest -C Debug --test-dir build\msvc-debug --output-on-failure
-.\bin\Debug-windows-x86_64\Hazelnut\Hazelnut.exe Hazelnut\LD51Project\LD51.hzproj
+.\bin\Debug-windows-x86_64\Hazelnut\Hazelnut.exe E:\project\cherno\Hazel\Hazelnut\LD51Project\LD51.hzproj --play
 ```
 
+工作目录要在 `Hazelnut.exe` 旁边。`--play` 会打开工程并进入 Play。没有这个参数时，以前的命令行路径会被丢掉，编辑器仍打开 SampleProject。
+
 Play 后走路应播放 Move。斧子在格子上方来回摆，而不是左右平移。
+
+### 真机上修过的四件事
+
+1. `dotnet build` 的输出路径如果以 `\` 结尾，cmd 会把后面的引号吃掉，脚本编译失败。`FormatBuildCommand` 改用正斜杠。
+2. `SC_Click` 指向的 `click.wav` 没进 LD51 资源表，AssetPack 因此要求 SoundBank，Play 直接中止。已补上 wav 和注册项。
+3. `System.Drawing.Common` 不会自动进 Coral 的程序集目录。脚本工程打开 `CopyLocalLockFileAssemblies`，编译后把依赖 dll 复制到 `DotNet`。
+4. Prefab Handle `2040…` 和棋盘格材质 `1940…` 都大于 `uint64` 上限。`strtoull` 会饱和成 `18446744073709551615`，于是所有地块引用变成同一个非法句柄，关卡生成为 0 块。场景和 Prefab 已改成资源表里放得进 `uint64` 的 Handle；超出范围的数字现在读成 0，并打一条警告。
+5. 脚本字段里的 Prefab、蒙皮网格和动画控制器原先不进 AssetPack。Play 里 `GetAsset` 找不到容器 Prefab。补进 `Scene::GetAssetList` 之后，Prefab 自己的 Handle 又会把依赖扫描递归死。`GetAssetList` 现在记下已经走过的 Prefab。
+6. 贴图打进 AssetPack 时多写了 8 字节长度，读出来的开头不是 PNG。`WriteBuffer(..., false)` 只写文件字节，`PackedSize` 就是图片大小。
 
 玩家网格脚底在原点，身高约 0.64，所以场景里缩放是 1、高度是 0。30 根骨骼，低于着色器 100 根的上限。导入还看到第三条剪辑 `Player.001`，控制器里只用 Move（循环）和 Teleport（不循环）。
 
@@ -132,7 +143,8 @@ Play 后走路应播放 Move。斧子在格子上方来回摆，而不是左右�
 
 | 项 | 结果 |
 |----|------|
-| `ctest` 43 项 | 全部通过，合计 4.54s |
+| `ctest` 46 项 | 全部通过，合计 5.24s |
+| 真机 `Hazelnut.exe LD51.hzproj --play` | 窗口保持打开，进入 Play，关卡生成 121 块 |
 | 草地 Albedo 路径测试 | 0.08s |
 | 无骨骼实体的蒙皮矩阵测试 | 0.08s |
 | 12 个地块 glTF + 玩家 | 约 1s。玩家 672 顶点、30 骨、3 段动画 |

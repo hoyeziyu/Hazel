@@ -12,9 +12,11 @@ namespace Hazel {
 		spdlog::set_pattern("%^[%T] %n: %v%$");
 		s_CoreLogger = spdlog::stdout_color_mt("Hazel");
 		s_CoreLogger->set_level(spdlog::level::trace);
+		s_CoreLogger->flush_on(spdlog::level::info);
 
 		s_ClientLogger = spdlog::stdout_color_mt("App");
 		s_ClientLogger->set_level(spdlog::level::trace);
+		s_ClientLogger->flush_on(spdlog::level::info);
 	}
 
 	void Log::InitHeadless() {

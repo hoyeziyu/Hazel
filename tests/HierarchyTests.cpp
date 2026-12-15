@@ -103,7 +103,7 @@ Prefab:
     Parent: 0
     Children: []
     PrefabComponent:
-      Prefab: 20402389245123987110
+      Prefab: 10073871233871827440
       Entity: 10069443060331666450
     TransformComponent:
       Translation: [0, 0, 0]
@@ -111,7 +111,7 @@ Prefab:
       Scale: [1, 1, 1]
     StaticMeshComponent:
       StaticMesh: 18402389245123987102
-      Material: 19402389245123987103
+      Material: 10284500264619022055
       Color: [0.2, 0.8, 0.2, 1]
       Visible: true
 )";

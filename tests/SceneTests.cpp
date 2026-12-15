@@ -43,6 +43,27 @@ TEST(SceneTest, DestroyEntityDoesNotBreakScene)
 	EXPECT_EQ(another.GetComponent<Hazel::TagComponent>().Tag, "Next");
 }
 
+TEST(SceneTest, AssetListIncludesScriptPrefabAndSkinnedMesh)
+{
+	auto scene = Hazel::CreateRef<Hazel::Scene>();
+	Hazel::Entity entity = scene->CreateEntity("Level");
+	auto& mesh = entity.AddComponent<Hazel::SkinnedMeshComponent>();
+	mesh.StaticMesh = 18402389245123987326ull;
+	mesh.Material = 10284500264619022055ull;
+	entity.AddComponent<Hazel::AnimationComponent>().AnimationController = 17402389245123987330ull;
+
+	const Hazel::UUID prefabHandle = 10073871233871827440ull;
+	Hazel::Buffer value = Hazel::Buffer::Copy(&prefabHandle, sizeof(prefabHandle));
+	scene->GetScriptStorage().SetFieldStorage(entity.GetUUID(), 1, "GrassTile", Hazel::DataType::Prefab, value);
+	value.Release();
+
+	const auto assets = scene->GetAssetList();
+	EXPECT_NE(assets.find(mesh.StaticMesh), assets.end());
+	EXPECT_NE(assets.find(mesh.Material), assets.end());
+	EXPECT_NE(assets.find(Hazel::UUID(17402389245123987330ull)), assets.end());
+	EXPECT_NE(assets.find(prefabHandle), assets.end());
+}
+
 TEST(SceneTest, CopyToCopiesPrimaryCamera)
 {
 	Hazel::Scene editorScene;
@@ -116,6 +137,45 @@ TEST(SceneSerializerTest, TextComponentSerializeRoundTrip)
 	EXPECT_EQ(loadedText.Text, "GOAL");
 	EXPECT_FLOAT_EQ(loadedText.Color.r, 1.0f);
 	EXPECT_FLOAT_EQ(loadedText.OffsetY, 0.8f);
+
+	std::error_code ec;
+	std::filesystem::remove(path, ec);
+}
+
+TEST(SceneSerializerTest, OverflowingHandleReadsAsZero)
+{
+	const std::filesystem::path path =
+		std::filesystem::temp_directory_path() / "hazel_overflow_handle_test.yaml";
+	{
+		std::ofstream out(path);
+		out << R"(Scene: Overflow
+Entities:
+  - Entity: 42
+    TagComponent:
+      Tag: Quad
+    Parent: 0
+    Children: []
+    TransformComponent:
+      Translation: [0, 0, 0]
+      Rotation: [0, 0, 0]
+      Scale: [1, 1, 1]
+    StaticMeshComponent:
+      StaticMesh: 18402389245123987102
+      Material: 19402389245123987103
+      Color: [1, 1, 1, 1]
+      Visible: true
+)";
+	}
+
+	auto scene = Hazel::CreateRef<Hazel::Scene>();
+	Hazel::SceneSerializer reader(scene);
+	ASSERT_TRUE(reader.Deserialize(path.string()));
+
+	Hazel::Entity entity = scene->TryGetEntityWithTag("Quad");
+	ASSERT_TRUE(entity);
+	ASSERT_TRUE(entity.HasComponent<Hazel::StaticMeshComponent>());
+	EXPECT_EQ((uint64_t)entity.GetComponent<Hazel::StaticMeshComponent>().StaticMesh, 18402389245123987102ull);
+	EXPECT_EQ((uint64_t)entity.GetComponent<Hazel::StaticMeshComponent>().Material, 0ull);
 
 	std::error_code ec;
 	std::filesystem::remove(path, ec);

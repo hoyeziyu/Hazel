@@ -1,77 +1,103 @@
-Scene:
-  Name: LD51 Prototype
+Scene: Untitled
 Entities:
   - Entity: 16876354252294603916
     TagComponent:
       Tag: LevelManager
     Parent: 0
+    Children:
+      []
     TransformComponent:
       Translation: [0, 0, 0]
       Rotation: [0, 0, 0]
       Scale: [1, 1, 1]
     AudioComponent:
       SoundConfig: 11402389245123987105
-      Volume: 1.0
+      FilePath: ""
+      Volume: 1
       PlayOnAwake: false
       Loop: false
     ScriptComponent:
+      ScriptID: 1851850050
       ScriptName: LD51.LevelManager
       Fields:
-        - Name: EmptyTile
+        - ID: 2204014927
+          Name: EmptyTile
           Type: Prefab
-          Value: 20402389245123987111
-        - Name: GrassTile
+          Value: 15688398611157929060
+        - ID: 3551890450
+          Name: GrassTile
           Type: Prefab
-          Value: 20402389245123987110
-        - Name: GoalItem
+          Value: 10073871233871827440
+        - ID: 2370722664
+          Name: m_CameraEntity
+          Type: Entity
+          Value: 0
+        - ID: 1767580756
+          Name: GoalItem
           Type: Prefab
-          Value: 20402389245123987112
-        - Name: SandboxTile
+          Value: 8687205575402761657
+        - ID: 3374943223
+          Name: LevelContainer
           Type: Prefab
-          Value: 20402389245123987115
-        - Name: SectionContainer
+          Value: 6425646051055987530
+        - ID: 2033516790
+          Name: LavaTile
           Type: Prefab
-          Value: 20402389245123987113
-        - Name: LevelContainer
+          Value: 2796146214977983302
+        - ID: 1335128729
+          Name: SandboxTile
           Type: Prefab
-          Value: 20402389245123987114
-        - Name: SpikesTile
+          Value: 3691540112888372414
+        - ID: 1555413070
+          Name: SectionContainer
           Type: Prefab
-          Value: 20402389245123987116
-        - Name: LavaTile
+          Value: 17457419893418433504
+        - ID: 3087550165
+          Name: LavaDeadlyTile
           Type: Prefab
-          Value: 20402389245123987117
-        - Name: LavaDeadlyTile
+          Value: 1199961102381154757
+        - ID: 1891431937
+          Name: BridgeUpDownItem
           Type: Prefab
-          Value: 20402389245123987122
-        - Name: OceanTile
+          Value: 6720549087845206235
+        - ID: 777278041
+          Name: SpikesTile
           Type: Prefab
-          Value: 20402389245123987123
-        - Name: OceanDeadlyTile
+          Value: 13944264068955012208
+        - ID: 2886740310
+          Name: OceanTile
           Type: Prefab
-          Value: 20402389245123987124
-        - Name: DesertTile
+          Value: 3771533246669055379
+        - ID: 3585878901
+          Name: OceanDeadlyTile
           Type: Prefab
-          Value: 20402389245123987125
-        - Name: DesertDeadlyTile
+          Value: 18375214248616958961
+        - ID: 641203359
+          Name: DesertTile
           Type: Prefab
-          Value: 20402389245123987126
-        - Name: PressurePlateItem
+          Value: 12095189332420561562
+        - ID: 1932088
+          Name: DesertDeadlyTile
           Type: Prefab
-          Value: 20402389245123987118
-        - Name: BridgeUpDownItem
+          Value: 15562888034036814216
+        - ID: 900037690
+          Name: PressurePlateItem
           Type: Prefab
-          Value: 20402389245123987119
-        - Name: BridgeLeftRightItem
+          Value: 2307076010383860461
+        - ID: 3458169875
+          Name: BridgeLeftRightItem
           Type: Prefab
-          Value: 20402389245123987120
-        - Name: AxeTrapItem
+          Value: 4139058284564971976
+        - ID: 4036784728
+          Name: AxeTrapItem
           Type: Prefab
-          Value: 20402389245123987121
+          Value: 16402389245123987121
   - Entity: 16876354252294603917
     TagComponent:
       Tag: Camera
     Parent: 0
+    Children:
+      []
     TransformComponent:
       Translation: [0, 18, 16]
       Rotation: [-0.8, 0, 0]
@@ -91,6 +117,8 @@ Entities:
     TagComponent:
       Tag: Sun
     Parent: 0
+    Children:
+      []
     TransformComponent:
       Translation: [0, 10, 0]
       Rotation: [0.6, 0.8, 0]
@@ -102,69 +130,101 @@ Entities:
     TagComponent:
       Tag: Player
     Parent: 0
+    Children:
+      []
     TransformComponent:
       Translation: [0, 0, -5]
       Rotation: [0, 0, 0]
       Scale: [1, 1, 1]
-    SkinnedMeshComponent:
-      StaticMesh: 18402389245123987326
-      Material: 19402389245123987103
-      Color: [0.75, 0.85, 1, 1]
-      Visible: true
     AnimationComponent:
       AnimationController: 17402389245123987330
-      BoneEntities: []
+      BoneEntities:
+        []
       EnableAnimation: true
       PlaybackSpeed: 1
       StateIndex: 0
       AnimationTime: 0
       IsAnimationPlaying: false
+    SkinnedMeshComponent:
+      StaticMesh: 18402389245123987326
+      Material: 10284500264619022055
+      Color: [0.75, 0.85, 1, 1]
+      Visible: true
+      BoneEntities:
+        []
     ScriptComponent:
+      ScriptID: 1298788410
       ScriptName: LD51.Player
       Fields:
-        - Name: PlayerReplicatorEntity
+        - ID: 2658724961
+          Name: PlayerReplicatorEntity
           Type: Entity
           Value: 16876354252294603921
+        - ID: 1810074092
+          Name: MovementTime
+          Type: Float
+          Value: 4
   - Entity: 16876354252294603921
     TagComponent:
       Tag: PlayerReplicator
     Parent: 0
+    Children:
+      []
     TransformComponent:
       Translation: [0, 0, 5]
       Rotation: [0, 0, 0]
       Scale: [1, 1, 1]
-    SkinnedMeshComponent:
-      StaticMesh: 18402389245123987326
-      Material: 19402389245123987103
-      Color: [1, 0.55, 0.45, 1]
-      Visible: true
     AnimationComponent:
       AnimationController: 17402389245123987330
-      BoneEntities: []
+      BoneEntities:
+        []
       EnableAnimation: true
       PlaybackSpeed: 1
       StateIndex: 0
       AnimationTime: 0
       IsAnimationPlaying: false
+    SkinnedMeshComponent:
+      StaticMesh: 18402389245123987326
+      Material: 10284500264619022055
+      Color: [1, 0.55, 0.45, 1]
+      Visible: true
+      BoneEntities:
+        []
     ScriptComponent:
+      ScriptID: 3726083217
       ScriptName: LD51.PlayerReplicator
+      Fields:
+        - ID: 1123500861
+          Name: MovementTime
+          Type: Float
+          Value: 4
   - Entity: 16876354252294603922
     TagComponent:
       Tag: TimeManager
     Parent: 0
+    Children:
+      []
     TransformComponent:
       Translation: [0, 0, 0]
       Rotation: [0, 0, 0]
       Scale: [1, 1, 1]
     ScriptComponent:
+      ScriptID: 1261868839
       ScriptName: LD51.TimeManager
       Fields:
-        - Name: CameraEntity
+        - ID: 4057290291
+          Name: CameraEntity
           Type: Entity
           Value: 16876354252294603917
-        - Name: PlayerEntity
+        - ID: 408624413
+          Name: PlayerEntity
           Type: Entity
           Value: 16876354252294603920
-        - Name: PlayerReplicatorEntity
+        - ID: 786481850
+          Name: PlayerReplicatorEntity
           Type: Entity
           Value: 16876354252294603921
+        - ID: 2401998345
+          Name: RoundDuration
+          Type: Float
+          Value: 10

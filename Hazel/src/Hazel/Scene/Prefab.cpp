@@ -11,6 +11,8 @@
 
 #include <yaml-cpp/yaml.h>
 
+#include <vector>
+
 #include "SceneSerializer.h"
 
 namespace Hazel {
@@ -66,22 +68,35 @@ namespace Hazel {
 
 	std::unordered_set<AssetHandle> Prefab::GetAssetList(bool recursive)
 	{
+		std::unordered_set<AssetHandle> visited;
+		return GetAssetList(recursive, visited);
+	}
+
+	std::unordered_set<AssetHandle> Prefab::GetAssetList(bool recursive, std::unordered_set<AssetHandle>& visited)
+	{
+		if ((uint64_t)Handle != 0 && !visited.insert(Handle).second)
+			return {};
+
 		std::unordered_set<AssetHandle> prefabAssetList = m_Scene->GetAssetList();
+		if ((uint64_t)Handle != 0)
+			prefabAssetList.erase(Handle);
+
 		if (!recursive)
 			return prefabAssetList;
 
+		std::vector<AssetHandle> nestedPrefabs;
 		for (AssetHandle handle : prefabAssetList)
 		{
-			if (!AssetManager::IsAssetHandleValid(handle))
-				continue;
+			if (AssetManager::IsAssetHandleValid(handle) && AssetManager::GetAssetType(handle) == AssetType::Prefab)
+				nestedPrefabs.push_back(handle);
+		}
 
-			if (AssetManager::GetAssetType(handle) == AssetType::Prefab)
+		for (AssetHandle handle : nestedPrefabs)
+		{
+			if (auto prefab = AssetManager::GetAsset<Prefab>(handle))
 			{
-				if (auto prefab = AssetManager::GetAsset<Prefab>(handle))
-				{
-					auto childAssets = prefab->GetAssetList(true);
-					prefabAssetList.insert(childAssets.begin(), childAssets.end());
-				}
+				auto childAssets = prefab->GetAssetList(true, visited);
+				prefabAssetList.insert(childAssets.begin(), childAssets.end());
 			}
 		}
 

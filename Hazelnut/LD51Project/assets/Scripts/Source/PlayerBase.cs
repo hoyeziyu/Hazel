@@ -6,7 +6,7 @@ namespace LD51
 {
 	public class PlayerBase : Entity
 	{
-		public static readonly float MyEpsilon = 0.1f;
+		private const float MyEpsilon = 0.1f;
 
 		public float MovementTime = 4.0f;
 

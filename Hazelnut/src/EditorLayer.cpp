@@ -119,8 +119,8 @@ namespace Hazel {
 
 	}
 
-	EditorLayer::EditorLayer()
-		: Layer("EditorLayer"), m_EditorCamera(45.0f, 1280.0f, 720.0f, 0.1f, 1000.0f)
+	EditorLayer::EditorLayer(const std::filesystem::path& startupProject, bool playOnStart)
+		: Layer("EditorLayer"), m_EditorCamera(45.0f, 1280.0f, 720.0f, 0.1f, 1000.0f), m_StartupProject(startupProject), m_PlayOnStart(playOnStart)
 	{
 	}
 
@@ -878,9 +878,21 @@ namespace Hazel {
 
 	void EditorLayer::TryOpenStartupProject()
 	{
-		const auto startupProject = Project::GetRuntimeDirectory() / "SampleProject" / "Sample.hzproj";
-		if (std::filesystem::exists(startupProject))
-			OpenProject(startupProject);
+		std::filesystem::path startupProject = m_StartupProject;
+		if (startupProject.empty())
+			startupProject = Project::GetRuntimeDirectory() / "SampleProject" / "Sample.hzproj";
+		else if (!startupProject.is_absolute())
+			startupProject = std::filesystem::absolute(startupProject);
+
+		if (!std::filesystem::exists(startupProject))
+		{
+			HZ_CORE_ERROR("Startup project not found: {}", startupProject.string());
+			return;
+		}
+
+		OpenProject(startupProject);
+		if (m_PlayOnStart)
+			OnScenePlay();
 	}
 
 	void EditorLayer::CreateProject()

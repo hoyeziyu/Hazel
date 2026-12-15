@@ -5,7 +5,7 @@ Prefab:
     Parent: 0
     Children: []
     PrefabComponent:
-      Prefab: 20402389245123987116
+      Prefab: 13944264068955012208
       Entity: 10069443060331666451
     TransformComponent:
       Translation: [0, 0, 0]

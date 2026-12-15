@@ -207,8 +207,8 @@ namespace Hazel {
 		Buffer fileData = ReadFileBytes(Project::GetActiveAssetManager()->GetFileSystemPath(metadata));
 
 		outInfo.Offset = stream.GetStreamPosition();
-		stream.WriteBuffer(fileData);
-		outInfo.Size = stream.GetStreamPosition() - outInfo.Offset;
+		stream.WriteBuffer(fileData, false);
+		outInfo.Size = fileData.Size;
 		fileData.Release();
 		return true;
 	}
@@ -936,8 +936,8 @@ namespace Hazel {
 		Buffer fileData = ReadFileBytes(Project::GetActiveAssetManager()->GetFileSystemPath(metadata));
 
 		outInfo.Offset = stream.GetStreamPosition();
-		stream.WriteBuffer(fileData);
-		outInfo.Size = stream.GetStreamPosition() - outInfo.Offset;
+		stream.WriteBuffer(fileData, false);
+		outInfo.Size = fileData.Size;
 		fileData.Release();
 		return true;
 	}

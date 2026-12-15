@@ -12,6 +12,9 @@
 #include "Hazel/Asset/StaticMesh.h"
 #include "Hazel/Asset/MaterialAsset.h"
 #include "Hazel/Asset/SoundConfigAsset.h"
+#include "Hazel/Asset/AnimationAsset.h"
+#include "Hazel/Asset/AnimationControllerAsset.h"
+#include "Hazel/Asset/SkeletonAsset.h"
 #include "Hazel/Audio/AudioEngine.h"
 
 #include <chrono>
@@ -177,6 +180,35 @@ namespace Hazel {
 					{
 						if ((uint64_t)staticMesh->GetMeshSource() != 0)
 							sceneAssetList.insert(staticMesh->GetMeshSource());
+					}
+				}
+				else if (AssetManager::GetAssetType(assetHandle) == AssetType::AnimationController)
+				{
+					if (auto controller = AssetManager::GetAsset<AnimationControllerAsset>(assetHandle))
+					{
+						if ((uint64_t)controller->GetSkeletonAsset() != 0)
+							sceneAssetList.insert(controller->GetSkeletonAsset());
+						for (const auto& state : controller->GetStates())
+						{
+							if ((uint64_t)state.AnimationAsset != 0)
+								sceneAssetList.insert(state.AnimationAsset);
+						}
+					}
+				}
+				else if (AssetManager::GetAssetType(assetHandle) == AssetType::Skeleton)
+				{
+					if (auto skeleton = AssetManager::GetAsset<SkeletonAsset>(assetHandle))
+					{
+						if ((uint64_t)skeleton->GetMeshSource() != 0)
+							sceneAssetList.insert(skeleton->GetMeshSource());
+					}
+				}
+				else if (AssetManager::GetAssetType(assetHandle) == AssetType::Animation)
+				{
+					if (auto animation = AssetManager::GetAsset<AnimationAsset>(assetHandle))
+					{
+						if ((uint64_t)animation->GetSkeletonSource() != 0)
+							sceneAssetList.insert(animation->GetSkeletonSource());
 					}
 				}
 				else if (AssetManager::GetAssetType(assetHandle) == AssetType::Material)

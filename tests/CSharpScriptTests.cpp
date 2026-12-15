@@ -9,8 +9,20 @@
 #include "Hazel/Scene/Components.h"
 #include "Hazel/Scene/SceneSerializer.h"
 #include "Hazel/Script/ScriptEntityStorage.hpp"
+#include "Hazel/Script/ScriptBuilder.h"
 
 #include <yaml-cpp/yaml.h>
+
+TEST(CSharpScriptTest, DotnetBuildCommandKeepsQuotedPaths)
+{
+	const std::string command = Hazel::ScriptBuilder::FormatBuildCommand(
+		"E:/proj/LD51.csproj",
+		"E:/proj/assets/Scripts/Binaries");
+
+	EXPECT_NE(command.find("-p:OutputPath=\"E:/proj/assets/Scripts/Binaries/\""), std::string::npos);
+	EXPECT_NE(command.find("-p:IntermediateOutputPath=\"E:/proj/assets/Scripts/Binaries/Intermediates/\""), std::string::npos);
+	EXPECT_EQ(command.find('\\'), std::string::npos);
+}
 
 TEST(CSharpScriptTest, ScriptIDHashIsStable)
 {
