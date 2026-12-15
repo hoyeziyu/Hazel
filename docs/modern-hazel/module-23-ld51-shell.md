@@ -1,60 +1,65 @@
 # M23 — LD51 Dichotomy Shell
 
-> 阶段 K：TextComponent 编辑器预览、LD51 简易网格、字母关卡画廊。
+> 阶段 L：HazelGame glTF 网格、TextComponent OffsetY Gizmo、A–Z 字母关卡集。
 
 ---
 
-## Phase A–J
+## Phase A–K
 
-见 git 历史：`ebca7e1` → `37bb2c7`。
+见 git 历史：`ebca7e1` → `b10835f`。
 
 ---
 
-## Phase K（本提交）
+## Phase L（本提交）
 
 | 项 | 说明 |
 |----|------|
-| TextComponent 编辑器预览 | Edit 模式视口投影世界标签（与 Play 一致） |
-| 简易网格 | `TileFlat`（平面地块）、`GoalGem`（八面体）；OBJ 源文件供 Content Browser 导入 |
-| 字母关卡 | `D.png` / `S.png` / `E.png` |
-| LevelGallery | 按 **N** 循环切换关卡；HUD 第 6 行显示关卡名 |
+| HazelGame glTF 导入 | Bridge / SpikeTile / Goal / PressurePlate / Axe / GrassTile / LavaTile |
+| `ImportLd51Meshes` 工具 | `bin/.../Tools/ImportLd51Meshes.exe` |
+| TextComponent Gizmo | Edit 模式选中实体：黄线 + 圆点拖拽 **OffsetY** |
+| A–Z 关卡 | 26 字母 PNG；`LevelGallery` 按字母序；**N** 切换 |
 
-### 关卡说明
+### 网格来源
 
-| 关卡 | 内容 |
+模型自 `HazelGame/LD51-main/Assets/Models/` 复制至 `assets/models/ld51/`，经 Assimp 导入为 `.hmesh/.hsm`。仍使用 Checkerboard 材质 + Color 着色。
+
+### 关卡模式（index % 6）
+
+| 模式 | 内容 |
 |------|------|
-| **D** | 单列 Plate + BridgeUpDown + Goal（入门） |
-| **S** | 十字 Spikes + Goal |
-| **E** | Plate + Axe + BridgeLeftRight + Goal |
-| BridgeUpDown / DualMechanisms / … | Phase I–J 谜题 |
+| 0 | Goal 入门 |
+| 1 | Plate + BridgeUpDown |
+| 2 | 十字 Spikes |
+| 3 | Plate + Axe + BridgeLeftRight |
+| 4 | 双列 Plate + BridgeLeftRight |
+| 5 | Lava + Spikes 混合 |
+
+D / S / E 保留 Phase K 手工关卡。
 
 ### 操作
 
 | 键 | 功能 |
 |----|------|
 | W/A/S/D | 沙盒移动 |
-| **N** | 下一关卡（画廊循环） |
-| F | 慢动作 |
-| Space | 揭示相邻地块（调试） |
+| **N** | 下一字母关卡 (A→Z 循环) |
+| Edit 视口 | 选中 TextComponent 实体，拖拽黄色圆点调 OffsetY |
 
 ### 验证
 
 ```powershell
-cmake --build --preset=debug --target hazel-engine HazelTests Hazelnut
-dotnet build Hazelnut/LD51Project/assets/Scripts/LD51.csproj -c Debug
+cmake --build --preset=debug --target ImportLd51Meshes hazel-engine HazelTests Hazelnut
+.\bin\Debug-windows-x86_64\Tools\ImportLd51Meshes.exe
 cd build\msvc-debug; ctest -C Debug --output-on-failure
 .\bin\Debug-windows-x86_64\Hazelnut\Hazelnut.exe Hazelnut\LD51Project\LD51.hzproj
 ```
 
-Edit 模式打开带 TextComponent 的 Prefab 即可看到标签预览。
-
 ---
 
-## Phase L（后续）
+## Phase M（后续）
 
-- 从 HazelGame 导入 glTF（Bridge、SpikeTile 等）
-- TextComponent 编辑器 Gizmo / 拖拽 OffsetY
-- 完整 26 字母关卡集
+- glTF 材质 / 贴图管线
+- 原版 LD51 关卡 PNG 精确还原
+- Player / Replicator 模型与动画
 
 ---
 

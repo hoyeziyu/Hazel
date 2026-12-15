@@ -465,6 +465,57 @@ namespace Hazel {
 		}
 
 		Entity selectedEntity = m_SceneHierarchyPanel.GetSelectedEntity();
+		if (m_SceneState == SceneState::Edit && selectedEntity && selectedEntity.HasComponent<TextComponent>() && selectedEntity.HasComponent<TransformComponent>())
+		{
+			auto& text = selectedEntity.GetComponent<TextComponent>();
+			auto& transform = selectedEntity.GetComponent<TransformComponent>();
+			glm::vec3 anchor = transform.Translation;
+			glm::vec3 labelPos = anchor + glm::vec3(0.0f, text.OffsetY, 0.0f);
+
+			ImDrawList* drawList = ImGui::GetWindowDrawList();
+			const ImVec2 imageMin = ImGui::GetItemRectMin();
+			const ImVec2 imageMax = ImGui::GetItemRectMax();
+			const float viewportWidth = imageMax.x - imageMin.x;
+			const float viewportHeight = imageMax.y - imageMin.y;
+			const glm::mat4 viewProjection = m_EditorCamera.GetProjectionMatrix() * m_EditorCamera.GetViewMatrix();
+
+			auto projectToScreen = [&](const glm::vec3& worldPos, ImVec2& outScreen) -> bool {
+				glm::vec4 clip = viewProjection * glm::vec4(worldPos, 1.0f);
+				if (clip.w <= 0.0f)
+					return false;
+
+				glm::vec3 ndc = glm::vec3(clip) / clip.w;
+				outScreen.x = imageMin.x + (ndc.x * 0.5f + 0.5f) * viewportWidth;
+				outScreen.y = imageMin.y + (1.0f - (ndc.y * 0.5f + 0.5f)) * viewportHeight;
+				return true;
+			};
+
+			ImVec2 anchorScreen{};
+			ImVec2 handleScreen{};
+			if (projectToScreen(anchor, anchorScreen) && projectToScreen(labelPos, handleScreen))
+			{
+				drawList->AddLine(anchorScreen, handleScreen, IM_COL32(255, 220, 80, 180), 2.0f);
+
+				const float handleRadius = 7.0f;
+				drawList->AddCircleFilled(handleScreen, handleRadius, IM_COL32(255, 220, 80, 255));
+				drawList->AddCircle(handleScreen, handleRadius, IM_COL32(20, 20, 20, 255), 0, 1.5f);
+
+				const ImVec2 mouse = ImGui::GetMousePos();
+				const float dx = mouse.x - handleScreen.x;
+				const float dy = mouse.y - handleScreen.y;
+				const float distSq = dx * dx + dy * dy;
+
+				if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && distSq <= (handleRadius + 4.0f) * (handleRadius + 4.0f) && m_ViewportHovered)
+					m_TextOffsetDragging = true;
+
+				if (!ImGui::IsMouseDown(ImGuiMouseButton_Left))
+					m_TextOffsetDragging = false;
+
+				if (m_TextOffsetDragging)
+					text.OffsetY -= ImGui::GetIO().MouseDelta.y * 0.02f;
+			}
+		}
+
 		if (m_SceneState == SceneState::Edit && selectedEntity && m_GizmoType != -1)
 		{
 			ImGuizmo::SetOrthographic(false);

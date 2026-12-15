@@ -30,18 +30,9 @@ namespace LD51
 		public Prefab BridgeLeftRightItem = null!;
 		public Prefab AxeTrapItem = null!;
 
-		public string[] LevelGallery =
-		{
-			"assets/Levels/D.png",
-			"assets/Levels/S.png",
-			"assets/Levels/E.png",
-			"assets/Levels/BridgeUpDown.png",
-			"assets/Levels/DualMechanisms.png",
-			"assets/Levels/TrapsAndBridges.png",
-			"assets/Levels/Starter.png",
-		};
+		public string[] LevelGallery = BuildLetterGallery();
 
-		public string LevelFile = "assets/Levels/D.png";
+		public string LevelFile = "assets/Levels/A.png";
 
 		public Entity m_CameraEntity = null!;
 		public AudioComponent AC = null!;
@@ -59,6 +50,14 @@ namespace LD51
 		private int m_LevelIndex;
 		private float m_TrapTimer;
 		private readonly List<TileAnimationInfo> m_TilesToAnimate = new List<TileAnimationInfo>();
+
+		private static string[] BuildLetterGallery()
+		{
+			var gallery = new string[26];
+			for (int i = 0; i < 26; i++)
+				gallery[i] = $"assets/Levels/{(char)('A' + i)}.png";
+			return gallery;
+		}
 
 		protected override void OnCreate()
 		{

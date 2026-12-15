@@ -23,6 +23,48 @@ Assets:
   - Handle: 18402389245123987204
     FilePath: meshes/GoalGem.hsm
     Type: StaticMesh
+  - Handle: 17402389245123987301
+    FilePath: meshes/Bridge.hmesh
+    Type: MeshSource
+  - Handle: 18402389245123987302
+    FilePath: meshes/Bridge.hsm
+    Type: StaticMesh
+  - Handle: 17402389245123987303
+    FilePath: meshes/SpikeTile.hmesh
+    Type: MeshSource
+  - Handle: 18402389245123987304
+    FilePath: meshes/SpikeTile.hsm
+    Type: StaticMesh
+  - Handle: 17402389245123987305
+    FilePath: meshes/GoalLd51.hmesh
+    Type: MeshSource
+  - Handle: 18402389245123987306
+    FilePath: meshes/GoalLd51.hsm
+    Type: StaticMesh
+  - Handle: 17402389245123987307
+    FilePath: meshes/PressurePlate.hmesh
+    Type: MeshSource
+  - Handle: 18402389245123987308
+    FilePath: meshes/PressurePlate.hsm
+    Type: StaticMesh
+  - Handle: 17402389245123987309
+    FilePath: meshes/Axe.hmesh
+    Type: MeshSource
+  - Handle: 18402389245123987310
+    FilePath: meshes/Axe.hsm
+    Type: StaticMesh
+  - Handle: 17402389245123987311
+    FilePath: meshes/GrassTileLd51.hmesh
+    Type: MeshSource
+  - Handle: 18402389245123987312
+    FilePath: meshes/GrassTileLd51.hsm
+    Type: StaticMesh
+  - Handle: 17402389245123987313
+    FilePath: meshes/LavaTileLd51.hmesh
+    Type: MeshSource
+  - Handle: 18402389245123987314
+    FilePath: meshes/LavaTileLd51.hsm
+    Type: StaticMesh
   - Handle: 11402389245123987105
     FilePath: Audio/Configs/SC_Click.hsoundc
     Type: SoundConfig
