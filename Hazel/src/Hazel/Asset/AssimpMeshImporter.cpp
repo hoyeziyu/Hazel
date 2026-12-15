@@ -7,6 +7,10 @@
 #include <assimp/postprocess.h>
 #include <assimp/scene.h>
 
+#include <cctype>
+#include <string>
+#include <vector>
+
 namespace Hazel {
 
 	namespace {
@@ -178,6 +182,72 @@ namespace Hazel {
 		}
 
 		return meshSource;
+	}
+
+	std::filesystem::path AssimpMeshImporter::FindAlbedoTexture() const
+	{
+		Assimp::Importer importer;
+		const aiScene* scene = importer.ReadFile(m_Path.string(), aiProcess_Triangulate);
+		if (!scene)
+			return {};
+
+		std::vector<std::filesystem::path> candidates;
+		for (unsigned materialIndex = 0; materialIndex < scene->mNumMaterials; ++materialIndex)
+		{
+			const aiMaterial* material = scene->mMaterials[materialIndex];
+			if (!material)
+				continue;
+
+			for (int type = aiTextureType_NONE; type <= aiTextureType_UNKNOWN; ++type)
+			{
+				const auto textureType = static_cast<aiTextureType>(type);
+				const unsigned count = material->GetTextureCount(textureType);
+				for (unsigned index = 0; index < count; ++index)
+				{
+					aiString texturePath;
+					if (material->GetTexture(textureType, index, &texturePath) != AI_SUCCESS)
+						continue;
+					if (texturePath.length == 0 || texturePath.data[0] == '*')
+						continue;
+
+					const std::filesystem::path candidate = m_Path.parent_path() / texturePath.C_Str();
+					if (std::filesystem::exists(candidate))
+						candidates.push_back(candidate);
+				}
+			}
+		}
+
+		auto lowered = [](std::filesystem::path path) {
+			std::string name = path.filename().string();
+			for (char& c : name)
+				c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+			return name;
+		};
+		auto contains = [](const std::string& value, const char* token) {
+			return value.find(token) != std::string::npos;
+		};
+		auto rank = [&](const std::filesystem::path& path) {
+			const std::string name = lowered(path);
+			if (contains(name, "albedo") || contains(name, "basecolor") || contains(name, "base_color") || contains(name, "diffuse"))
+				return 0;
+			if (contains(name, "normal") || contains(name, "rough") || contains(name, "metal"))
+				return 2;
+			return 1;
+		};
+
+		std::filesystem::path best;
+		int bestRank = 99;
+		for (const std::filesystem::path& candidate : candidates)
+		{
+			const int candidateRank = rank(candidate);
+			if (candidateRank < bestRank)
+			{
+				bestRank = candidateRank;
+				best = candidate;
+			}
+		}
+
+		return bestRank <= 1 ? best : std::filesystem::path{};
 	}
 
 }

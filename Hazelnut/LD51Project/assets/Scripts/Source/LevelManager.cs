@@ -391,7 +391,6 @@ namespace LD51
 				return;
 
 			m_TrapTimer += ts;
-			bool trapActive = ((int)(m_TrapTimer / 2.0f) % 2) == 0;
 
 			foreach (var kvp in m_Section.Tiles)
 			{
@@ -399,21 +398,24 @@ namespace LD51
 				if (tile.TrapType == TrapType.None)
 					continue;
 
-				tile.TrapActive = trapActive;
 				UpdateTrapVisual(tile);
 			}
 		}
 
-		private static void UpdateTrapVisual(TileData tile)
+		// HazelGame AxeRotator: rest orientation times a swing around local X, angle = (pi/2) * sin(time).
+		private void UpdateTrapVisual(TileData tile)
 		{
 			if (tile.TrapEntity == null)
 				return;
 
-			float swing = tile.TrapActive ? 0.0f : 0.45f;
-			if (tile.TrapType == TrapType.AxeLeftRight)
-				tile.TrapEntity.Translation = new Vector3(swing, 0.85f, 0);
-			else if (tile.TrapType == TrapType.AxeUpDown)
-				tile.TrapEntity.Translation = new Vector3(0, 0.85f, swing);
+			float phase = Mathf.Sin(m_TrapTimer);
+			tile.TrapActive = phase > 0.15f;
+
+			float swing = phase * Mathf.PIonTwo;
+			tile.TrapEntity.Translation = new Vector3(0, 0.85f, 0);
+			tile.TrapEntity.Rotation = tile.TrapType == TrapType.AxeUpDown
+				? new Vector3(0, Mathf.PIonTwo, swing)
+				: new Vector3(swing, 0, 0);
 		}
 
 		private TileData? GetTileAt(Vector3 position)
@@ -591,7 +593,7 @@ namespace LD51
 
 			m_TrapTimer = 0.0f;
 			UpdateBridgeHudLine();
-			HUD.SetLine(4, "Axe: alternating");
+			HUD.SetLine(4, "Axe: swinging");
 		}
 	}
 }

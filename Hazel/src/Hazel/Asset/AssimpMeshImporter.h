@@ -13,6 +13,9 @@ namespace Hazel {
 
 		Ref<MeshSource> ImportToMeshSource() const;
 
+		// First on-disk base-color image next to the source model. Empty if the mesh has no external albedo.
+		std::filesystem::path FindAlbedoTexture() const;
+
 	private:
 		std::filesystem::path m_Path;
 	};

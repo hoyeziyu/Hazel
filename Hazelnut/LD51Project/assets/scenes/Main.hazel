@@ -103,14 +103,22 @@ Entities:
       Tag: Player
     Parent: 0
     TransformComponent:
-      Translation: [0, 0.5, -5]
+      Translation: [0, 0, -5]
       Rotation: [0, 0, 0]
-      Scale: [0.6, 0.6, 0.6]
-    StaticMeshComponent:
-      StaticMesh: 18402389245123987102
+      Scale: [1, 1, 1]
+    SkinnedMeshComponent:
+      StaticMesh: 18402389245123987326
       Material: 19402389245123987103
-      Color: [0.2, 0.4, 1, 1]
+      Color: [0.75, 0.85, 1, 1]
       Visible: true
+    AnimationComponent:
+      AnimationController: 17402389245123987330
+      BoneEntities: []
+      EnableAnimation: true
+      PlaybackSpeed: 1
+      StateIndex: 0
+      AnimationTime: 0
+      IsAnimationPlaying: false
     ScriptComponent:
       ScriptName: LD51.Player
       Fields:
@@ -122,14 +130,22 @@ Entities:
       Tag: PlayerReplicator
     Parent: 0
     TransformComponent:
-      Translation: [0, 0.5, 5]
+      Translation: [0, 0, 5]
       Rotation: [0, 0, 0]
-      Scale: [0.6, 0.6, 0.6]
-    StaticMeshComponent:
-      StaticMesh: 18402389245123987102
+      Scale: [1, 1, 1]
+    SkinnedMeshComponent:
+      StaticMesh: 18402389245123987326
       Material: 19402389245123987103
-      Color: [1, 0.3, 0.2, 1]
+      Color: [1, 0.55, 0.45, 1]
       Visible: true
+    AnimationComponent:
+      AnimationController: 17402389245123987330
+      BoneEntities: []
+      EnableAnimation: true
+      PlaybackSpeed: 1
+      StateIndex: 0
+      AnimationTime: 0
+      IsAnimationPlaying: false
     ScriptComponent:
       ScriptName: LD51.PlayerReplicator
   - Entity: 16876354252294603922

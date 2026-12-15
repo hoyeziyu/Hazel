@@ -14,7 +14,7 @@ Prefab:
       Scale: [1, 1, 1]
     StaticMeshComponent:
       StaticMesh: 18402389245123987302
-      Material: 19402389245123987103
+      Material: 16402389245123987601
       Color: [1, 1, 1, 1]
       Visible: true
     TextComponent:

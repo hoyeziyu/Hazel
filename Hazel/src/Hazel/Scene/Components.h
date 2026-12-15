@@ -12,6 +12,7 @@
 #include "SceneCamera.h"
 #include "ScriptableEntity.h"
 #include "Hazel/Script/CSharpObject.h"
+#include "Hazel/Animation/AnimationClip.h"
 
 namespace Hazel {
 
@@ -216,6 +217,10 @@ namespace Hazel {
 		bool IsAnimationPlaying = false;
 		bool EnableRootMotion = false;
 		AssetHandle RootMotionTarget = 0;
+
+		// Sampled this frame. Not serialized. Used when the mesh has no bone entities.
+		AnimationPose RuntimePose;
+		bool HasRuntimePose = false;
 
 		AnimationComponent() = default;
 		AnimationComponent(const AnimationComponent& other) = default;

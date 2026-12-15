@@ -13,8 +13,8 @@ Prefab:
       Scale: [1, 1, 1]
     StaticMeshComponent:
       StaticMesh: 18402389245123987308
-      Material: 19402389245123987103
-      Color: [0.3, 0.5, 1, 1]
+      Material: 16402389245123987604
+      Color: [1, 1, 1, 1]
       Visible: true
     TextComponent:
       Text: PLATE

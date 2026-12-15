@@ -149,3 +149,90 @@ Assets:
   - Handle: 20402389245123987121
     FilePath: Prefabs/Items/AxeTrapItem.hprefab
     Type: Prefab
+  - Handle: 16402389245123987601
+    FilePath: materials/Bridge.hmaterial
+    Type: Material
+  - Handle: 16402389245123987701
+    FilePath: models/ld51/Bridge_Albedo.png
+    Type: Texture
+  - Handle: 16402389245123987602
+    FilePath: materials/SpikeTile.hmaterial
+    Type: Material
+  - Handle: 16402389245123987702
+    FilePath: models/ld51/SpikeTile_Albedo.png
+    Type: Texture
+  - Handle: 16402389245123987603
+    FilePath: materials/GoalLd51.hmaterial
+    Type: Material
+  - Handle: 16402389245123987703
+    FilePath: models/ld51/Goal_Albedo.png
+    Type: Texture
+  - Handle: 16402389245123987604
+    FilePath: materials/PressurePlate.hmaterial
+    Type: Material
+  - Handle: 16402389245123987605
+    FilePath: materials/Axe.hmaterial
+    Type: Material
+  - Handle: 16402389245123987705
+    FilePath: models/ld51/Albedo.png
+    Type: Texture
+  - Handle: 16402389245123987606
+    FilePath: materials/GrassTileLd51.hmaterial
+    Type: Material
+  - Handle: 16402389245123987706
+    FilePath: models/ld51/GrassTile_Albedo.png
+    Type: Texture
+  - Handle: 16402389245123987607
+    FilePath: materials/LavaTileLd51.hmaterial
+    Type: Material
+  - Handle: 16402389245123987707
+    FilePath: models/ld51/LavaTile_Albedo.png
+    Type: Texture
+  - Handle: 16402389245123987608
+    FilePath: materials/LavaTileDeadly.hmaterial
+    Type: Material
+  - Handle: 16402389245123987708
+    FilePath: models/ld51/LavaTile_Deadly_Albedo.png
+    Type: Texture
+  - Handle: 16402389245123987609
+    FilePath: materials/OceanLd51.hmaterial
+    Type: Material
+  - Handle: 16402389245123987709
+    FilePath: models/ld51/WaterTile_Albedo.png
+    Type: Texture
+  - Handle: 16402389245123987610
+    FilePath: materials/OceanDeadlyLd51.hmaterial
+    Type: Material
+  - Handle: 16402389245123987710
+    FilePath: models/ld51/WaterTile_Deadly_Albedo.png
+    Type: Texture
+  - Handle: 16402389245123987611
+    FilePath: materials/DesertTileLd51.hmaterial
+    Type: Material
+  - Handle: 16402389245123987711
+    FilePath: models/ld51/Untitled_Albedo.png
+    Type: Texture
+  - Handle: 16402389245123987612
+    FilePath: materials/DesertDeadlyLd51.hmaterial
+    Type: Material
+  - Handle: 16402389245123987712
+    FilePath: models/ld51/DesertCactus_Deadly_Albedo.png
+    Type: Texture
+  - Handle: 17402389245123987325
+    FilePath: meshes/PlayerLd51.hmesh
+    Type: MeshSource
+  - Handle: 18402389245123987326
+    FilePath: meshes/PlayerLd51.hsm
+    Type: StaticMesh
+  - Handle: 17402389245123987327
+    FilePath: animations/PlayerLd51.hskel
+    Type: Skeleton
+  - Handle: 17402389245123987328
+    FilePath: animations/PlayerMove.hanim
+    Type: Animation
+  - Handle: 17402389245123987329
+    FilePath: animations/PlayerTeleport.hanim
+    Type: Animation
+  - Handle: 17402389245123987330
+    FilePath: animations/Player.hanimc
+    Type: AnimationController

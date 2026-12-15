@@ -79,3 +79,16 @@ TEST(MeshImportTest, Ld51OceanGltfImports)
 	EXPECT_GE(mesh->GetPositions().size(), 4u);
 	EXPECT_GE(mesh->GetIndices().size(), 3u);
 }
+
+TEST(MeshImportTest, Ld51GrassTileExposesAlbedoTexture)
+{
+	const std::filesystem::path gltfPath =
+		std::filesystem::path(HAZEL_REPO_ROOT) / "Hazelnut/LD51Project/assets/models/ld51/GrassTile.gltf";
+
+	if (!std::filesystem::exists(gltfPath))
+		GTEST_SKIP() << "LD51 GrassTile.gltf not found";
+
+	Hazel::AssimpMeshImporter importer(gltfPath);
+	const std::filesystem::path albedo = importer.FindAlbedoTexture();
+	EXPECT_EQ(albedo.filename(), "GrassTile_Albedo.png");
+}

@@ -1,0 +1,11 @@
+AnimationController:
+  SkeletonAsset: 17402389245123987327
+  States:
+    - Name: Move
+      AnimationAsset: 17402389245123987328
+      AnimationIndex: 0
+      Loop: true
+    - Name: Teleport
+      AnimationAsset: 17402389245123987329
+      AnimationIndex: 1
+      Loop: false

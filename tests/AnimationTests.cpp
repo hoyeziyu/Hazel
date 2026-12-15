@@ -1,9 +1,13 @@
 #include <gtest/gtest.h>
 
+#include "Hazel/Core/Log.h"
 #include "Hazel/Core/Core.h"
 #include "Hazel/Animation/AnimationClip.h"
+#include "Hazel/Animation/AnimationSystem.h"
 #include "Hazel/Animation/Skeleton.h"
 #include "Hazel/Asset/AnimationControllerAsset.h"
+#include "Hazel/Asset/MeshSource.h"
+#include "Hazel/Scene/Scene.h"
 
 namespace {
 
@@ -58,4 +62,29 @@ TEST(AnimationTest, SkeletonBoneHierarchy)
 	EXPECT_EQ(skeleton.GetNumBones(), 2u);
 	EXPECT_EQ(skeleton.GetParentBoneIndex(child), root);
 	EXPECT_EQ(skeleton.GetBoneIndex("Child"), child);
+}
+
+TEST(AnimationTest, SkinnedMatricesUseSampledPoseWithoutBoneEntities)
+{
+	Hazel::MeshSource mesh;
+	auto skeleton = Hazel::CreateRef<Hazel::Skeleton>();
+	skeleton->AddBone("Root", Hazel::Skeleton::NullIndex, glm::mat4(1.0f));
+	mesh.GetSkeleton() = skeleton;
+
+	Hazel::BoneInfo boneInfo;
+	boneInfo.BoneIndex = 0;
+	boneInfo.InverseBindPose = glm::mat4(1.0f);
+	mesh.GetBoneInfo().push_back(boneInfo);
+
+	Hazel::AnimationPose pose;
+	Hazel::BonePose bonePose;
+	bonePose.Translation = glm::vec3(0.0f, 2.0f, 0.0f);
+	pose.BonePoses.push_back(bonePose);
+
+	Hazel::Scene scene;
+	const std::vector<Hazel::UUID> noBones;
+	const std::vector<glm::mat4> matrices = Hazel::AnimationSystem::ComputeSkinnedBoneMatrices(scene, mesh, noBones, &pose);
+
+	ASSERT_EQ(matrices.size(), 1u);
+	EXPECT_NEAR(matrices[0][3][1], 2.0f, 0.001f);
 }

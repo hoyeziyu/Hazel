@@ -1,6 +1,6 @@
 # M23 — LD51 Dichotomy Shell
 
-> 阶段 M：用 HazelGame 原版 11×11 关卡图，并补上海洋 / 沙漠 / 致命熔岩地块。
+> 阶段 N：glTF Albedo 材质、斧子正弦摆动、玩家蒙皮动画。
 
 ---
 
@@ -12,7 +12,7 @@ Phase L 把 Bridge、Spike、Goal、PressurePlate、Axe、Grass、Lava 的 glTF 
 
 ---
 
-## Phase M（本提交）
+## Phase M
 
 原版关卡把每一格编码进一个像素（`LevelReader`）：
 
@@ -99,14 +99,58 @@ cd build\msvc-debug; ctest -C Debug --output-on-failure
 
 ---
 
-## Phase N（后续）
+## Phase N（本提交）
 
-- glTF Albedo / Normal 进 Material，不再只用 Checkerboard + Color
-- Player / Replicator 模型与动画
-- 原版 `AxeRotator` 的正弦摆动（现在是平移闪避）
+| 项 | 说明 |
+|----|------|
+| Albedo | `AssimpMeshImporter::FindAlbedoTexture()` 找出 glTF 的反照率图，`ImportLd51Meshes` 写成 `.hmaterial` |
+| Prefab | 地块和道具改绑各自材质，Color 设为白，避免再乘一层纯色 |
+| 斧子 | `LevelManager` 用 `sin(time) * π/2` 摆动；相位大于 0.15 时判定致命。慢动作走已经缩放过的 `ts` |
+| 玩家 | `Player.gltf` 导入为蒙皮网格。Move / Teleport 两个状态。没有骨骼实体时，采样姿态直接进蒙皮矩阵 |
+
+学习时看：
+
+1. `AssimpMeshImporter::FindAlbedoTexture` — 怎么从材质槽里挑 Albedo，跳过 Normal / Roughness  
+2. `Mesh.glsl` — `albedo = u_AlbedoColor * texture`，所以 Prefab 的 Color 要保持白色  
+3. `AnimationSystem::ComputeSkinnedBoneMatrices` — `sampledPose` 在没有 BoneEntity 时代替休息姿态  
+4. `PlayerBase.PlayAnimation(0)` — 状态 0 是 Move
+
+### 验证
+
+```powershell
+cmake --build --preset=debug --target ImportLd51Meshes hazel-engine HazelTests Hazelnut
+.\bin\Debug-windows-x86_64\Tools\ImportLd51Meshes.exe
+ctest -C Debug --test-dir build\msvc-debug --output-on-failure
+.\bin\Debug-windows-x86_64\Hazelnut\Hazelnut.exe Hazelnut\LD51Project\LD51.hzproj
+```
+
+Play 后走路应播放 Move。斧子在格子上方来回摆，而不是左右平移。
+
+玩家网格脚底在原点，身高约 0.64，所以场景里缩放是 1、高度是 0。30 根骨骼，低于着色器 100 根的上限。导入还看到第三条剪辑 `Player.001`，控制器里只用 Move（循环）和 Teleport（不循环）。
+
+### 这次测到的时间
+
+| 项 | 结果 |
+|----|------|
+| `ctest` 43 项 | 全部通过，合计 4.54s |
+| 草地 Albedo 路径测试 | 0.08s |
+| 无骨骼实体的蒙皮矩阵测试 | 0.08s |
+| 12 个地块 glTF + 玩家 | 约 1s。玩家 672 顶点、30 骨、3 段动画 |
+
+音频初始化仍是最慢的单项（0.62s），和这次无关。
+
+---
+
+## Phase O（后续）
+
+- Normal / Roughness 贴图
+- 玩家网格比例和朝向若和格子不齐，再按导入时打印的 bounds 微调
+- Fragile / Forest 仍等 M14 Jolt
 
 ---
 
 ## 相关模块
 
+- M9 Material — [module-09-material.md](./module-09-material.md)
+- M18 Animation — [module-18-animation.md](./module-18-animation.md)
 - M22 Play-from-Pack — [module-22-play-from-pack.md](./module-22-play-from-pack.md)

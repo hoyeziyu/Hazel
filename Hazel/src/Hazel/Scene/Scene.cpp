@@ -260,7 +260,15 @@ namespace Hazel {
 				}
 			}
 
-			std::vector<glm::mat4> boneMatrices = AnimationSystem::ComputeSkinnedBoneMatrices(*this, *meshSource, mesh.BoneEntities);
+			const AnimationPose* sampledPose = nullptr;
+			if (m_Registry.all_of<AnimationComponent>(entity))
+			{
+				const auto& animation = m_Registry.get<AnimationComponent>(entity);
+				if (animation.HasRuntimePose)
+					sampledPose = &animation.RuntimePose;
+			}
+
+			std::vector<glm::mat4> boneMatrices = AnimationSystem::ComputeSkinnedBoneMatrices(*this, *meshSource, mesh.BoneEntities, sampledPose);
 			renderer.SubmitSkinnedMesh(vertexArray, transform.GetTransform(), materialData, boneMatrices);
 		}
 

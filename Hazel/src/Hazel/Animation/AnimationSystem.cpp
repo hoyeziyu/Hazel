@@ -90,7 +90,12 @@ namespace Hazel {
 			}
 		}
 
-		std::vector<glm::mat4> ComputeSkinnedBoneMatrices(Scene& scene, const MeshSource& meshSource, const std::vector<UUID>& boneEntities)
+		static glm::mat4 LocalBoneMatrix(const glm::vec3& translation, const glm::quat& rotation, const glm::vec3& scale)
+		{
+			return glm::translate(glm::mat4(1.0f), translation) * glm::toMat4(rotation) * glm::scale(glm::mat4(1.0f), scale);
+		}
+
+		std::vector<glm::mat4> ComputeSkinnedBoneMatrices(Scene& scene, const MeshSource& meshSource, const std::vector<UUID>& boneEntities, const AnimationPose* sampledPose)
 		{
 			std::vector<glm::mat4> result(meshSource.GetBoneInfo().size(), glm::mat4(1.0f));
 			if (!meshSource.HasSkeleton())
@@ -102,18 +107,28 @@ namespace Hazel {
 			for (uint32_t boneIndex = 0; boneIndex < skeleton.GetNumBones(); ++boneIndex)
 			{
 				glm::mat4 localTransform = glm::mat4(1.0f);
+				bool usedEntity = false;
 				if (boneIndex < boneEntities.size())
 				{
 					Entity boneEntity = scene.GetEntityWithUUID(boneEntities[boneIndex]);
 					if (boneEntity && boneEntity.HasComponent<TransformComponent>())
+					{
 						localTransform = boneEntity.GetComponent<TransformComponent>().GetTransform();
+						usedEntity = true;
+					}
 				}
-				else
+
+				if (!usedEntity && sampledPose && boneIndex < sampledPose->BonePoses.size())
 				{
-					const auto& t = skeleton.GetBoneTranslations()[boneIndex];
-					const auto& r = skeleton.GetBoneRotations()[boneIndex];
-					const auto& s = skeleton.GetBoneScales()[boneIndex];
-					localTransform = glm::translate(glm::mat4(1.0f), t) * glm::toMat4(r) * glm::scale(glm::mat4(1.0f), s);
+					const BonePose& bonePose = sampledPose->BonePoses[boneIndex];
+					localTransform = LocalBoneMatrix(bonePose.Translation, bonePose.Rotation, bonePose.Scale);
+				}
+				else if (!usedEntity)
+				{
+					localTransform = LocalBoneMatrix(
+						skeleton.GetBoneTranslations()[boneIndex],
+						skeleton.GetBoneRotations()[boneIndex],
+						skeleton.GetBoneScales()[boneIndex]);
 				}
 
 				const uint32_t parentIndex = skeleton.GetParentBoneIndex(boneIndex);
@@ -170,6 +185,8 @@ namespace Hazel {
 				}
 
 				AnimationPose pose = clip->Sample(animation.AnimationTime, *skeleton);
+				animation.RuntimePose = pose;
+				animation.HasRuntimePose = true;
 				ApplyPoseToBoneEntities(scene, pose, animation.BoneEntities);
 			}
 		}

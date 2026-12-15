@@ -1,0 +1,6 @@
+Material:
+  AlbedoColor: [0.35, 0.55, 1]
+  Metalness: 0
+  Roughness: 0.5
+  Emission: 0
+  AlbedoMap: 0
