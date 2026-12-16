@@ -13,6 +13,7 @@
 #include "Hazel/Asset/MaterialAsset.h"
 #include "Hazel/Scene/Prefab.h"
 #include "Hazel/Physics2D/Physics2DScene.h"
+#include "Hazel/Physics/PhysicsScene.h"
 #include "Hazel/Script/NativeScriptFactory.h"
 #include "Hazel/Script/NativeScriptRegistry.h"
 #include "Hazel/Script/ScriptEngine.h"
@@ -66,6 +67,7 @@ namespace Hazel {
 
 	Scene::~Scene()
 	{
+		PhysicsScene::Shutdown(*this);
 		m_ScriptStorage.Clear();
 	}
 
@@ -362,6 +364,7 @@ namespace Hazel {
 		ts = ts * Time::GetTimeScale();
 
 		Physics2DScene::Step(*this, ts);
+		PhysicsScene::Step(*this, ts);
 		AnimationSystem::Update(*this, ts);
 
 		// Native scripts
@@ -427,6 +430,7 @@ namespace Hazel {
 		RegisterBuiltInNativeScripts();
 		NativeScriptFactory::BindSceneScripts(*this);
 		Physics2DScene::Init(*this);
+		PhysicsScene::Init(*this);
 
 		auto& audioEngine = AudioEngine::Get();
 		auto project = Project::GetActive();
@@ -487,6 +491,7 @@ namespace Hazel {
 		Time::Reset();
 
 		Physics2DScene::Shutdown(*this);
+		PhysicsScene::Shutdown(*this);
 
 		m_Registry.view<AudioComponent>().each([](auto, AudioComponent& ac) {
 			if (ac.RuntimeHandle != 0)
@@ -558,6 +563,8 @@ namespace Hazel {
 		CopyComponent<TextComponent>(target->m_Registry, m_Registry, enttMap);
 		CopyComponent<RigidBody2DComponent>(target->m_Registry, m_Registry, enttMap);
 		CopyComponent<BoxCollider2DComponent>(target->m_Registry, m_Registry, enttMap);
+		CopyComponent<RigidBodyComponent>(target->m_Registry, m_Registry, enttMap);
+		CopyComponent<BoxColliderComponent>(target->m_Registry, m_Registry, enttMap);
 		CopyComponent<AudioComponent>(target->m_Registry, m_Registry, enttMap);
 		CopyComponent<AnimationComponent>(target->m_Registry, m_Registry, enttMap);
 		CopyComponent<SkinnedMeshComponent>(target->m_Registry, m_Registry, enttMap);
@@ -585,6 +592,9 @@ namespace Hazel {
 		});
 		target->m_Registry.view<BoxCollider2DComponent>().each([](auto, auto& box) {
 			box.RuntimeShapeHandle = 0;
+		});
+		target->m_Registry.view<RigidBodyComponent>().each([](auto, auto& rigidBody) {
+			rigidBody.RuntimeBodyID = 0xFFFFFFFFu;
 		});
 
 		m_ScriptStorage.CopyTo(target->m_ScriptStorage);
@@ -645,6 +655,8 @@ namespace Hazel {
 		CopyComponentIfExists<TextComponent>(newEntity, entity);
 		CopyComponentIfExists<RigidBody2DComponent>(newEntity, entity);
 		CopyComponentIfExists<BoxCollider2DComponent>(newEntity, entity);
+		CopyComponentIfExists<RigidBodyComponent>(newEntity, entity);
+		CopyComponentIfExists<BoxColliderComponent>(newEntity, entity);
 		CopyComponentIfExists<CameraComponent>(newEntity, entity);
 		CopyComponentIfExists<AudioComponent>(newEntity, entity);
 		CopyComponentIfExists<AnimationComponent>(newEntity, entity);
@@ -721,6 +733,8 @@ namespace Hazel {
 			CopyComponentIfExists<TextComponent>(newEntity, sourceEntity);
 			CopyComponentIfExists<RigidBody2DComponent>(newEntity, sourceEntity);
 			CopyComponentIfExists<BoxCollider2DComponent>(newEntity, sourceEntity);
+			CopyComponentIfExists<RigidBodyComponent>(newEntity, sourceEntity);
+			CopyComponentIfExists<BoxColliderComponent>(newEntity, sourceEntity);
 			CopyComponentIfExists<CameraComponent>(newEntity, sourceEntity);
 			CopyComponentIfExists<AudioComponent>(newEntity, sourceEntity);
 			CopyComponentIfExists<NativeScriptComponent>(newEntity, sourceEntity);
@@ -855,6 +869,8 @@ namespace Hazel {
 		CopyComponentIfExists<TextComponent>(newEntity, entity);
 		CopyComponentIfExists<RigidBody2DComponent>(newEntity, entity);
 		CopyComponentIfExists<BoxCollider2DComponent>(newEntity, entity);
+		CopyComponentIfExists<RigidBodyComponent>(newEntity, entity);
+		CopyComponentIfExists<BoxColliderComponent>(newEntity, entity);
 		CopyComponentIfExists<CameraComponent>(newEntity, entity);
 		CopyComponentIfExists<AudioComponent>(newEntity, entity);
 		CopyComponentIfExists<AnimationComponent>(newEntity, entity);
@@ -1026,6 +1042,16 @@ namespace Hazel {
 	}
 	template<>
 	void Scene::OnComponentAdded<BoxCollider2DComponent>(Entity, BoxCollider2DComponent&)
+	{
+	}
+
+	template<>
+	void Scene::OnComponentAdded<RigidBodyComponent>(Entity, RigidBodyComponent&)
+	{
+	}
+
+	template<>
+	void Scene::OnComponentAdded<BoxColliderComponent>(Entity, BoxColliderComponent&)
 	{
 	}
 	template<>

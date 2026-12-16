@@ -30,7 +30,7 @@
 | 模块 | HazelEngine 对照 | 说明 | 状态 | 笔记 |
 |------|------------------|------|------|------|
 | M13 | Box2D / Physics2D | Sandbox2D、LD50 Physics2D 场景 | ✅ | [module-13-physics2d.md](./module-13-physics2d.md) |
-| M14 | Jolt 3D 物理（可选） | Fragile、Forest 射击/碰撞 |
+| M14 | Jolt 3D 物理 | 动态/静态箱体，Play 时下落并落地 | ✅ | [module-14-jolt.md](./module-14-jolt.md) |
 | M15 | C# Script（Coral） | .NET 9 + ScriptCore + Sample.dll | ✅ | [module-15-csharp-scripting.md](./module-15-csharp-scripting.md) |
 | M16 | NativeScript 增强 | 无 C# 时的 C++ 脚本替代 | ✅ | [module-16-nativescript.md](./module-16-nativescript.md) |
 

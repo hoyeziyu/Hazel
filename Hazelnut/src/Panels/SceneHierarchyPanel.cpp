@@ -371,6 +371,20 @@ namespace Hazel {
 				ImGui::CloseCurrentPopup();
 			}
 
+			if (ImGui::MenuItem("Rigid Body"))
+			{
+				if (!m_SelectionContext.HasComponent<RigidBodyComponent>())
+					m_SelectionContext.AddComponent<RigidBodyComponent>();
+				ImGui::CloseCurrentPopup();
+			}
+
+			if (ImGui::MenuItem("Box Collider"))
+			{
+				if (!m_SelectionContext.HasComponent<BoxColliderComponent>())
+					m_SelectionContext.AddComponent<BoxColliderComponent>();
+				ImGui::CloseCurrentPopup();
+			}
+
 			if (ImGui::MenuItem("Audio"))
 			{
 				if (!m_SelectionContext.HasComponent<AudioComponent>())
@@ -593,6 +607,22 @@ namespace Hazel {
 			ImGui::DragFloat2("Offset", glm::value_ptr(component.Offset), 0.05f);
 			ImGui::DragFloat2("Size", glm::value_ptr(component.Size), 0.05f, 0.01f);
 			ImGui::DragFloat("Density", &component.Density, 0.05f, 0.0f, 100.0f);
+			ImGui::DragFloat("Friction", &component.Friction, 0.05f, 0.0f, 2.0f);
+			});
+
+		DrawComponent<RigidBodyComponent>("Rigid Body", entity, [](auto& component) {
+			const char* bodyTypes[] = { "Static", "Dynamic", "Kinematic" };
+			int bodyType = (int)component.BodyType;
+			if (ImGui::Combo("Body Type", &bodyType, bodyTypes, IM_ARRAYSIZE(bodyTypes)))
+				component.BodyType = (RigidBodyComponent::Type)bodyType;
+			ImGui::DragFloat("Mass", &component.Mass, 0.05f, 0.001f, 1000.0f);
+			ImGui::Checkbox("Disable Gravity", &component.DisableGravity);
+			ImGui::DragFloat("Linear Damping", &component.LinearDamping, 0.001f, 0.0f, 1.0f);
+			});
+
+		DrawComponent<BoxColliderComponent>("Box Collider", entity, [](auto& component) {
+			ImGui::DragFloat3("Half Size", glm::value_ptr(component.HalfSize), 0.05f, 0.01f);
+			ImGui::DragFloat3("Offset", glm::value_ptr(component.Offset), 0.05f);
 			ImGui::DragFloat("Friction", &component.Friction, 0.05f, 0.0f, 2.0f);
 			});
 

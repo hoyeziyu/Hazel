@@ -22,6 +22,7 @@ find_package(Stb REQUIRED)
 find_package(yaml-cpp CONFIG REQUIRED)
 find_package(assimp CONFIG REQUIRED)
 find_package(box2d CONFIG REQUIRED)
+find_package(Jolt CONFIG REQUIRED)
 
 if(HZ_AUDIO)
     find_path(MINIAUDIO_INCLUDE_DIR miniaudio.h REQUIRED)
@@ -51,6 +52,7 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
     imguizmo::imguizmo
     assimp::assimp
     box2d::box2d
+    Jolt::Jolt
 )
 
 target_include_directories(${PROJECT_NAME} PUBLIC ${Stb_INCLUDE_DIR})

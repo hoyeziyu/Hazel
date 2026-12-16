@@ -8,6 +8,7 @@ add_executable(HazelTests
     LightTests.cpp
     MeshImportTests.cpp
     Physics2DTests.cpp
+    PhysicsTests.cpp
     NativeScriptTests.cpp
     CSharpScriptTests.cpp
     AudioTests.cpp

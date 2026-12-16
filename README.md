@@ -32,6 +32,7 @@ ImGui / ImGuizmo 由 `cmake/HazelImGui.cmake` 编译，不在 vcpkg 中。
 - `box2d` — 2D 物理
 - `assimp` — 模型导入（关闭默认特性）
 - `miniaudio` — 音频播放
+- `joltphysics` — 3D 刚体（箱体碰撞）
 
 均在 `vcpkg.json` 中声明，执行 `cmake --preset` 时自动安装。
 

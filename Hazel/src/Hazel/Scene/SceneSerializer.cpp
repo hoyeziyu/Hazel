@@ -353,6 +353,33 @@ namespace Hazel {
 			out << YAML::EndMap;
 		}
 
+		if (entity.HasComponent<RigidBodyComponent>())
+		{
+			out << YAML::Key << "RigidBodyComponent";
+			out << YAML::BeginMap;
+
+			auto& rigidBody = entity.GetComponent<RigidBodyComponent>();
+			out << YAML::Key << "BodyType" << YAML::Value << (int)rigidBody.BodyType;
+			out << YAML::Key << "Mass" << YAML::Value << rigidBody.Mass;
+			out << YAML::Key << "DisableGravity" << YAML::Value << rigidBody.DisableGravity;
+			out << YAML::Key << "LinearDamping" << YAML::Value << rigidBody.LinearDamping;
+
+			out << YAML::EndMap;
+		}
+
+		if (entity.HasComponent<BoxColliderComponent>())
+		{
+			out << YAML::Key << "BoxColliderComponent";
+			out << YAML::BeginMap;
+
+			auto& box = entity.GetComponent<BoxColliderComponent>();
+			out << YAML::Key << "HalfSize" << YAML::Value << box.HalfSize;
+			out << YAML::Key << "Offset" << YAML::Value << box.Offset;
+			out << YAML::Key << "Friction" << YAML::Value << box.Friction;
+
+			out << YAML::EndMap;
+		}
+
 		if (entity.HasComponent<AudioComponent>())
 		{
 			out << YAML::Key << "AudioComponent";
@@ -627,6 +654,25 @@ namespace Hazel {
 				box.Size = boxCollider2DComponent["Size"].as<glm::vec2>(glm::vec2(0.5f));
 				box.Density = boxCollider2DComponent["Density"].as<float>(1.0f);
 				box.Friction = boxCollider2DComponent["Friction"].as<float>(0.5f);
+			}
+
+			auto rigidBodyComponent = entity["RigidBodyComponent"];
+			if (rigidBodyComponent)
+			{
+				auto& rigidBody = deserializedEntity.AddComponent<RigidBodyComponent>();
+				rigidBody.BodyType = (RigidBodyComponent::Type)rigidBodyComponent["BodyType"].as<int>(0);
+				rigidBody.Mass = rigidBodyComponent["Mass"].as<float>(1.0f);
+				rigidBody.DisableGravity = rigidBodyComponent["DisableGravity"].as<bool>(false);
+				rigidBody.LinearDamping = rigidBodyComponent["LinearDamping"].as<float>(0.05f);
+			}
+
+			auto boxColliderComponent = entity["BoxColliderComponent"];
+			if (boxColliderComponent)
+			{
+				auto& box = deserializedEntity.AddComponent<BoxColliderComponent>();
+				box.HalfSize = boxColliderComponent["HalfSize"].as<glm::vec3>(glm::vec3(0.5f));
+				box.Offset = boxColliderComponent["Offset"].as<glm::vec3>(glm::vec3(0.0f));
+				box.Friction = boxColliderComponent["Friction"].as<float>(0.5f);
 			}
 
 			auto audioComponent = entity["AudioComponent"];

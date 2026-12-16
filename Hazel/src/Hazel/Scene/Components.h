@@ -159,6 +159,31 @@ namespace Hazel {
 		BoxCollider2DComponent(const BoxCollider2DComponent& other) = default;
 	};
 
+	struct RigidBodyComponent
+	{
+		enum class Type { Static = 0, Dynamic, Kinematic };
+
+		Type BodyType = Type::Static;
+		float Mass = 1.0f;
+		bool DisableGravity = false;
+		float LinearDamping = 0.05f;
+
+		uint32_t RuntimeBodyID = 0xFFFFFFFFu;
+
+		RigidBodyComponent() = default;
+		RigidBodyComponent(const RigidBodyComponent& other) = default;
+	};
+
+	struct BoxColliderComponent
+	{
+		glm::vec3 HalfSize{ 0.5f, 0.5f, 0.5f };
+		glm::vec3 Offset{ 0.0f, 0.0f, 0.0f };
+		float Friction = 0.5f;
+
+		BoxColliderComponent() = default;
+		BoxColliderComponent(const BoxColliderComponent& other) = default;
+	};
+
 
 	struct CameraComponent
 	{

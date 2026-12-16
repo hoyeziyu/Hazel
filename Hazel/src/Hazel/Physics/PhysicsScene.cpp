@@ -1,0 +1,321 @@
+#include "hzpch.h"
+#include "PhysicsScene.h"
+
+#include "Hazel/Scene/Components.h"
+#include "Hazel/Scene/Entity.h"
+#include "Hazel/Scene/Scene.h"
+
+#include <cstdarg>
+#include <thread>
+
+#ifdef HZ_PLATFORM_WINDOWS
+#undef min
+#undef max
+#endif
+
+#include <Jolt/Jolt.h>
+#include <Jolt/RegisterTypes.h>
+#include <Jolt/Core/Factory.h>
+#include <Jolt/Core/JobSystemThreadPool.h>
+#include <Jolt/Core/TempAllocator.h>
+#include <Jolt/Physics/Body/BodyCreationSettings.h>
+#include <Jolt/Physics/Collision/Shape/BoxShape.h>
+#include <Jolt/Physics/PhysicsSettings.h>
+#include <Jolt/Physics/PhysicsSystem.h>
+
+#include <glm/gtc/quaternion.hpp>
+
+namespace Hazel {
+
+	namespace {
+
+		namespace Layers {
+			static constexpr JPH::ObjectLayer NON_MOVING = 0;
+			static constexpr JPH::ObjectLayer MOVING = 1;
+			static constexpr JPH::ObjectLayer NUM_LAYERS = 2;
+		}
+
+		namespace BroadPhaseLayers {
+			static constexpr JPH::BroadPhaseLayer NON_MOVING(0);
+			static constexpr JPH::BroadPhaseLayer MOVING(1);
+			static constexpr uint32_t NUM_LAYERS = 2;
+		}
+
+		class BPLayerInterfaceImpl final : public JPH::BroadPhaseLayerInterface
+		{
+		public:
+			BPLayerInterfaceImpl()
+			{
+				m_ObjectToBroadPhase[Layers::NON_MOVING] = BroadPhaseLayers::NON_MOVING;
+				m_ObjectToBroadPhase[Layers::MOVING] = BroadPhaseLayers::MOVING;
+			}
+
+			uint32_t GetNumBroadPhaseLayers() const override { return BroadPhaseLayers::NUM_LAYERS; }
+
+			JPH::BroadPhaseLayer GetBroadPhaseLayer(JPH::ObjectLayer layer) const override
+			{
+				JPH_ASSERT(layer < Layers::NUM_LAYERS);
+				return m_ObjectToBroadPhase[layer];
+			}
+
+#if defined(JPH_EXTERNAL_PROFILE) || defined(JPH_PROFILE_ENABLED)
+			const char* GetBroadPhaseLayerName(JPH::BroadPhaseLayer) const override { return "Layer"; }
+#endif
+
+		private:
+			JPH::BroadPhaseLayer m_ObjectToBroadPhase[Layers::NUM_LAYERS];
+		};
+
+		class ObjectVsBroadPhaseLayerFilterImpl : public JPH::ObjectVsBroadPhaseLayerFilter
+		{
+		public:
+			bool ShouldCollide(JPH::ObjectLayer layer1, JPH::BroadPhaseLayer layer2) const override
+			{
+				switch (layer1)
+				{
+				case Layers::NON_MOVING:
+					return layer2 == BroadPhaseLayers::MOVING;
+				case Layers::MOVING:
+					return true;
+				default:
+					return false;
+				}
+			}
+		};
+
+		class ObjectLayerPairFilterImpl : public JPH::ObjectLayerPairFilter
+		{
+		public:
+			bool ShouldCollide(JPH::ObjectLayer object1, JPH::ObjectLayer object2) const override
+			{
+				switch (object1)
+				{
+				case Layers::NON_MOVING:
+					return object2 == Layers::MOVING;
+				case Layers::MOVING:
+					return true;
+				default:
+					return false;
+				}
+			}
+		};
+
+		static void TraceImpl(const char* fmt, ...)
+		{
+			va_list args;
+			va_start(args, fmt);
+			char buffer[1024];
+			vsnprintf(buffer, sizeof(buffer), fmt, args);
+			va_end(args);
+			HZ_CORE_TRACE("[Jolt] {}", buffer);
+		}
+
+#ifdef JPH_ENABLE_ASSERTS
+		static bool AssertFailedImpl(const char* expression, const char* message, const char* file, uint32_t line)
+		{
+			HZ_CORE_ERROR("[Jolt] {} ({}:{}) {}", expression, file, line, message ? message : "");
+			return false;
+		}
+#endif
+
+		static void EnsureJoltInitialized()
+		{
+			static bool initialized = false;
+			if (initialized)
+				return;
+
+			JPH::RegisterDefaultAllocator();
+			JPH::Trace = TraceImpl;
+#ifdef JPH_ENABLE_ASSERTS
+			JPH::AssertFailed = AssertFailedImpl;
+#endif
+			JPH::Factory::sInstance = new JPH::Factory();
+			JPH::RegisterTypes();
+			initialized = true;
+		}
+
+		static JPH::EMotionType ToMotionType(RigidBodyComponent::Type type)
+		{
+			switch (type)
+			{
+			case RigidBodyComponent::Type::Static: return JPH::EMotionType::Static;
+			case RigidBodyComponent::Type::Dynamic: return JPH::EMotionType::Dynamic;
+			case RigidBodyComponent::Type::Kinematic: return JPH::EMotionType::Kinematic;
+			}
+			return JPH::EMotionType::Static;
+		}
+
+		static JPH::Quat ToJoltQuat(const glm::quat& rotation)
+		{
+			return JPH::Quat(rotation.x, rotation.y, rotation.z, rotation.w);
+		}
+
+		static glm::quat ToGlmQuat(JPH::QuatArg rotation)
+		{
+			return glm::quat(rotation.GetW(), rotation.GetX(), rotation.GetY(), rotation.GetZ());
+		}
+
+	}
+
+	struct PhysicsWorld
+	{
+		BPLayerInterfaceImpl BroadPhaseLayer;
+		ObjectVsBroadPhaseLayerFilterImpl ObjectVsBroadPhase;
+		ObjectLayerPairFilterImpl ObjectVsObject;
+		JPH::TempAllocatorImpl TempAllocator;
+		JPH::JobSystemThreadPool JobSystem;
+		JPH::PhysicsSystem System;
+
+		PhysicsWorld()
+			: TempAllocator(10 * 1024 * 1024)
+			, JobSystem(JPH::cMaxPhysicsJobs, JPH::cMaxPhysicsBarriers, (int)std::max(1u, std::thread::hardware_concurrency() - 1))
+		{
+		}
+	};
+
+	bool PhysicsScene::IsActive(const Scene& scene)
+	{
+		return scene.m_Physics3DActive;
+	}
+
+	void PhysicsScene::Init(Scene& scene)
+	{
+		if (scene.m_Physics3DActive)
+			return;
+
+		auto bodyView = scene.m_Registry.view<RigidBodyComponent>();
+		if (bodyView.begin() == bodyView.end())
+			return;
+
+		EnsureJoltInitialized();
+
+		auto* world = new PhysicsWorld();
+		constexpr uint32_t cMaxBodies = 1024;
+		constexpr uint32_t cMaxBodyPairs = 1024;
+		constexpr uint32_t cMaxContactConstraints = 1024;
+		world->System.Init(cMaxBodies, 0, cMaxBodyPairs, cMaxContactConstraints,
+			world->BroadPhaseLayer, world->ObjectVsBroadPhase, world->ObjectVsObject);
+		world->System.SetGravity(JPH::Vec3(0.0f, -9.81f, 0.0f));
+
+		JPH::BodyInterface& bodyInterface = world->System.GetBodyInterface();
+
+		for (auto entity : bodyView)
+		{
+			Entity e = { entity, &scene };
+			if (!e.HasComponent<BoxColliderComponent>() || !e.HasComponent<TransformComponent>())
+			{
+				HZ_CORE_WARN("RigidBodyComponent on '{}' has no BoxColliderComponent", e.GetComponent<TagComponent>().Tag);
+				continue;
+			}
+
+			auto& transform = e.GetComponent<TransformComponent>();
+			auto& rigidBody = e.GetComponent<RigidBodyComponent>();
+			auto& box = e.GetComponent<BoxColliderComponent>();
+
+			glm::vec3 half = glm::abs(box.HalfSize * transform.Scale);
+			half = glm::max(half, glm::vec3(0.01f));
+
+			JPH::BoxShapeSettings shapeSettings(JPH::Vec3(half.x, half.y, half.z));
+			JPH::ShapeSettings::ShapeResult shapeResult = shapeSettings.Create();
+			if (shapeResult.HasError())
+			{
+				HZ_CORE_ERROR("Box collider failed: {}", shapeResult.GetError().c_str());
+				continue;
+			}
+
+			const glm::quat rotation = glm::quat(transform.Rotation);
+			const glm::vec3 center = transform.Translation + rotation * box.Offset;
+			const bool moving = rigidBody.BodyType != RigidBodyComponent::Type::Static;
+
+			JPH::BodyCreationSettings settings(
+				shapeResult.Get(),
+				JPH::RVec3(center.x, center.y, center.z),
+				ToJoltQuat(rotation),
+				ToMotionType(rigidBody.BodyType),
+				moving ? Layers::MOVING : Layers::NON_MOVING);
+			settings.mFriction = box.Friction;
+			settings.mGravityFactor = rigidBody.DisableGravity ? 0.0f : 1.0f;
+			settings.mLinearDamping = rigidBody.LinearDamping;
+			if (rigidBody.BodyType == RigidBodyComponent::Type::Dynamic)
+				settings.mMotionQuality = JPH::EMotionQuality::LinearCast;
+			if (moving)
+			{
+				settings.mOverrideMassProperties = JPH::EOverrideMassProperties::CalculateInertia;
+				settings.mMassPropertiesOverride.mMass = std::max(rigidBody.Mass, 0.001f);
+			}
+
+			const JPH::BodyID bodyId = bodyInterface.CreateAndAddBody(
+				settings, moving ? JPH::EActivation::Activate : JPH::EActivation::DontActivate);
+			rigidBody.RuntimeBodyID = bodyId.GetIndexAndSequenceNumber();
+		}
+
+		scene.m_PhysicsWorld = world;
+		scene.m_Physics3DActive = true;
+	}
+
+	void PhysicsScene::Shutdown(Scene& scene)
+	{
+		if (!scene.m_Physics3DActive)
+			return;
+
+		if (scene.m_PhysicsWorld)
+		{
+			JPH::BodyInterface& bodyInterface = scene.m_PhysicsWorld->System.GetBodyInterface();
+			scene.m_Registry.view<RigidBodyComponent>().each([&](auto, RigidBodyComponent& rigidBody)
+			{
+				if (rigidBody.RuntimeBodyID == 0xFFFFFFFFu)
+					return;
+
+				const JPH::BodyID bodyId(rigidBody.RuntimeBodyID);
+				if (bodyInterface.IsAdded(bodyId))
+					bodyInterface.RemoveBody(bodyId);
+				bodyInterface.DestroyBody(bodyId);
+				rigidBody.RuntimeBodyID = 0xFFFFFFFFu;
+			});
+
+			delete scene.m_PhysicsWorld;
+			scene.m_PhysicsWorld = nullptr;
+		}
+
+		scene.m_Physics3DActive = false;
+	}
+
+	void PhysicsScene::Step(Scene& scene, Timestep ts)
+	{
+		if (!scene.m_Physics3DActive || !scene.m_PhysicsWorld)
+			return;
+
+		const float dt = ts;
+		if (dt <= 0.0f)
+			return;
+
+		// A debug-frame hitch is long enough for a box to jump through a thin floor.
+		int collisionSteps = 1;
+		if (dt > 1.0f / 60.0f)
+		{
+			collisionSteps = static_cast<int>(dt * 60.0f + 0.999f);
+			if (collisionSteps > 8)
+				collisionSteps = 8;
+		}
+
+		scene.m_PhysicsWorld->System.Update(dt, collisionSteps, &scene.m_PhysicsWorld->TempAllocator, &scene.m_PhysicsWorld->JobSystem);
+
+		JPH::BodyInterface& bodyInterface = scene.m_PhysicsWorld->System.GetBodyInterface();
+		scene.m_Registry.view<RigidBodyComponent, TransformComponent, BoxColliderComponent>().each(
+			[&](auto, RigidBodyComponent& rigidBody, TransformComponent& transform, BoxColliderComponent& box)
+			{
+				if (rigidBody.BodyType == RigidBodyComponent::Type::Static || rigidBody.RuntimeBodyID == 0xFFFFFFFFu)
+					return;
+
+				const JPH::BodyID bodyId(rigidBody.RuntimeBodyID);
+				if (!bodyInterface.IsAdded(bodyId))
+					return;
+
+				const JPH::RVec3 position = bodyInterface.GetPosition(bodyId);
+				const glm::quat rotation = ToGlmQuat(bodyInterface.GetRotation(bodyId));
+				transform.Translation = glm::vec3(position.GetX(), position.GetY(), position.GetZ()) - rotation * box.Offset;
+				transform.Rotation = glm::eulerAngles(rotation);
+			});
+	}
+
+}

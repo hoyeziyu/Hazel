@@ -18,6 +18,7 @@ namespace Hazel {
 	class Prefab;
 	class SceneRenderer;
 	struct SceneEnvironmentData;
+	struct PhysicsWorld;
 
 	class Scene
 	{
@@ -81,6 +82,8 @@ namespace Hazel {
 		uint32_t m_ViewportWidth = 0, m_ViewportHeight = 0;
 		uint64_t m_PhysicsWorldHandle = 0;
 		bool m_Physics2DActive = false;
+		PhysicsWorld* m_PhysicsWorld = nullptr;
+		bool m_Physics3DActive = false;
 		ScriptStorage m_ScriptStorage;
 
 		friend class Entity;
@@ -89,6 +92,7 @@ namespace Hazel {
 		friend class Prefab;
 		friend class PrefabSerializer;
 		friend class Physics2DScene;
+		friend class PhysicsScene;
 		friend class NativeScriptFactory;
 		friend class ScriptEngine;
 	};
