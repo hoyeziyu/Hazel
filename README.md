@@ -1,5 +1,7 @@
 Hazel Game Engine
 
+Windows + OpenGL 的 C++17 引擎。静态库是 `hazel-engine`，旁边有沙盒 `Sandbox`、编辑器 `Hazelnut`、独立运行时 `Hazel-Runtime` 和项目选择器 `Hazel-Launcher`。模块笔记在 [docs/modern-hazel/](docs/modern-hazel/README.md)。
+
 ## 依赖管理
 
 第三方库主要通过 **vcpkg manifest**（`vcpkg.json`）管理；ImGui / ImGuizmo 为 **git submodule**（docking 版 UI）。
@@ -11,7 +13,8 @@ vendor/
 ├── vcpkg/              # vcpkg 工具（git submodule）
 ├── vcpkg_installed/    # 已安装的包（自动生成，勿提交）
 ├── imgui/              # ocornut/imgui docking 分支（git submodule）
-└── ImGuizmo/           # Viewport Gizmo（git submodule）
+├── ImGuizmo/           # Viewport Gizmo（git submodule）
+└── Coral/              # C# 宿主（git submodule，StudioCherno/Coral）
 ```
 
 ImGui / ImGuizmo 由 `cmake/HazelImGui.cmake` 编译，不在 vcpkg 中。
@@ -26,6 +29,9 @@ ImGui / ImGuizmo 由 `cmake/HazelImGui.cmake` 编译，不在 vcpkg 中。
 - `stb` — stb_image 等单头文件库
 - `yaml-cpp` — YAML 序列化
 - `gtest` — Google Test 单元测试（`tests/HazelTests`）
+- `box2d` — 2D 物理
+- `assimp` — 模型导入（关闭默认特性）
+- `miniaudio` — 音频播放
 
 均在 `vcpkg.json` 中声明，执行 `cmake --preset` 时自动安装。
 
@@ -33,19 +39,15 @@ Google Benchmark（`benchmarks/HazelBench`）通过 CMake FetchContent 获取，
 
 ## 首次设置
 
-1. 拉取 git submodules（vcpkg + ImGui + ImGuizmo）：
+1. 拉取 git submodules（vcpkg、ImGui、ImGuizmo、Coral）：
 
 ```
 git submodule update --init --recursive
 ```
 
-或仅初始化所需子模块：
+`vendor/imgui` 跟踪 **`docking`** 分支（见 `.gitmodules`）。C# 脚本需要 `vendor/Coral`，不要漏掉这个子模块。
 
-```
-git submodule update --init vendor/vcpkg vendor/imgui vendor/ImGuizmo
-```
-
-`vendor/imgui` 跟踪 **`docking`** 分支（见 `.gitmodules`）。
+脚本还需要 [.NET 9 SDK](https://dotnet.microsoft.com/download)。`global.json` 指定 `9.0.308`，并允许向前滚到同主版本的更新。没有 `dotnet` 时，把 CMake 选项 `HZ_SCRIPTING` 设为 `OFF`。
 
 2. 初始化 vcpkg：
 
@@ -67,8 +69,14 @@ cmake --build --preset=debug
 | 选项 | 默认 | 说明 |
 |------|------|------|
 | `HAZEL_BUILD_SANDBOX` | ON | 构建 Sandbox.exe |
+| `HAZEL_BUILD_HAZELNUT` | ON | 构建编辑器 Hazelnut.exe |
+| `HAZEL_BUILD_RUNTIME` | ON | 构建 Hazel-Runtime.exe |
+| `HAZEL_BUILD_LAUNCHER` | ON | 构建 Hazel-Launcher.exe |
+| `HAZEL_BUILD_SAMPLE_PACK_TOOL` | ON | 构建 AssetPack 命令行工具 |
 | `HAZEL_BUILD_TESTS` | ON | 构建 Google Test（`HazelTests`） |
 | `HAZEL_BUILD_BENCHMARKS` | ON | 构建 Google Benchmark（`HazelBench`） |
+| `HZ_SCRIPTING` | ON | C# 脚本（Coral + `dotnet build`） |
+| `HZ_AUDIO` | ON | miniaudio 播放 |
 
 首次执行 `cmake --preset` 时，vcpkg 会根据 `vcpkg.json` 自动安装 `spdlog`、`gtest` 等依赖。
 
@@ -103,8 +111,39 @@ cmake --preset=windows-msvc-debug
 
 ## 运行
 
+在 **exe 所在目录**启动。`DotNet` 和打包进去的 `SampleProject` 按 exe 所在目录查找，`assets/shaders/` 按当前工作目录查找，所以这两个目录要是同一个。
+
+```powershell
+# 沙盒
+cd .\bin\Debug-windows-x86_64\Sandbox
+.\Sandbox.exe
+
+# 编辑器。不带参数时打开 exe 旁边的 SampleProject\Sample.hzproj
+cd .\bin\Debug-windows-x86_64\Hazelnut
+.\Hazelnut.exe SampleProject\Sample.hzproj
+
+# 启动后直接进入 Play
+.\Hazelnut.exe SampleProject\Sample.hzproj --play
+
+# 独立运行时。不带参数时读 exe 旁边的 SampleProject
+cd .\bin\Debug-windows-x86_64\Hazel-Runtime
+.\Hazel-Runtime.exe
+
+# 项目选择器，选中后启动旁边的 Hazel-Runtime.exe
+cd .\bin\Debug-windows-x86_64\Hazel-Launcher
+.\Hazel-Launcher.exe
 ```
-.\bin\Debug-windows-x86_64\Sandbox\Sandbox.exe
+
+给运行时传项目目录时，用该目录的路径，目录里要有一个 `.hzproj`：
+
+```powershell
+.\Hazel-Runtime.exe E:\project\cherno\Hazel\Hazelnut\SampleProject
+```
+
+`BuildSamplePack.exe` 把该项目的 `AssetPack.hap`、`Project.hdat` 和 `SoundBank.hsb` 写进项目的 `assets/`。参数用项目目录的绝对路径：
+
+```powershell
+.\bin\Debug-windows-x86_64\Tools\BuildSamplePack.exe E:\project\cherno\Hazel\Hazelnut\SampleProject
 ```
 
 ## 单元测试（Google Test）
@@ -158,6 +197,10 @@ bin-int/<Config>-windows-x86_64/<ProjectName>/ # 中间文件 .obj / .pdb
 | 路径 | 说明 |
 |------|------|
 | `bin/.../Sandbox/Sandbox.exe` | 沙盒应用 |
+| `bin/.../Hazelnut/Hazelnut.exe` | 编辑器，旁边带一份 SampleProject |
+| `bin/.../Hazel-Runtime/Hazel-Runtime.exe` | 独立运行时 |
+| `bin/.../Hazel-Launcher/Hazel-Launcher.exe` | 项目选择器 |
+| `bin/.../Tools/BuildSamplePack.exe` | 给项目打 AssetPack |
 | `bin/.../Hazel/hazel-engine.lib` | 引擎静态库 |
 | `bin/.../Tests/HazelTests.exe` | 单元测试 |
 | `bin/.../Benchmarks/HazelBench.exe` | 性能基准 |
