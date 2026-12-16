@@ -5,6 +5,9 @@
 #include "Hazel/Scene/Entity.h"
 
 namespace Hazel {
+	struct AudioComponent;
+	void PreviewAudioComponent(const AudioComponent& audio);
+
 	class SceneHierarchyPanel
 	{
 	public:
@@ -14,6 +17,7 @@ namespace Hazel {
 		void SetContext(const Ref<Scene>& scene);
 		void OnImGuiRender();
 		Entity GetSelectedEntity() const { return m_SelectionContext; }
+		void SetSelectedEntity(Entity entity) { m_SelectionContext = entity; }
 
 	private:
 		void DrawEntityNode(Entity entity);

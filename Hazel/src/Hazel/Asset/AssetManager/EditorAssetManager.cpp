@@ -5,6 +5,7 @@
 #include "Hazel/Asset/AssetImporter.h"
 #include "Hazel/Project/Project.h"
 
+#include <cerrno>
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
@@ -25,9 +26,14 @@ namespace Hazel {
 
 			const std::string value = node.Scalar();
 			char* end = nullptr;
+			errno = 0;
 			const unsigned long long parsed = std::strtoull(value.c_str(), &end, 10);
-			if (end == value.c_str() || (end && *end != '\0'))
+			if (end == value.c_str() || (end && *end != '\0') || errno == ERANGE)
+			{
+				if (errno == ERANGE)
+					HZ_CORE_WARN("Handle '{}' does not fit in uint64 and was reset to {}", value, defaultValue);
 				return defaultValue;
+			}
 			return (uint64_t)parsed;
 		}
 
@@ -57,8 +63,12 @@ namespace Hazel {
 				inOut = AssetMetadata{};
 				const std::string handleText = Unquote(trimmed.substr(std::string("- Handle:").size()));
 				char* end = nullptr;
+				errno = 0;
 				const unsigned long long parsed = std::strtoull(handleText.c_str(), &end, 10);
-				inOut.Handle = (end != handleText.c_str() && (!end || *end == '\0')) ? (uint64_t)parsed : 0;
+				const bool parsedOk = end != handleText.c_str() && (!end || *end == '\0') && errno != ERANGE;
+				if (errno == ERANGE)
+					HZ_CORE_WARN("Handle '{}' does not fit in uint64 and was reset to 0", handleText);
+				inOut.Handle = parsedOk ? (uint64_t)parsed : 0;
 				entryComplete = false;
 				return true;
 			}

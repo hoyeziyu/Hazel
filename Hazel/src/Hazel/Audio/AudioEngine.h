@@ -8,6 +8,12 @@
 #include <filesystem>
 #include <unordered_map>
 
+// Windows.h maps PlaySound to PlaySoundA. Undo that before declaring the engine method,
+// or the editor and the engine library end up calling two different symbols.
+#ifdef PlaySound
+#undef PlaySound
+#endif
+
 namespace Hazel {
 
 	class AudioEngine

@@ -18,6 +18,7 @@
 #include "Hazel/Audio/AudioEngine.h"
 
 #include <chrono>
+#include <vector>
 
 namespace Hazel {
 
@@ -164,68 +165,61 @@ namespace Hazel {
 			}
 
 			std::unordered_set<AssetHandle> sceneAssetList = scene->GetAssetList();
-			for (AssetHandle assetHandle : sceneAssetList)
+			// Prefab children are discovered while walking. A single pass never sees the
+			// material that those children just added, so albedo textures stay out of the pack.
+			std::vector<AssetHandle> pending(sceneAssetList.begin(), sceneAssetList.end());
+			for (size_t index = 0; index < pending.size(); ++index)
 			{
+				const AssetHandle assetHandle = pending[index];
+				auto include = [&](AssetHandle handle)
+				{
+					if ((uint64_t)handle == 0)
+						return;
+					if (sceneAssetList.insert(handle).second)
+						pending.push_back(handle);
+				};
+
 				if (AssetManager::GetAssetType(assetHandle) == AssetType::Prefab)
 				{
 					if (auto prefab = AssetManager::GetAsset<Prefab>(assetHandle))
 					{
-						auto childAssets = prefab->GetAssetList(true);
-						sceneAssetList.insert(childAssets.begin(), childAssets.end());
+						for (AssetHandle child : prefab->GetAssetList(true))
+							include(child);
 					}
 				}
 				else if (AssetManager::GetAssetType(assetHandle) == AssetType::StaticMesh)
 				{
 					if (auto staticMesh = AssetManager::GetAsset<StaticMesh>(assetHandle))
-					{
-						if ((uint64_t)staticMesh->GetMeshSource() != 0)
-							sceneAssetList.insert(staticMesh->GetMeshSource());
-					}
+						include(staticMesh->GetMeshSource());
 				}
 				else if (AssetManager::GetAssetType(assetHandle) == AssetType::AnimationController)
 				{
 					if (auto controller = AssetManager::GetAsset<AnimationControllerAsset>(assetHandle))
 					{
-						if ((uint64_t)controller->GetSkeletonAsset() != 0)
-							sceneAssetList.insert(controller->GetSkeletonAsset());
+						include(controller->GetSkeletonAsset());
 						for (const auto& state : controller->GetStates())
-						{
-							if ((uint64_t)state.AnimationAsset != 0)
-								sceneAssetList.insert(state.AnimationAsset);
-						}
+							include(state.AnimationAsset);
 					}
 				}
 				else if (AssetManager::GetAssetType(assetHandle) == AssetType::Skeleton)
 				{
 					if (auto skeleton = AssetManager::GetAsset<SkeletonAsset>(assetHandle))
-					{
-						if ((uint64_t)skeleton->GetMeshSource() != 0)
-							sceneAssetList.insert(skeleton->GetMeshSource());
-					}
+						include(skeleton->GetMeshSource());
 				}
 				else if (AssetManager::GetAssetType(assetHandle) == AssetType::Animation)
 				{
 					if (auto animation = AssetManager::GetAsset<AnimationAsset>(assetHandle))
-					{
-						if ((uint64_t)animation->GetSkeletonSource() != 0)
-							sceneAssetList.insert(animation->GetSkeletonSource());
-					}
+						include(animation->GetSkeletonSource());
 				}
 				else if (AssetManager::GetAssetType(assetHandle) == AssetType::Material)
 				{
 					if (auto material = AssetManager::GetAsset<MaterialAsset>(assetHandle))
-					{
-						if ((uint64_t)material->AlbedoMap != 0)
-							sceneAssetList.insert(material->AlbedoMap);
-					}
+						include(material->AlbedoMap);
 				}
 				else if (AssetManager::GetAssetType(assetHandle) == AssetType::SoundConfig)
 				{
 					if (auto soundConfig = AssetManager::GetAsset<SoundConfigAsset>(assetHandle))
-					{
-						if ((uint64_t)soundConfig->DataSourceAsset != 0)
-							sceneAssetList.insert(soundConfig->DataSourceAsset);
-					}
+						include(soundConfig->DataSourceAsset);
 				}
 			}
 

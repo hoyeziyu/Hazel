@@ -25,19 +25,21 @@ in vec2 v_TexCoord;
 uniform float u_GridScale;
 uniform float u_GridSize;
 
-float gridFactor(vec2 st, float lineWidth)
-{
-	vec2 grid = abs(fract(st) - 0.5);
-	vec2 deriv = fwidth(st);
-	vec2 lines = smoothstep(deriv * lineWidth, deriv * (lineWidth + 1.0), grid);
-	return clamp(max(lines.x, lines.y), 0.0, 1.0);
-}
-
 void main()
 {
-	float line = gridFactor(v_TexCoord * u_GridScale, u_GridSize);
-	color = vec4(vec3(0.2), 0.35 * line);
+	vec2 uv = v_TexCoord * u_GridScale;
+	vec2 derivative = max(fwidth(uv), vec2(1e-5));
+	// One pixel covering many cells turns the old grid into solid black bands.
+	float density = max(derivative.x, derivative.y);
+	float fade = 1.0 - smoothstep(0.25, 0.8, density);
 
-	if (color.a < 0.01)
+	vec2 pixelDistance = abs(fract(uv - 0.5) - 0.5) / derivative;
+	// The editor still passes the old 0.02 width. Treat values below half a pixel as "one pixel".
+	float pixelWidth = u_GridSize < 0.5 ? 1.1 : u_GridSize;
+	float line = 1.0 - smoothstep(pixelWidth * 0.65, pixelWidth * 1.25, min(pixelDistance.x, pixelDistance.y));
+	float alpha = line * fade * 0.75;
+	if (alpha < 0.02)
 		discard;
+
+	color = vec4(vec3(0.65), alpha);
 }

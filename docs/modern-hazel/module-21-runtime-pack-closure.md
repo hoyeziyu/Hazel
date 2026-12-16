@@ -91,6 +91,6 @@ cd build\msvc-debug; ctest -C Debug --output-on-failure
 
 - M22 Play-from-Pack — [module-22-play-from-pack.md](./module-22-play-from-pack.md)
 
-## 下一模块（M23）
+## 关卡工程
 
-LD51 Dichotomy Shell — 实体层级与多实体 Prefab 实例化 — [module-23-ld51-shell.md](./module-23-ld51-shell.md)
+实体层级与多实体 Prefab 实例化留在引擎里。LD51 关卡工程不在本分支。

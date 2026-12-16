@@ -166,10 +166,10 @@ TEST(AudioTest, AudioCommandRegistryLoadsTriggers)
 	EXPECT_FALSE(registry.TryGetSoundConfig(unknownId, handle));
 }
 
-TEST(AudioTest, AudioCommandRegistryLoadsLd51NestedActions)
+TEST(AudioTest, AudioCommandRegistryLoadsNestedActions)
 {
 	namespace fs = std::filesystem;
-	const fs::path tempDir = fs::temp_directory_path() / "hazel_m23_audio_registry_ld51_test";
+	const fs::path tempDir = fs::temp_directory_path() / "hazel_audio_registry_nested_test";
 	fs::create_directories(tempDir);
 	const fs::path registryPath = tempDir / "AudioCommandsRegistry.hzr";
 

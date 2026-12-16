@@ -6,6 +6,8 @@
 #include <string>
 #include "Hazel/Asset/AssetManager.h"
 #include "Hazel/Asset/AssetTypes.h"
+#include "Hazel/Asset/SoundConfigAsset.h"
+#include "Hazel/Audio/AudioEngine.h"
 #include "Hazel/Scene/Components.h"
 #include "Hazel/Project/Project.h"
 #include "Hazel/Scene/Prefab.h"
@@ -17,8 +19,27 @@
 #include <glm/gtc/type_ptr.hpp>
 namespace Hazel {
 
+	void PreviewAudioComponent(const AudioComponent& audio)
+	{
+		auto& engine = AudioEngine::Get();
+		if (!engine.IsInitialized())
+			return;
 
+		if (audio.SoundConfig && AssetManager::IsAssetHandleValid(audio.SoundConfig))
+		{
+			if (auto config = AssetManager::GetAsset<SoundConfigAsset>(audio.SoundConfig))
+			{
+				if (config->DataSourceAsset)
+				{
+					engine.PlaySound(config->DataSourceAsset, audio.Volume * config->VolumeMultiplier, false);
+					return;
+				}
+			}
+		}
 
+		if (!audio.FilePath.empty())
+			engine.PlaySound(audio.FilePath, audio.Volume, false);
+	}
 
 	SceneHierarchyPanel::SceneHierarchyPanel(const Ref<Scene>& scene)
 	{
@@ -143,7 +164,11 @@ namespace Hazel {
 
 		const bool selected = m_SelectionContext == entity;
 		if (ImGui::Selectable(label.c_str(), selected, ImGuiSelectableFlags_SpanAvailWidth))
+		{
 			m_SelectionContext = entity;
+			if (entity.HasComponent<AudioComponent>())
+				PreviewAudioComponent(entity.GetComponent<AudioComponent>());
+		}
 
 		bool entityDeleted = false;
 		if (ImGui::BeginPopupContextItem())
@@ -604,6 +629,8 @@ namespace Hazel {
 			if (ImGui::InputText("File Path (legacy)", buffer, sizeof(buffer)))
 				component.FilePath = buffer;
 			ImGui::DragFloat("Volume", &component.Volume, 0.01f, 0.0f, 1.0f);
+			if (ImGui::Button("Preview"))
+				PreviewAudioComponent(component);
 			ImGui::Checkbox("Play On Awake", &component.PlayOnAwake);
 			ImGui::Checkbox("Loop", &component.Loop);
 			});

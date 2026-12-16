@@ -110,6 +110,16 @@ namespace Hazel {
 		return (uint64_t)parsed;
 	}
 
+	// HazelEngine stores PerspectiveFOV in degrees. Older scenes here stored radians.
+	// A radian FOV that glm::perspective can use is at most pi. Degree values such as 12 or 45 are larger.
+	static float ReadPerspectiveVerticalFovRadians(float stored)
+	{
+		constexpr float kPi = 3.14159265f;
+		if (stored > kPi)
+			return glm::radians(stored);
+		return stored;
+	}
+
 	static bool NodeIsDefined(const YAML::Node& node)
 	{
 		return node && node.IsDefined();
@@ -233,7 +243,7 @@ namespace Hazel {
 			out << YAML::Key << "Camera" << YAML::Value;
 			out << YAML::BeginMap;
 			out << YAML::Key << "ProjectionType" << YAML::Value << (int)camera.GetProjectionType();
-			out << YAML::Key << "PerspectiveFOV" << YAML::Value << camera.GetPerspectiveVerticalFOV();
+			out << YAML::Key << "PerspectiveFOV" << YAML::Value << glm::degrees(camera.GetPerspectiveVerticalFOV());
 			out << YAML::Key << "PerspectiveNear" << YAML::Value << camera.GetPerspectiveNearClip();
 			out << YAML::Key << "PerspectiveFar" << YAML::Value << camera.GetPerspectiveFarClip();
 			out << YAML::Key << "OrthographicSize" << YAML::Value << camera.GetOrthographicSize();
@@ -541,7 +551,7 @@ namespace Hazel {
 				YAML::Node cameraProps = cameraComponent["Camera"];
 				cc.Camera.SetProjectionType((SceneCamera::ProjectionType)cameraProps["ProjectionType"].as<int>());
 
-				cc.Camera.SetPerspectiveVerticalFOV(cameraProps["PerspectiveFOV"].as<float>());
+				cc.Camera.SetPerspectiveVerticalFOV(ReadPerspectiveVerticalFovRadians(cameraProps["PerspectiveFOV"].as<float>()));
 				cc.Camera.SetPerspectiveNearClip(cameraProps["PerspectiveNear"].as<float>());
 				cc.Camera.SetPerspectiveFarClip(cameraProps["PerspectiveFar"].as<float>());
 

@@ -21,10 +21,11 @@ namespace Hazel {
 		m_AspectRatio = width / height;
 
 		m_FocalPoint = glm::vec3(0.0f);
-		m_Position = glm::vec3(-5.0f, 5.0f, 5.0f);
-		m_Distance = glm::distance(m_Position, m_FocalPoint);
 		m_Yaw = 3.0f * glm::pi<float>() / 4.0f;
 		m_Pitch = glm::pi<float>() / 4.0f;
+		// 和完整版一样：用朝向把相机放到焦点外，保证开局就看着原点上的物体
+		m_Distance = glm::distance(glm::vec3(-5.0f, 5.0f, 5.0f), m_FocalPoint);
+		m_Position = CalculatePosition();
 
 		UpdateProjection();
 		UpdateView();
@@ -47,10 +48,13 @@ namespace Hazel {
 	{
 		(void)ts;
 
-		if (!m_IsActive)
-			return;
-
 		const glm::vec2 mouse = { Input::GetMouseX(), Input::GetMouseY() };
+		if (!m_IsActive)
+		{
+			m_InitialMousePosition = mouse;
+			return;
+		}
+
 		const glm::vec2 delta = (mouse - m_InitialMousePosition) * 0.002f;
 		m_InitialMousePosition = mouse;
 
@@ -63,6 +67,11 @@ namespace Hazel {
 				MouseRotate(delta);
 			else if (Input::IsMouseButtonPressed(HZ_MOUSE_BUTTON_RIGHT))
 				MouseZoom((delta.x + delta.y) * 0.1f);
+		}
+		else if (Input::IsMouseButtonPressed(HZ_MOUSE_BUTTON_RIGHT))
+		{
+			// 按住右键拖动即绕焦点旋转，不必先按住 Alt
+			MouseRotate(delta);
 		}
 
 		m_Yaw += m_YawDelta;

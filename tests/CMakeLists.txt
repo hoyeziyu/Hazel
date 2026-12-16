@@ -14,7 +14,6 @@ add_executable(HazelTests
     AnimationTests.cpp
     RuntimeTests.cpp
     HierarchyTests.cpp
-    LevelImageTests.cpp
 )
 
 target_compile_definitions(HazelTests PRIVATE "HAZEL_REPO_ROOT=\"${CMAKE_SOURCE_DIR}\"")

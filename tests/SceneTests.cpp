@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#include <cmath>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <string>
@@ -10,6 +12,9 @@
 #include "Hazel/Scene/Entity.h"
 #include "Hazel/Scene/Components.h"
 #include "Hazel/Scene/SceneSerializer.h"
+#include "Hazel/Scene/SceneCamera.h"
+
+#include <glm/gtc/matrix_transform.hpp>
 
 TEST(SceneTest, CreateEntityGetsDefaultComponents)
 {
@@ -179,4 +184,92 @@ Entities:
 
 	std::error_code ec;
 	std::filesystem::remove(path, ec);
+}
+
+TEST(SceneTest, NarrowPlayCameraFramesBoardCenter)
+{
+	// HazelEngine scene files store this FOV as 12 degrees. Memory keeps radians.
+	// The old play camera used 45 degrees from (0, 18, 16), inside the 18-unit tile stalks.
+	Hazel::TransformComponent transform;
+	transform.Translation = { 30.166f, 50.0f, 31.612f };
+	transform.Rotation = { -0.852593303f, 0.762010753f, 0.0f };
+
+	const glm::vec3 forward = glm::normalize(glm::vec3(transform.GetTransform() * glm::vec4(0.0f, 0.0f, -1.0f, 0.0f)));
+	ASSERT_LT(forward.y, 0.0f);
+
+	const float distance = -transform.Translation.y / forward.y;
+	const glm::vec3 lookPoint = transform.Translation + forward * distance;
+	EXPECT_NEAR(lookPoint.x, 0.0f, 0.05f);
+	EXPECT_NEAR(lookPoint.z, 0.0f, 0.05f);
+
+	auto angleTo = [&](const glm::vec3& point)
+	{
+		const glm::vec3 to = glm::normalize(point - transform.Translation);
+		return glm::degrees(std::acos(glm::clamp(glm::dot(forward, to), -1.0f, 1.0f)));
+	};
+
+	// Half of the 12 degree vertical FOV. Player stands on the sandbox; the first axe (level G) is on the replicator row.
+	EXPECT_LT(angleTo({ 0.0f, 0.4f, -5.0f }), 6.0f);
+	EXPECT_LT(angleTo({ 0.0f, 0.85f, 5.0f }), 6.0f);
+
+	Hazel::SceneCamera camera;
+	camera.SetPerspective(glm::radians(12.0f), 0.1f, 1000.0f);
+	camera.SetViewportSize(1280, 720);
+	EXPECT_NEAR(glm::degrees(camera.GetPerspectiveVerticalFOV()), 12.0f, 0.02f);
+	EXPECT_GT(glm::radians(45.0f), camera.GetPerspectiveVerticalFOV() * 3.0f);
+}
+
+TEST(SceneSerializerTest, PerspectiveFovRoundTripsAsDegrees)
+{
+	auto scene = Hazel::CreateRef<Hazel::Scene>();
+	Hazel::Entity camera = scene->CreateEntity("Camera");
+	auto& component = camera.AddComponent<Hazel::CameraComponent>();
+	component.Primary = true;
+	component.Camera.SetPerspectiveVerticalFOV(glm::radians(12.0f));
+
+	const auto path = std::filesystem::temp_directory_path() / "hazel-fov-roundtrip.hazel";
+	Hazel::SceneSerializer writer(scene);
+	writer.Serialize(path.string());
+	ASSERT_TRUE(std::filesystem::exists(path));
+
+	std::ifstream in(path);
+	std::string yaml((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+	in.close();
+	const auto fovPos = yaml.find("PerspectiveFOV:");
+	ASSERT_NE(fovPos, std::string::npos);
+	const float written = std::strtof(yaml.c_str() + fovPos + sizeof("PerspectiveFOV:") - 1, nullptr);
+	EXPECT_NEAR(written, 12.0f, 0.02f);
+
+	auto loaded = Hazel::CreateRef<Hazel::Scene>();
+	Hazel::SceneSerializer reader(loaded);
+	ASSERT_TRUE(reader.Deserialize(path.string()));
+	Hazel::Entity loadedCamera = loaded->GetPrimaryCameraEntity();
+	ASSERT_TRUE(loadedCamera);
+	EXPECT_NEAR(glm::degrees(loadedCamera.GetComponent<Hazel::CameraComponent>().Camera.GetPerspectiveVerticalFOV()), 12.0f, 0.02f);
+
+	std::error_code ec;
+	std::filesystem::remove(path, ec);
+}
+
+TEST(SceneSerializerTest, LegacyRadianFovAndHazelEngineDegreeFovBothLoad)
+{
+	auto loadFov = [](const char* fovLiteral)
+	{
+		const auto path = std::filesystem::temp_directory_path() / "hazel-fov-legacy.hazel";
+		{
+			std::ofstream out(path);
+			out << "Scene: Fov\nEntities:\n  - Entity: 7\n    TagComponent:\n      Tag: Camera\n    TransformComponent:\n      Translation: [0, 0, 0]\n      Rotation: [0, 0, 0]\n      Scale: [1, 1, 1]\n    CameraComponent:\n      Camera:\n        ProjectionType: 0\n        PerspectiveFOV: " << fovLiteral << "\n        PerspectiveNear: 0.1\n        PerspectiveFar: 1000\n        OrthographicSize: 10\n        OrthographicNear: -1\n        OrthographicFar: 1\n      Primary: true\n      FixedAspectRatio: false\n";
+		}
+		auto scene = Hazel::CreateRef<Hazel::Scene>();
+		Hazel::SceneSerializer reader(scene);
+		EXPECT_TRUE(reader.Deserialize(path.string()));
+		Hazel::Entity camera = scene->GetPrimaryCameraEntity();
+		const float degrees = camera ? glm::degrees(camera.GetComponent<Hazel::CameraComponent>().Camera.GetPerspectiveVerticalFOV()) : -1.0f;
+		std::error_code ec;
+		std::filesystem::remove(path, ec);
+		return degrees;
+	};
+
+	EXPECT_NEAR(loadFov("0.785398185"), 45.0f, 0.05f);
+	EXPECT_NEAR(loadFov("12"), 12.0f, 0.02f);
 }

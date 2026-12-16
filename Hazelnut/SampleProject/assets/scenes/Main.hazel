@@ -27,7 +27,7 @@ Entities:
       Scale: [1, 1, 1]
     StaticMeshComponent:
       StaticMesh: 18402389245123987102
-      Material: 19402389245123987103
+      Material: 12402389245123987103
       Color: [1, 1, 1, 1]
       Visible: true
   - Entity: 5
@@ -50,7 +50,7 @@ Entities:
     CameraComponent:
       Camera:
         ProjectionType: 1
-        PerspectiveFOV: 0.785398185
+        PerspectiveFOV: 45
         PerspectiveNear: 0.01
         PerspectiveFar: 1000
         OrthographicSize: 10

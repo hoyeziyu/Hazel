@@ -1,5 +1,6 @@
 #include "EditorLayer.h"
 #include <imgui.h>
+#include <imgui_internal.h>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
@@ -30,8 +31,15 @@
 #include "Hazel/Debug/RuntimeHUD.h"
 
 #include <ImGuizmo.h>
+#include <algorithm>
 #include <atomic>
 #include <fstream>
+#include <limits>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <Windows.h>
 
 namespace Hazel {
 
@@ -74,7 +82,7 @@ namespace Hazel {
 				"    CameraComponent:\n"
 				"      Camera:\n"
 				"        ProjectionType: 1\n"
-				"        PerspectiveFOV: 0.785398185\n"
+				"        PerspectiveFOV: 45\n"
 				"        PerspectiveNear: 0.01\n"
 				"        PerspectiveFar: 1000\n"
 				"        OrthographicSize: 10\n"
@@ -117,6 +125,114 @@ namespace Hazel {
 			});
 		}
 
+		bool ProjectWorldToViewport(const glm::mat4& viewProjection, const glm::vec3& world, const ImVec2& imageMin, float viewportWidth, float viewportHeight, ImVec2& out)
+		{
+			const glm::vec4 clip = viewProjection * glm::vec4(world, 1.0f);
+			if (clip.w <= 0.0f)
+				return false;
+
+			const glm::vec3 ndc = glm::vec3(clip) / clip.w;
+			out.x = imageMin.x + (ndc.x * 0.5f + 0.5f) * viewportWidth;
+			out.y = imageMin.y + (1.0f - (ndc.y * 0.5f + 0.5f)) * viewportHeight;
+			return ndc.z >= -1.0f && ndc.z <= 1.0f;
+		}
+
+		void DrawCameraAndAudioMarkers(Scene* scene, Entity selected, const glm::mat4& viewProjection, ImDrawList* drawList, const ImVec2& imageMin, float viewportWidth, float viewportHeight)
+		{
+			if (!scene)
+				return;
+
+			auto drawEdge = [&](const glm::vec3& a, const glm::vec3& b, ImU32 color)
+			{
+				ImVec2 sa, sb;
+				if (!ProjectWorldToViewport(viewProjection, a, imageMin, viewportWidth, viewportHeight, sa))
+					return;
+				if (!ProjectWorldToViewport(viewProjection, b, imageMin, viewportWidth, viewportHeight, sb))
+					return;
+				drawList->AddLine(sa, sb, color, 1.5f);
+			};
+
+			scene->GetRegistry().view<TransformComponent, CameraComponent>().each([&](entt::entity entityID, TransformComponent& transform, CameraComponent& cameraComponent)
+			{
+				Entity entity{ entityID, scene };
+				const bool isSelected = selected == entity;
+				const glm::mat4 world = transform.GetTransform();
+				const glm::mat4 inverseProjection = glm::inverse(cameraComponent.Camera.GetProjection());
+
+				glm::vec3 nearCorners[4];
+				glm::vec3 farCorners[4];
+				const float ndc[4][2] = { { -1.0f, -1.0f }, { 1.0f, -1.0f }, { 1.0f, 1.0f }, { -1.0f, 1.0f } };
+				for (int i = 0; i < 4; i++)
+				{
+					glm::vec4 nearPoint = inverseProjection * glm::vec4(ndc[i][0], ndc[i][1], -1.0f, 1.0f);
+					glm::vec4 farPoint = inverseProjection * glm::vec4(ndc[i][0], ndc[i][1], 1.0f, 1.0f);
+					nearPoint /= nearPoint.w;
+					farPoint /= farPoint.w;
+					nearCorners[i] = glm::vec3(nearPoint);
+					farCorners[i] = glm::vec3(farPoint);
+				}
+
+				glm::vec3 nearCenter(0.0f);
+				glm::vec3 farCenter(0.0f);
+				for (int i = 0; i < 4; i++)
+				{
+					nearCenter += nearCorners[i];
+					farCenter += farCorners[i];
+				}
+				nearCenter *= 0.25f;
+				farCenter *= 0.25f;
+				const float depth = glm::length(farCenter - nearCenter);
+				if (depth > 6.0f)
+				{
+					const float scale = 6.0f / depth;
+					for (int i = 0; i < 4; i++)
+						farCorners[i] = nearCorners[i] + (farCorners[i] - nearCorners[i]) * scale;
+				}
+
+				for (int i = 0; i < 4; i++)
+				{
+					nearCorners[i] = glm::vec3(world * glm::vec4(nearCorners[i], 1.0f));
+					farCorners[i] = glm::vec3(world * glm::vec4(farCorners[i], 1.0f));
+				}
+
+				const ImU32 color = isSelected ? IM_COL32(255, 210, 70, 255) : IM_COL32(190, 170, 80, 180);
+				for (int i = 0; i < 4; i++)
+				{
+					const int next = (i + 1) % 4;
+					drawEdge(nearCorners[i], nearCorners[next], color);
+					drawEdge(farCorners[i], farCorners[next], color);
+					drawEdge(nearCorners[i], farCorners[i], color);
+				}
+
+				ImVec2 label;
+				if (ProjectWorldToViewport(viewProjection, transform.Translation, imageMin, viewportWidth, viewportHeight, label) && entity.HasComponent<TagComponent>())
+				{
+					const char* name = entity.GetComponent<TagComponent>().Tag.c_str();
+					drawList->AddText(ImVec2(label.x + 1.0f, label.y + 1.0f), IM_COL32(0, 0, 0, 200), name);
+					drawList->AddText(label, color, name);
+				}
+			});
+
+			scene->GetRegistry().view<TransformComponent, AudioComponent>().each([&](entt::entity entityID, TransformComponent& transform, AudioComponent&)
+			{
+				Entity entity{ entityID, scene };
+				ImVec2 screen;
+				if (!ProjectWorldToViewport(viewProjection, transform.Translation, imageMin, viewportWidth, viewportHeight, screen))
+					return;
+
+				const bool isSelected = selected == entity;
+				const ImU32 color = isSelected ? IM_COL32(255, 190, 40, 255) : IM_COL32(220, 150, 40, 220);
+				drawList->AddCircleFilled(screen, 7.0f, color);
+				drawList->AddCircle(screen, 7.0f, IM_COL32(20, 20, 20, 255));
+				if (entity.HasComponent<TagComponent>())
+				{
+					const char* name = entity.GetComponent<TagComponent>().Tag.c_str();
+					drawList->AddText(ImVec2(screen.x + 11.0f, screen.y - 7.0f), IM_COL32(0, 0, 0, 200), name);
+					drawList->AddText(ImVec2(screen.x + 10.0f, screen.y - 8.0f), color, name);
+				}
+			});
+		}
+
 	}
 
 	EditorLayer::EditorLayer(const std::filesystem::path& startupProject, bool playOnStart)
@@ -124,13 +240,89 @@ namespace Hazel {
 	{
 	}
 
+	void EditorLayer::ConfigureEditorIni()
+	{
+		// ImGui only reads io.IniFilename on the first frame. Keep the string alive for the whole process.
+		static std::string iniPath;
+		wchar_t modulePath[MAX_PATH] = {};
+		GetModuleFileNameW(nullptr, modulePath, MAX_PATH);
+		const std::filesystem::path path = std::filesystem::path(modulePath).parent_path() / "imgui.ini";
+
+		std::error_code ec;
+		if (std::filesystem::exists(path, ec))
+		{
+			std::string text;
+			{
+				std::ifstream in(path);
+				text.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+			}
+			// Older layout docked "ViewPort", which is not the window the editor creates.
+			// Close the stream first: on Windows an open ifstream keeps the file locked.
+			if (text.find("[Window][ViewPort]") != std::string::npos)
+				std::filesystem::remove(path, ec);
+
+			const auto viewportHeader = text.find("[Window][Viewport]");
+			if (viewportHeader != std::string::npos)
+			{
+				const auto nextHeader = text.find("\n[", viewportHeader + 1);
+				const auto sizeKey = text.find("Size=", viewportHeader);
+				if (sizeKey != std::string::npos && (nextHeader == std::string::npos || sizeKey < nextHeader))
+				{
+					int width = 0;
+					for (const char* cursor = text.c_str() + sizeKey + 5; *cursor >= '0' && *cursor <= '9'; ++cursor)
+						width = width * 10 + (*cursor - '0');
+					// A saved split once left the viewport about 217px wide beside a huge stats pane.
+					if (width > 0 && width < 360)
+					{
+						HZ_CORE_WARN("Editor layout viewport is {}px wide. Restoring the default dock.", width);
+						std::filesystem::remove(path, ec);
+					}
+				}
+			}
+		}
+
+		iniPath = path.string();
+		ImGui::GetIO().IniFilename = iniPath.c_str();
+		HZ_CORE_INFO("Editor layout file: {}", iniPath);
+	}
+
+	void EditorLayer::BuildDefaultDockLayout(uint32_t dockspaceId)
+	{
+		ImGui::DockBuilderRemoveNode(dockspaceId);
+		ImGui::DockBuilderAddNode(dockspaceId, ImGuiDockNodeFlags_DockSpace);
+		ImGui::DockBuilderSetNodeSize(dockspaceId, ImGui::GetWindowSize());
+
+		ImGuiID dockMain = dockspaceId;
+		ImGuiID dockLeft = ImGui::DockBuilderSplitNode(dockMain, ImGuiDir_Left, 0.20f, nullptr, &dockMain);
+		const ImGuiID dockRight = ImGui::DockBuilderSplitNode(dockMain, ImGuiDir_Right, 0.22f, nullptr, &dockMain);
+		const ImGuiID dockBottom = ImGui::DockBuilderSplitNode(dockMain, ImGuiDir_Down, 0.28f, nullptr, &dockMain);
+		ImGuiID dockLeftTop = 0;
+		const ImGuiID dockLeftBottom = ImGui::DockBuilderSplitNode(dockLeft, ImGuiDir_Down, 0.50f, nullptr, &dockLeftTop);
+
+		ImGui::DockBuilderDockWindow("Scene Hierarchy", dockLeftTop);
+		ImGui::DockBuilderDockWindow("Properties", dockLeftBottom);
+		ImGui::DockBuilderDockWindow("Viewport", dockMain);
+		ImGui::DockBuilderDockWindow("Content Browser", dockBottom);
+		ImGui::DockBuilderDockWindow("Project", dockBottom);
+		ImGui::DockBuilderDockWindow("Stats", dockRight);
+		ImGui::DockBuilderFinish(dockspaceId);
+		if (const char* iniFile = ImGui::GetIO().IniFilename)
+		{
+			ImGui::SaveIniSettingsToDisk(iniFile);
+			HZ_CORE_INFO("Saved default editor layout to {} (exists={})", iniFile, std::filesystem::exists(iniFile));
+		}
+	}
+
 	void EditorLayer::OnAttach()
 	{
 		HZ_PROFILE_FUNCTION();
 
+		ConfigureEditorIni();
+
 		FramebufferSpecification fbSpec;
 		fbSpec.Width = 1280;
 		fbSpec.Height = 720;
+		fbSpec.Samples = 4;
 		m_Framebuffer = Framebuffer::Create(fbSpec);
 
 		m_SceneRenderer = CreateRef<SceneRenderer>();
@@ -291,6 +483,10 @@ namespace Hazel {
 					m_ShowGrid = !m_ShowGrid;
 				UI::SetTooltip("Toggle editor viewport ground grid");
 
+				if (ImGui::MenuItem("Reset Layout"))
+					m_ResetDockLayout = true;
+				UI::SetTooltip("Restore the default docked panels. Closing the editor writes imgui.ini next to Hazelnut.exe.");
+
 				ImGui::EndMenu();
 			}
 			ImGui::EndMainMenuBar();
@@ -312,7 +508,16 @@ namespace Hazel {
 		ImGui::Begin("DockSpace Demo", nullptr, dockHostFlags);
 		ImGui::PopStyleVar(3);
 
-		ImGui::DockSpace(ImGui::GetID("MyDockspace"));
+		ImGuiID dockspaceId = ImGui::GetID("MyDockspace");
+		// DockSpace() creates an empty node, so the "is there a saved layout?" check has to happen first.
+		const bool buildLayout = m_ResetDockLayout || (!m_DockLayoutReady && ImGui::DockBuilderGetNode(dockspaceId) == nullptr);
+		ImGui::DockSpace(dockspaceId);
+		if (buildLayout)
+		{
+			BuildDefaultDockLayout(dockspaceId);
+			m_ResetDockLayout = false;
+		}
+		m_DockLayoutReady = true;
 		ImGui::End();
 
 		if (auto project = Project::GetActive())
@@ -395,12 +600,17 @@ namespace Hazel {
 		uint32_t textureID = m_Framebuffer->GetColorAttachmentRendererID();
 		ImGui::Image((ImTextureID)(uintptr_t)textureID, ImVec2{ m_ViewportSize.x, m_ViewportSize.y }, ImVec2{ 0, 1 }, ImVec2{ 1, 0 });
 
+		const ImVec2 imageMin = ImGui::GetItemRectMin();
+		const ImVec2 imageMax = ImGui::GetItemRectMax();
+		const bool imageHovered = ImGui::IsItemHovered();
+		const bool altDown = Input::IsKeyPressed(HZ_KEY_LEFT_ALT) || Input::IsKeyPressed(HZ_KEY_RIGHT_ALT);
+		if (m_SceneState == SceneState::Edit && imageHovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !altDown && !ImGuizmo::IsOver())
+			PickViewportEntity(imageMin.x, imageMin.y, imageMax.x, imageMax.y);
+
 		if (m_SceneState == SceneState::Play)
 		{
 			const auto& hudLines = RuntimeHUD::GetLines();
 			ImDrawList* drawList = ImGui::GetWindowDrawList();
-			const ImVec2 imageMin = ImGui::GetItemRectMin();
-			const ImVec2 imageMax = ImGui::GetItemRectMax();
 			const float viewportWidth = imageMax.x - imageMin.x;
 			const float viewportHeight = imageMax.y - imageMin.y;
 
@@ -456,15 +666,22 @@ namespace Hazel {
 		else if (m_SceneState == SceneState::Edit && m_EditorScene)
 		{
 			ImDrawList* drawList = ImGui::GetWindowDrawList();
-			const ImVec2 imageMin = ImGui::GetItemRectMin();
-			const ImVec2 imageMax = ImGui::GetItemRectMax();
 			const float viewportWidth = imageMax.x - imageMin.x;
 			const float viewportHeight = imageMax.y - imageMin.y;
 			const glm::mat4 viewProjection = m_EditorCamera.GetProjectionMatrix() * m_EditorCamera.GetViewMatrix();
 			DrawSceneTextComponentLabels(m_EditorScene.get(), viewProjection, drawList, imageMin, viewportWidth, viewportHeight);
+			DrawCameraAndAudioMarkers(m_EditorScene.get(), m_SceneHierarchyPanel.GetSelectedEntity(), viewProjection, drawList, imageMin, viewportWidth, viewportHeight);
 		}
 
 		Entity selectedEntity = m_SceneHierarchyPanel.GetSelectedEntity();
+		if (m_SceneState == SceneState::Edit && m_GizmoType != -1 && !selectedEntity)
+		{
+			ImDrawList* drawList = ImGui::GetWindowDrawList();
+			const char* hint = "Select an entity in Scene Hierarchy, then use W / E / R";
+			drawList->AddText(ImVec2(imageMin.x + 13.0f, imageMin.y + 13.0f), IM_COL32(0, 0, 0, 200), hint);
+			drawList->AddText(ImVec2(imageMin.x + 12.0f, imageMin.y + 12.0f), IM_COL32(255, 255, 255, 230), hint);
+		}
+
 		if (m_SceneState == SceneState::Edit && selectedEntity && selectedEntity.HasComponent<TextComponent>() && selectedEntity.HasComponent<TransformComponent>())
 		{
 			auto& text = selectedEntity.GetComponent<TextComponent>();
@@ -473,8 +690,6 @@ namespace Hazel {
 			glm::vec3 labelPos = anchor + glm::vec3(0.0f, text.OffsetY, 0.0f);
 
 			ImDrawList* drawList = ImGui::GetWindowDrawList();
-			const ImVec2 imageMin = ImGui::GetItemRectMin();
-			const ImVec2 imageMax = ImGui::GetItemRectMax();
 			const float viewportWidth = imageMax.x - imageMin.x;
 			const float viewportHeight = imageMax.y - imageMin.y;
 			const glm::mat4 viewProjection = m_EditorCamera.GetProjectionMatrix() * m_EditorCamera.GetViewMatrix();
@@ -521,9 +736,7 @@ namespace Hazel {
 			ImGuizmo::SetOrthographic(false);
 			ImGuizmo::SetDrawlist();
 
-			const ImVec2 windowPos = ImGui::GetWindowPos();
-			const ImVec2 windowSize = ImGui::GetWindowSize();
-			ImGuizmo::SetRect(windowPos.x, windowPos.y, windowSize.x, windowSize.y);
+			ImGuizmo::SetRect(imageMin.x, imageMin.y, imageMax.x - imageMin.x, imageMax.y - imageMin.y);
 
 			glm::mat4 cameraView = m_EditorCamera.GetViewMatrix();
 			const glm::mat4& cameraProjection = m_EditorCamera.GetProjectionMatrix();
@@ -558,6 +771,175 @@ namespace Hazel {
 		ImGui::PopStyleVar();
 	}
 
+	namespace {
+
+		bool RaycastLocalBox(const glm::vec3& origin, const glm::vec3& direction, const glm::vec3& boxMin, const glm::vec3& boxMax, float& tHit)
+		{
+			float tMin = 0.0f;
+			float tMax = std::numeric_limits<float>::max();
+			for (int axis = 0; axis < 3; axis++)
+			{
+				if (glm::abs(direction[axis]) < 1e-7f)
+				{
+					if (origin[axis] < boxMin[axis] || origin[axis] > boxMax[axis])
+						return false;
+					continue;
+				}
+
+				const float inverse = 1.0f / direction[axis];
+				float t1 = (boxMin[axis] - origin[axis]) * inverse;
+				float t2 = (boxMax[axis] - origin[axis]) * inverse;
+				if (t1 > t2)
+					std::swap(t1, t2);
+				tMin = glm::max(tMin, t1);
+				tMax = glm::min(tMax, t2);
+				if (tMin > tMax)
+					return false;
+			}
+
+			if (tMax < 0.0f)
+				return false;
+			tHit = tMin >= 0.0f ? tMin : tMax;
+			return true;
+		}
+
+		bool RaycastTransformedBox(const glm::mat4& transform, const glm::vec3& rayOrigin, const glm::vec3& rayDirection, const glm::vec3& halfExtents, float& distance)
+		{
+			if (glm::abs(glm::determinant(transform)) < 1e-6f)
+				return false;
+
+			const glm::mat4 inverse = glm::inverse(transform);
+			const glm::vec3 localOrigin = glm::vec3(inverse * glm::vec4(rayOrigin, 1.0f));
+			const glm::vec3 localDirection = glm::vec3(inverse * glm::vec4(rayDirection, 0.0f));
+			float t = 0.0f;
+			if (!RaycastLocalBox(localOrigin, localDirection, -halfExtents, halfExtents, t))
+				return false;
+
+			const glm::vec3 worldHit = glm::vec3(transform * glm::vec4(localOrigin + localDirection * t, 1.0f));
+			distance = glm::length(worldHit - rayOrigin);
+			return true;
+		}
+
+	}
+
+	void EditorLayer::PickViewportEntity(float minX, float minY, float maxX, float maxY)
+	{
+		if (!m_EditorScene)
+			return;
+
+		const float width = maxX - minX;
+		const float height = maxY - minY;
+		if (width <= 1.0f || height <= 1.0f)
+			return;
+
+		const ImVec2 mouse = ImGui::GetMousePos();
+		const float mouseX = ((mouse.x - minX) / width) * 2.0f - 1.0f;
+		const float mouseY = 1.0f - ((mouse.y - minY) / height) * 2.0f;
+
+		const glm::mat4 inverseProjection = glm::inverse(m_EditorCamera.GetProjectionMatrix());
+		const glm::mat4 inverseView = glm::inverse(m_EditorCamera.GetViewMatrix());
+		glm::vec4 eye = inverseProjection * glm::vec4(mouseX, mouseY, -1.0f, 1.0f);
+		eye = glm::vec4(eye.x, eye.y, -1.0f, 0.0f);
+		const glm::vec3 rayDirection = glm::normalize(glm::vec3(inverseView * eye));
+		const glm::vec3 rayOrigin = glm::vec3(inverseView[3]);
+
+		Entity closestSprite;
+		Entity closestMesh;
+		Entity closestMarker;
+		float spriteDistance = std::numeric_limits<float>::max();
+		float meshDistance = std::numeric_limits<float>::max();
+		float markerDistance = std::numeric_limits<float>::max();
+
+		auto consider = [&](Entity entity, const glm::mat4& transform, const glm::vec3& halfExtents, Entity& closest, float& closestDistance)
+		{
+			float distance = 0.0f;
+			if (!RaycastTransformedBox(transform, rayOrigin, rayDirection, halfExtents, distance))
+				return;
+			if (distance < closestDistance)
+			{
+				closestDistance = distance;
+				closest = entity;
+			}
+		};
+
+		auto& registry = m_EditorScene->GetRegistry();
+		auto sprites = registry.view<TransformComponent, SpriteRendererComponent>();
+		for (auto entityID : sprites)
+		{
+			Entity entity{ entityID, m_EditorScene.get() };
+			consider(entity, entity.GetComponent<TransformComponent>().GetTransform(), { 0.5f, 0.5f, 0.05f }, closestSprite, spriteDistance);
+		}
+
+		auto staticMeshes = registry.view<TransformComponent, StaticMeshComponent>();
+		for (auto entityID : staticMeshes)
+		{
+			Entity entity{ entityID, m_EditorScene.get() };
+			if (!entity.GetComponent<StaticMeshComponent>().Visible)
+				continue;
+			consider(entity, entity.GetComponent<TransformComponent>().GetTransform(), { 0.5f, 0.5f, 0.5f }, closestMesh, meshDistance);
+		}
+
+		auto meshes = registry.view<TransformComponent, MeshRendererComponent>();
+		for (auto entityID : meshes)
+		{
+			Entity entity{ entityID, m_EditorScene.get() };
+			if (!entity.GetComponent<MeshRendererComponent>().Visible)
+				continue;
+			consider(entity, entity.GetComponent<TransformComponent>().GetTransform(), { 0.5f, 0.5f, 0.5f }, closestMesh, meshDistance);
+		}
+
+		auto cameras = registry.view<TransformComponent, CameraComponent>();
+		for (auto entityID : cameras)
+		{
+			Entity entity{ entityID, m_EditorScene.get() };
+			consider(entity, entity.GetComponent<TransformComponent>().GetTransform(), { 0.45f, 0.45f, 0.45f }, closestMarker, markerDistance);
+		}
+
+		auto audioSources = registry.view<TransformComponent, AudioComponent>();
+		for (auto entityID : audioSources)
+		{
+			Entity entity{ entityID, m_EditorScene.get() };
+			consider(entity, entity.GetComponent<TransformComponent>().GetTransform(), { 0.45f, 0.45f, 0.45f }, closestMarker, markerDistance);
+		}
+
+		// 精灵盖在网格上。相机和音源只在没有点到精灵时，用它们自己的小盒子参与选择。
+		Entity chosen;
+		if (closestSprite)
+			chosen = closestSprite;
+		else if (closestMarker && (!closestMesh || markerDistance < meshDistance))
+			chosen = closestMarker;
+		else
+			chosen = closestMesh;
+
+		if (chosen && chosen.HasComponent<AudioComponent>())
+			PreviewAudioComponent(chosen.GetComponent<AudioComponent>());
+		m_SceneHierarchyPanel.SetSelectedEntity(chosen);
+	}
+
+	void EditorLayer::EnsureGizmoSelection()
+	{
+		if (m_SceneState != SceneState::Edit || !m_EditorScene)
+			return;
+		if (m_SceneHierarchyPanel.GetSelectedEntity())
+			return;
+
+		Entity fallback;
+		auto view = m_EditorScene->GetRegistry().view<TransformComponent>();
+		for (auto entityID : view)
+		{
+			Entity entity{ entityID, m_EditorScene.get() };
+			if (entity.HasComponent<TagComponent>() && entity.GetComponent<TagComponent>().Tag == "Cube")
+			{
+				m_SceneHierarchyPanel.SetSelectedEntity(entity);
+				return;
+			}
+			if (!fallback && (entity.HasComponent<StaticMeshComponent>() || entity.HasComponent<SpriteRendererComponent>() || entity.HasComponent<MeshRendererComponent>()))
+				fallback = entity;
+		}
+		if (fallback)
+			m_SceneHierarchyPanel.SetSelectedEntity(fallback);
+	}
+
 	void EditorLayer::UI_GizmoToolbar()
 	{
 		if (m_SceneState != SceneState::Edit)
@@ -572,17 +954,26 @@ namespace Hazel {
 
 		ImGui::SameLine();
 		if (ImGui::RadioButton("W", m_GizmoType == ImGuizmo::TRANSLATE))
+		{
 			m_GizmoType = ImGuizmo::TRANSLATE;
+			EnsureGizmoSelection();
+		}
 		UI::SetTooltip("Translate (W)");
 
 		ImGui::SameLine();
 		if (ImGui::RadioButton("E", m_GizmoType == ImGuizmo::ROTATE))
+		{
 			m_GizmoType = ImGuizmo::ROTATE;
+			EnsureGizmoSelection();
+		}
 		UI::SetTooltip("Rotate (E)");
 
 		ImGui::SameLine();
 		if (ImGui::RadioButton("R", m_GizmoType == ImGuizmo::SCALE))
+		{
 			m_GizmoType = ImGuizmo::SCALE;
+			EnsureGizmoSelection();
+		}
 		UI::SetTooltip("Scale (R)");
 
 		ImGui::PopStyleVar(2);
@@ -815,15 +1206,24 @@ namespace Hazel {
 			break;
 		case HZ_KEY_W:
 			if (m_SceneState == SceneState::Edit && m_ViewportFocused && !ImGuizmo::IsUsing())
+			{
 				m_GizmoType = ImGuizmo::TRANSLATE;
+				EnsureGizmoSelection();
+			}
 			break;
 		case HZ_KEY_E:
 			if (m_SceneState == SceneState::Edit && m_ViewportFocused && !ImGuizmo::IsUsing())
+			{
 				m_GizmoType = ImGuizmo::ROTATE;
+				EnsureGizmoSelection();
+			}
 			break;
 		case HZ_KEY_R:
 			if (m_SceneState == SceneState::Edit && m_ViewportFocused && !ImGuizmo::IsUsing())
+			{
 				m_GizmoType = ImGuizmo::SCALE;
+				EnsureGizmoSelection();
+			}
 			break;
 		}
 

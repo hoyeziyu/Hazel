@@ -45,3 +45,20 @@ Material:
 	EXPECT_EQ(material->AlbedoMap, Hazel::AssetHandle(4890635141521051159));
 	EXPECT_FLOAT_EQ(material->Roughness, 0.5f);
 }
+
+TEST(MaterialAssetTest, OverflowingAlbedoMapResetsToZero)
+{
+	const std::string yaml = R"(
+Material:
+  AlbedoColor: [1, 1, 1]
+  Metalness: 0
+  Roughness: 0.5
+  Emission: 0
+  AlbedoMap: 19402389245123987103
+)";
+
+	Hazel::MaterialAssetSerializer serializer;
+	Hazel::Ref<Hazel::MaterialAsset> material;
+	ASSERT_TRUE(serializer.DeserializeFromYAML(yaml, material));
+	EXPECT_EQ(material->AlbedoMap, Hazel::AssetHandle(0));
+}

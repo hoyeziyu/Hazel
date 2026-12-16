@@ -18,6 +18,7 @@
 #include "Hazel/Scene/Entity.h"
 #include "Hazel/Scene/Components.h"
 
+#include <cerrno>
 #include <fstream>
 #include <sstream>
 #include <cstdlib>
@@ -36,9 +37,14 @@ namespace Hazel {
 
 			const std::string value = node.Scalar();
 			char* end = nullptr;
+			errno = 0;
 			const unsigned long long parsed = std::strtoull(value.c_str(), &end, 10);
-			if (end == value.c_str() || (end && *end != '\0'))
+			if (end == value.c_str() || (end && *end != '\0') || errno == ERANGE)
+			{
+				if (errno == ERANGE)
+					HZ_CORE_WARN("Handle '{}' does not fit in uint64 and was reset to {}", value, defaultValue);
 				return defaultValue;
+			}
 			return (uint64_t)parsed;
 		}
 
@@ -569,7 +575,7 @@ namespace Hazel {
 		target->Roughness = rootNode["Roughness"].as<float>(0.5f);
 		target->Emission = rootNode["Emission"].as<float>(0.0f);
 		if (rootNode["AlbedoMap"])
-			target->AlbedoMap = rootNode["AlbedoMap"].as<uint64_t>();
+			target->AlbedoMap = YamlReadUint64(rootNode["AlbedoMap"]);
 		return true;
 	}
 

@@ -93,7 +93,7 @@ Prefab:
 	EXPECT_NE((uint64_t)child.GetUUID(), 200ull);
 }
 
-TEST(HierarchyTest, Ld51GrassTilePrefabLoadsMesh)
+TEST(HierarchyTest, PrefabYamlLoadsStaticMesh)
 {
 	const std::string yaml = R"(
 Prefab:

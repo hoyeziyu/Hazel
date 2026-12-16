@@ -77,8 +77,10 @@ void main()
 		float specular = pow(max(dot(normal, halfDir), 0.0), 32.0);
 
 		vec3 radiance = u_LightRadiance * u_LightIntensity;
-		lighting += radiance * (diffuse * albedo + 0.25 * specular);
+		lighting += radiance * diffuse * albedo;
+		lighting += radiance * specular * albedo * 0.04;
 	}
 
+	lighting = lighting / (lighting + vec3(1.0));
 	color = vec4(lighting, 1.0) * u_Color;
 }

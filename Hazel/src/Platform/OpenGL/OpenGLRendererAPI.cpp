@@ -53,6 +53,9 @@ namespace Hazel {
 
 	void OpenGLRendererAPI::DrawIndexed(const Ref<VertexArray>& vertexArray, uint32_t indexCount)
 	{
+		// 必须绑定本次的 VAO。否则会沿用上一次绘制（例如地面网格）的顶点，
+		// 2D 合批就会把整张地面用精灵着色器再画一遍，屏幕上出现整屏色带和黑边。
+		vertexArray->Bind();
 		uint32_t count = indexCount ? indexCount : vertexArray->GetIndexBuffer()->GetCount();
 		glDrawElements(GL_TRIANGLES, count, GL_UNSIGNED_INT, nullptr);
 		glBindTexture(GL_TEXTURE_2D, 0);

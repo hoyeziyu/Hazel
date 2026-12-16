@@ -179,6 +179,9 @@ namespace Hazel {
 
 	void Renderer2D::Flush()
 	{
+		if (s_Data.QuadIndexCount == 0)
+			return;
+
 		// 绑定本批用到的纹理 slot，一次 glDrawElements 画出所有已攒 Quad
 		for (uint32_t i = 0; i < s_Data.TextureSlotIndex; i++)
 			s_Data.TextureSlots[i]->Bind(i);

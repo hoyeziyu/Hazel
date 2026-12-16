@@ -30,7 +30,7 @@
 | M17 | miniaudio 基础 | ✅ 完成 | [module-17-miniaudio.md](./module-17-miniaudio.md) |
 | M18 | AnimationGraph 缩小版 | ✅ 完成 | [module-18-animation.md](./module-18-animation.md) |
 | M19–M22 | Runtime / SoundBank / Play-from-Pack | ✅ 完成 | [ROADMAP.md](./ROADMAP.md) |
-| M23 | LD51 关卡壳（Phase N：材质、斧子、玩家动画） | ✅ 本阶段完成 | [module-23-ld51-shell.md](./module-23-ld51-shell.md) |
+| M23 | LD51 关卡工程 | 不在本分支 | 游戏目录已移除，引擎能力停在 M22 |
 
 完整路线见 [ROADMAP.md](./ROADMAP.md)。
 

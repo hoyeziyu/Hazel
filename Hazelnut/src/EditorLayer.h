@@ -56,6 +56,8 @@ namespace Hazel {
 
 		bool OnKeyPressed(KeyPressedEvent& e);
 		void UI_GizmoToolbar();
+		void EnsureGizmoSelection();
+		void PickViewportEntity(float minX, float minY, float maxX, float maxY);
 		void UI_PlayToolbar();
 
 		void OnScenePlay();
@@ -80,6 +82,11 @@ namespace Hazel {
 		void SyncScriptStorageAfterReload();
 		void CheckScriptAssemblyHotReload();
 		void TryOpenStartupProject();
+		void ConfigureEditorIni();
+		void BuildDefaultDockLayout(uint32_t dockspaceId);
+
+		bool m_ResetDockLayout = false;
+		bool m_DockLayoutReady = false;
 
 		std::filesystem::path m_StartupProject;
 		bool m_PlayOnStart = false;
