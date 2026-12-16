@@ -1,0 +1,32 @@
+{
+  "configurations": [
+    {
+      "name": "windows-msvc",
+      "configurationProvider": "ms-vscode.cmake-tools",
+      "includePath": [
+        "${workspaceFolder}/Hazel/src",
+        "${workspaceFolder}/Hazelnut/src",
+        "${workspaceFolder}/Sandbox/src",
+        "${workspaceFolder}/vendor/vcpkg_installed/x64-windows/include",
+        "${workspaceFolder}/vendor/imgui",
+        "${workspaceFolder}/vendor/imgui/backends",
+        "${workspaceFolder}/vendor/ImGuizmo/src"
+      ],
+      "defines": [
+        "HZ_PLATFORM_WINDOWS",
+        "HZ_ENABLE_ASSERTS",
+        "SPDLOG_SHARED_LIB",
+        "SPDLOG_COMPILED_LIB",
+        "SPDLOG_FMT_EXTERNAL",
+        "FMT_SHARED",
+        "GLFW_DLL"
+      ],
+      "windowsSdkVersion": "10.0.26100.0",
+      "compilerPath": "D:/Apps/vs2022/path/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe",
+      "cStandard": "c17",
+      "cppStandard": "c++17",
+      "intelliSenseMode": "windows-msvc-x64"
+    }
+  ],
+  "version": 4
+}

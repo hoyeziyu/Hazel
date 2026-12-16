@@ -1,12 +1,45 @@
 #include "SceneHierarchyPanel.h"
 #include <imgui.h>
 #include <imgui_internal.h>
+#include <cstring>
+#include <filesystem>
+#include <string>
+#include "Hazel/Asset/AssetManager.h"
+#include "Hazel/Asset/AssetTypes.h"
+#include "Hazel/Asset/SoundConfigAsset.h"
+#include "Hazel/Audio/AudioEngine.h"
 #include "Hazel/Scene/Components.h"
+#include "Hazel/Project/Project.h"
+#include "Hazel/Scene/Prefab.h"
+#include "Hazel/Script/NativeScriptFactory.h"
+#include "Hazel/Script/NativeScriptRegistry.h"
+#include "Hazel/Script/ScriptEngine.h"
+#include "Hazel/Script/ScriptEntityStorage.hpp"
+#include "ScriptFieldDrawer.h"
 #include <glm/gtc/type_ptr.hpp>
 namespace Hazel {
 
+	void PreviewAudioComponent(const AudioComponent& audio)
+	{
+		auto& engine = AudioEngine::Get();
+		if (!engine.IsInitialized())
+			return;
 
+		if (audio.SoundConfig && AssetManager::IsAssetHandleValid(audio.SoundConfig))
+		{
+			if (auto config = AssetManager::GetAsset<SoundConfigAsset>(audio.SoundConfig))
+			{
+				if (config->DataSourceAsset)
+				{
+					engine.PlaySound(config->DataSourceAsset, audio.Volume * config->VolumeMultiplier, false);
+					return;
+				}
+			}
+		}
 
+		if (!audio.FilePath.empty())
+			engine.PlaySound(audio.FilePath, audio.Volume, false);
+	}
 
 	SceneHierarchyPanel::SceneHierarchyPanel(const Ref<Scene>& scene)
 	{
@@ -16,8 +49,8 @@ namespace Hazel {
 	void SceneHierarchyPanel::SetContext(const Ref<Scene>& scene)
 	{
 		m_Context = scene;
-		// 因为new场景的时候，删除了旧场景，但是上下文依然指向旧的场景，这里要重置；
-		// 但是这里如果有多个标签，可能想切换选择场景中的最后一个
+		// ???new?????????????????????????????????????????????????????
+		// ?????????????????????????????????????????????
 		m_SelectionContext = {}; 
 	}
 
@@ -35,10 +68,18 @@ namespace Hazel {
 			m_SelectionContext = {};
 
 		// Right-click on blank space
-		if (ImGui::BeginPopupContextWindow(0, 1))
+		if (ImGui::BeginPopupContextWindow(0, ImGuiPopupFlags_MouseButtonRight))
 		{
 			if (ImGui::MenuItem("Create Empty Entity"))
 				m_Context->CreateEntity("Empty Entity");
+
+			if (m_SelectionContext)
+			{
+				ImGui::Separator();
+				if (ImGui::MenuItem("Create Prefab from Selected..."))
+					CreatePrefabFromEntity(m_SelectionContext);
+			}
+
 			ImGui::EndPopup();
 		}
 
@@ -46,26 +87,87 @@ namespace Hazel {
 		
 		ImGui::Begin("Properties");
 		if (m_SelectionContext) {
+			DrawPrefabActions(m_SelectionContext);
 			DrawComponents(m_SelectionContext);
-
 		}
 		ImGui::End();
 
-		//ImGui::ShowDemoWindow();	// demo展示，如何使用
+		//ImGui::ShowDemoWindow();	// demo??????????
+	}
+
+	void SceneHierarchyPanel::CreatePrefabFromEntity(Entity entity)
+	{
+		if (!Project::GetActive())
+		{
+			HZ_CORE_WARN("Open a project before creating prefabs.");
+			return;
+		}
+
+		if (!entity || !entity.HasComponent<TagComponent>())
+			return;
+
+		const std::string& tag = entity.GetComponent<TagComponent>().Tag;
+		const std::string prefabName = tag + ".hprefab";
+		const auto relativePath = std::filesystem::path("prefabs") / prefabName;
+
+		AssetHandle handle = AssetManager::CreateNewAsset(relativePath);
+		if ((uint64_t)handle == 0)
+		{
+			HZ_CORE_WARN("Failed to create prefab asset at {}", relativePath.generic_string());
+			return;
+		}
+
+		auto prefab = CreateRef<Prefab>();
+		prefab->Handle = handle;
+		AssetManager::SetLoadedAsset(handle, prefab);
+		prefab->Create(entity, true);
+		HZ_CORE_INFO("Created prefab {}", relativePath.generic_string());
+	}
+
+	void SceneHierarchyPanel::DrawPrefabActions(Entity entity)
+	{
+		if (!entity)
+			return;
+
+		const bool isPrefabInstance = entity.HasComponent<PrefabComponent>();
+
+		if (ImGui::Button("Create Prefab"))
+			CreatePrefabFromEntity(entity);
+
+		ImGui::SameLine();
+
+		ImGui::BeginDisabled(!isPrefabInstance);
+		if (ImGui::Button("Update Prefab"))
+		{
+			auto prefabID = entity.GetComponent<PrefabComponent>().PrefabID;
+			if (auto prefab = AssetManager::GetAsset<Prefab>(prefabID))
+			{
+				prefab->Create(entity, true);
+				HZ_CORE_INFO("Updated prefab {}", (uint64_t)prefabID);
+			}
+		}
+		ImGui::EndDisabled();
+
+		if (!Project::GetActive())
+			ImGui::TextDisabled("Open a project to create prefabs.");
+
+		ImGui::Separator();
 	}
 
 	void SceneHierarchyPanel::DrawEntityNode(Entity entity)
 	{
 		auto& tag = entity.GetComponent<TagComponent>().Tag;
-		ImGui::Text("%s", tag.c_str());
+		const bool isPrefabInstance = entity.HasComponent<PrefabComponent>();
+		const std::string label = isPrefabInstance ? ("[P] " + tag) : tag;
 
-		ImGuiTreeNodeFlags flags = ((m_SelectionContext == entity) ? ImGuiTreeNodeFlags_Selected : 0) | ImGuiTreeNodeFlags_OpenOnArrow;
-		flags |= ImGuiTreeNodeFlags_SpanAvailWidth;
-		
-		bool opened = ImGui::TreeNodeEx((void*)(uint64_t)(uint32_t)entity, flags, tag.c_str());
-		if (ImGui::IsItemClicked())
+		ImGui::PushID((int)(uint32_t)entity);
+
+		const bool selected = m_SelectionContext == entity;
+		if (ImGui::Selectable(label.c_str(), selected, ImGuiSelectableFlags_SpanAvailWidth))
 		{
 			m_SelectionContext = entity;
+			if (entity.HasComponent<AudioComponent>())
+				PreviewAudioComponent(entity.GetComponent<AudioComponent>());
 		}
 
 		bool entityDeleted = false;
@@ -73,17 +175,24 @@ namespace Hazel {
 		{
 			if (ImGui::MenuItem("Delete Entity"))
 				entityDeleted = true;
+
+			if (ImGui::MenuItem("Create Prefab..."))
+				CreatePrefabFromEntity(entity);
+
+			if (isPrefabInstance && ImGui::MenuItem("Update Prefab"))
+			{
+				auto prefabID = entity.GetComponent<PrefabComponent>().PrefabID;
+				if (auto prefab = AssetManager::GetAsset<Prefab>(prefabID))
+				{
+					prefab->Create(entity, true);
+					HZ_CORE_INFO("Updated prefab {}", (uint64_t)prefabID);
+				}
+			}
+
 			ImGui::EndPopup();
 		}
 
-		if (opened)
-		{
-			ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_SpanAvailWidth;
-			bool opened = ImGui::TreeNodeEx((void*)9817239, flags, tag.c_str());
-			if (opened)
-				ImGui::TreePop();
-			ImGui::TreePop();
-		}
+		ImGui::PopID();
 
 		if (entityDeleted)
 		{
@@ -153,7 +262,7 @@ namespace Hazel {
 
 	template<typename T, typename UIFunction>
 	static void DrawComponent(const std::string& name, Entity entity, UIFunction uiFunction) {
-		const ImGuiTreeNodeFlags treeNodeFlags = ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_Framed | ImGuiTreeNodeFlags_SpanAvailWidth | ImGuiTreeNodeFlags_AllowOverlap | ImGuiTreeNodeFlags_FramePadding;
+		const ImGuiTreeNodeFlags treeNodeFlags = ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_Framed | ImGuiTreeNodeFlags_SpanAvailWidth | ImGuiTreeNodeFlags_FramePadding;
 
 		if (entity.HasComponent<T>())
 		{
@@ -164,7 +273,7 @@ namespace Hazel {
 			float lineHeight = ImGui::GetFontSize() + GImGui->Style.FramePadding.y * 2.0f;
 			ImGui::Separator();
 
-			// todo typeid用法需了解一下
+			// todo typeid????????????
 			bool open = ImGui::TreeNodeEx((void*)typeid(T).hash_code(), treeNodeFlags, name.c_str());
 			ImGui::PopStyleVar();
 			ImGui::SameLine(contentRegionAvailable.x - lineHeight * 0.5f);
@@ -221,6 +330,79 @@ namespace Hazel {
 			if (ImGui::MenuItem("Sprite Renderer"))
 			{
 				m_SelectionContext.AddComponent<SpriteRendererComponent>();
+				ImGui::CloseCurrentPopup();
+			}
+
+			if (ImGui::MenuItem("Mesh Renderer"))
+			{
+				m_SelectionContext.AddComponent<MeshRendererComponent>();
+				ImGui::CloseCurrentPopup();
+			}
+
+			if (ImGui::MenuItem("Static Mesh"))
+			{
+				m_SelectionContext.AddComponent<StaticMeshComponent>();
+				ImGui::CloseCurrentPopup();
+			}
+
+			if (ImGui::MenuItem("Directional Light"))
+			{
+				m_SelectionContext.AddComponent<DirectionalLightComponent>();
+				ImGui::CloseCurrentPopup();
+			}
+
+			if (ImGui::MenuItem("Text"))
+			{
+				m_SelectionContext.AddComponent<TextComponent>();
+				ImGui::CloseCurrentPopup();
+			}
+
+			if (ImGui::MenuItem("Rigid Body 2D"))
+			{
+				if (!m_SelectionContext.HasComponent<RigidBody2DComponent>())
+					m_SelectionContext.AddComponent<RigidBody2DComponent>();
+				ImGui::CloseCurrentPopup();
+			}
+
+			if (ImGui::MenuItem("Box Collider 2D"))
+			{
+				if (!m_SelectionContext.HasComponent<BoxCollider2DComponent>())
+					m_SelectionContext.AddComponent<BoxCollider2DComponent>();
+				ImGui::CloseCurrentPopup();
+			}
+
+			if (ImGui::MenuItem("Audio"))
+			{
+				if (!m_SelectionContext.HasComponent<AudioComponent>())
+					m_SelectionContext.AddComponent<AudioComponent>();
+				ImGui::CloseCurrentPopup();
+			}
+
+			if (ImGui::MenuItem("Animation"))
+			{
+				if (!m_SelectionContext.HasComponent<AnimationComponent>())
+					m_SelectionContext.AddComponent<AnimationComponent>();
+				ImGui::CloseCurrentPopup();
+			}
+
+			if (ImGui::MenuItem("Skinned Mesh"))
+			{
+				if (!m_SelectionContext.HasComponent<SkinnedMeshComponent>())
+					m_SelectionContext.AddComponent<SkinnedMeshComponent>();
+				ImGui::CloseCurrentPopup();
+			}
+
+			if (ImGui::MenuItem("Native Script"))
+			{
+				if (!m_SelectionContext.HasComponent<NativeScriptComponent>())
+					m_SelectionContext.AddComponent<NativeScriptComponent>();
+				ImGui::CloseCurrentPopup();
+			}
+
+			if (ImGui::MenuItem("Script"))
+			{
+				if (!m_SelectionContext.HasComponent<ScriptComponent>())
+					m_SelectionContext.AddComponent<ScriptComponent>();
 				ImGui::CloseCurrentPopup();
 			}
 
@@ -289,8 +471,282 @@ namespace Hazel {
 		
 
 		DrawComponent<SpriteRendererComponent>("Sprite Renderer", entity, [](auto& component) {
-			
+
 			ImGui::ColorEdit4("Color", glm::value_ptr(component.Color));
+
+			const char* preview = "None";
+			std::string previewLabel;
+			if (component.Texture && AssetManager::IsAssetHandleValid(component.Texture))
+			{
+				previewLabel = AssetManager::GetMetadata(component.Texture).FilePath.string();
+				preview = previewLabel.c_str();
+			}
+
+			if (ImGui::BeginCombo("Texture", preview))
+			{
+				const bool noneSelected = component.Texture == AssetHandle(0);
+				if (ImGui::Selectable("None", noneSelected))
+					component.Texture = 0;
+
+				for (AssetHandle handle : AssetManager::GetAllAssetsWithType(AssetType::Texture))
+				{
+					const auto& metadata = AssetManager::GetMetadata(handle);
+					const std::string label = metadata.FilePath.string();
+					const bool selected = component.Texture == handle;
+					if (ImGui::Selectable(label.c_str(), selected))
+						component.Texture = handle;
+				}
+
+				ImGui::EndCombo();
+			}
+			});
+
+		DrawComponent<MeshRendererComponent>("Mesh Renderer", entity, [](auto& component) {
+			ImGui::ColorEdit4("Color", glm::value_ptr(component.Color));
+			ImGui::Checkbox("Visible", &component.Visible);
+			});
+
+		DrawComponent<StaticMeshComponent>("Static Mesh", entity, [](auto& component) {
+			const char* preview = "None";
+			std::string previewLabel;
+			if (component.StaticMesh && AssetManager::IsAssetHandleValid(component.StaticMesh))
+			{
+				previewLabel = AssetManager::GetMetadata(component.StaticMesh).FilePath.string();
+				preview = previewLabel.c_str();
+			}
+
+			if (ImGui::BeginCombo("Mesh", preview))
+			{
+				const bool noneSelected = component.StaticMesh == AssetHandle(0);
+				if (ImGui::Selectable("None", noneSelected))
+					component.StaticMesh = 0;
+
+				for (AssetHandle handle : AssetManager::GetAllAssetsWithType(AssetType::StaticMesh))
+				{
+					const auto& metadata = AssetManager::GetMetadata(handle);
+					const std::string label = metadata.FilePath.string();
+					const bool selected = component.StaticMesh == handle;
+					if (ImGui::Selectable(label.c_str(), selected))
+						component.StaticMesh = handle;
+				}
+
+				ImGui::EndCombo();
+			}
+
+			const char* materialPreview = "None";
+			std::string materialPreviewLabel;
+			if (component.Material && AssetManager::IsAssetHandleValid(component.Material))
+			{
+				materialPreviewLabel = AssetManager::GetMetadata(component.Material).FilePath.string();
+				materialPreview = materialPreviewLabel.c_str();
+			}
+
+			if (ImGui::BeginCombo("Material", materialPreview))
+			{
+				const bool noneSelected = component.Material == AssetHandle(0);
+				if (ImGui::Selectable("None", noneSelected))
+					component.Material = 0;
+
+				for (AssetHandle handle : AssetManager::GetAllAssetsWithType(AssetType::Material))
+				{
+					const auto& metadata = AssetManager::GetMetadata(handle);
+					const std::string label = metadata.FilePath.string();
+					const bool selected = component.Material == handle;
+					if (ImGui::Selectable(label.c_str(), selected))
+						component.Material = handle;
+				}
+
+				ImGui::EndCombo();
+			}
+
+			ImGui::ColorEdit4("Color Tint", glm::value_ptr(component.Color));
+			ImGui::Checkbox("Visible", &component.Visible);
+			});
+
+		DrawComponent<DirectionalLightComponent>("Directional Light", entity, [](auto& component) {
+			ImGui::ColorEdit3("Radiance", glm::value_ptr(component.Radiance));
+			ImGui::DragFloat("Intensity", &component.Intensity, 0.05f, 0.0f, 100.0f);
+			});
+
+		DrawComponent<TextComponent>("Text", entity, [](auto& component) {
+			char buffer[256];
+			memset(buffer, 0, sizeof(buffer));
+			strncpy_s(buffer, sizeof(buffer), component.Text.c_str(), _TRUNCATE);
+			if (ImGui::InputText("Text", buffer, sizeof(buffer)))
+				component.Text = std::string(buffer);
+			ImGui::ColorEdit4("Color", glm::value_ptr(component.Color));
+			ImGui::DragFloat("Offset Y", &component.OffsetY, 0.05f, -5.0f, 5.0f);
+		});
+
+		DrawComponent<RigidBody2DComponent>("Rigid Body 2D", entity, [](auto& component) {
+			const char* bodyTypes[] = { "Static", "Dynamic", "Kinematic" };
+			int bodyType = (int)component.BodyType;
+			if (ImGui::Combo("Body Type", &bodyType, bodyTypes, IM_ARRAYSIZE(bodyTypes)))
+				component.BodyType = (RigidBody2DComponent::Type)bodyType;
+			ImGui::Checkbox("Fixed Rotation", &component.FixedRotation);
+			ImGui::DragFloat("Gravity Scale", &component.GravityScale, 0.05f, 0.0f, 100.0f);
+			ImGui::DragFloat("Linear Damping", &component.LinearDamping, 0.001f, 0.0f, 1.0f);
+			ImGui::DragFloat("Angular Damping", &component.AngularDamping, 0.001f, 0.0f, 1.0f);
+			});
+
+		DrawComponent<BoxCollider2DComponent>("Box Collider 2D", entity, [](auto& component) {
+			ImGui::DragFloat2("Offset", glm::value_ptr(component.Offset), 0.05f);
+			ImGui::DragFloat2("Size", glm::value_ptr(component.Size), 0.05f, 0.01f);
+			ImGui::DragFloat("Density", &component.Density, 0.05f, 0.0f, 100.0f);
+			ImGui::DragFloat("Friction", &component.Friction, 0.05f, 0.0f, 2.0f);
+			});
+
+		DrawComponent<AudioComponent>("Audio", entity, [](auto& component) {
+			const char* preview = "None";
+			std::string previewLabel;
+			if (component.SoundConfig && AssetManager::IsAssetHandleValid(component.SoundConfig))
+			{
+				previewLabel = AssetManager::GetMetadata(component.SoundConfig).FilePath.string();
+				preview = previewLabel.c_str();
+			}
+
+			if (ImGui::BeginCombo("Sound Config", preview))
+			{
+				const bool noneSelected = component.SoundConfig == AssetHandle(0);
+				if (ImGui::Selectable("None", noneSelected))
+					component.SoundConfig = 0;
+
+				for (AssetHandle handle : AssetManager::GetAllAssetsWithType(AssetType::SoundConfig))
+				{
+					const auto& metadata = AssetManager::GetMetadata(handle);
+					const std::string label = metadata.FilePath.string();
+					const bool selected = component.SoundConfig == handle;
+					if (ImGui::Selectable(label.c_str(), selected))
+						component.SoundConfig = handle;
+				}
+
+				ImGui::EndCombo();
+			}
+
+			char buffer[256];
+			memset(buffer, 0, sizeof(buffer));
+			strncpy_s(buffer, component.FilePath.c_str(), sizeof(buffer) - 1);
+			if (ImGui::InputText("File Path (legacy)", buffer, sizeof(buffer)))
+				component.FilePath = buffer;
+			ImGui::DragFloat("Volume", &component.Volume, 0.01f, 0.0f, 1.0f);
+			if (ImGui::Button("Preview"))
+				PreviewAudioComponent(component);
+			ImGui::Checkbox("Play On Awake", &component.PlayOnAwake);
+			ImGui::Checkbox("Loop", &component.Loop);
+			});
+
+		DrawComponent<AnimationComponent>("Animation", entity, [](auto& component) {
+			ImGui::DragScalar("Controller", ImGuiDataType_U64, &component.AnimationController, 1.0f, nullptr, nullptr, "%llu");
+			ImGui::Checkbox("Enable Animation", &component.EnableAnimation);
+			ImGui::DragFloat("Playback Speed", &component.PlaybackSpeed, 0.01f, 0.0f, 10.0f);
+			ImGui::DragScalar("State Index", ImGuiDataType_U32, &component.StateIndex, 0.05f);
+			ImGui::DragFloat("Animation Time", &component.AnimationTime, 0.01f, 0.0f, 1.0f);
+			ImGui::Checkbox("Is Playing", &component.IsAnimationPlaying);
+			ImGui::Text("Bone Entities: %zu", component.BoneEntities.size());
+			});
+
+		DrawComponent<SkinnedMeshComponent>("Skinned Mesh", entity, [](auto& component) {
+			ImGui::DragScalar("Static Mesh", ImGuiDataType_U64, &component.StaticMesh, 1.0f, nullptr, nullptr, "%llu");
+			ImGui::DragScalar("Material", ImGuiDataType_U64, &component.Material, 1.0f, nullptr, nullptr, "%llu");
+			ImGui::ColorEdit4("Color", glm::value_ptr(component.Color));
+			ImGui::Checkbox("Visible", &component.Visible);
+			ImGui::Text("Bone Entities: %zu", component.BoneEntities.size());
+			});
+
+		DrawComponent<NativeScriptComponent>("Native Script", entity, [](auto& component) {
+			Hazel::RegisterBuiltInNativeScripts();
+			const auto& names = NativeScriptFactory::GetRegisteredNames();
+			if (names.empty())
+			{
+				ImGui::TextUnformatted("No scripts registered");
+				return;
+			}
+
+			int currentIndex = -1;
+			for (int i = 0; i < (int)names.size(); i++)
+			{
+				if (names[i] == component.ClassName)
+				{
+					currentIndex = i;
+					break;
+				}
+			}
+
+			const char* preview = currentIndex >= 0 ? names[currentIndex].c_str() : "Select script...";
+			if (ImGui::BeginCombo("Class", preview))
+			{
+				for (int i = 0; i < (int)names.size(); i++)
+				{
+					const bool selected = currentIndex == i;
+					if (ImGui::Selectable(names[i].c_str(), selected))
+						component.ClassName = names[i];
+					if (selected)
+						ImGui::SetItemDefaultFocus();
+				}
+				ImGui::EndCombo();
+			}
+			});
+
+		
+		DrawComponent<ScriptComponent>("Script", entity, [this](auto& component) {
+			const auto& scripts = ScriptEngine::GetInstance().GetAllScripts();
+			if (scripts.empty())
+			{
+				ImGui::TextUnformatted("No C# scripts loaded");
+				return;
+			}
+
+			std::vector<UUID> scriptIDs;
+			std::vector<std::string> scriptNames;
+			scriptIDs.reserve(scripts.size());
+			scriptNames.reserve(scripts.size());
+
+			int currentIndex = -1;
+			int index = 0;
+			for (const auto& [scriptID, metadata] : scripts)
+			{
+				scriptIDs.push_back(scriptID);
+				scriptNames.push_back(metadata.FullName);
+				if (component.ScriptID == scriptID)
+					currentIndex = index;
+				index++;
+			}
+
+			const UUID oldScriptID = component.ScriptID;
+			const char* preview = currentIndex >= 0 ? scriptNames[currentIndex].c_str() : "Select script...";
+			if (ImGui::BeginCombo("Script Class", preview))
+			{
+				for (int i = 0; i < (int)scriptNames.size(); i++)
+				{
+					const bool selected = currentIndex == i;
+					if (ImGui::Selectable(scriptNames[i].c_str(), selected))
+						component.ScriptID = scriptIDs[i];
+					if (selected)
+						ImGui::SetItemDefaultFocus();
+				}
+				ImGui::EndCombo();
+			}
+
+			if (component.ScriptID != oldScriptID && m_Context)
+			{
+				if (oldScriptID && m_Context->GetScriptStorage().EntityStorage.contains(m_SelectionContext.GetUUID()))
+					m_Context->GetScriptStorage().ShutdownEntityStorage(oldScriptID, m_SelectionContext.GetUUID());
+
+				if (component.ScriptID && ScriptEngine::GetInstance().IsValidScript(component.ScriptID))
+					m_Context->GetScriptStorage().InitializeEntityStorage(component.ScriptID, m_SelectionContext.GetUUID());
+			}
+
+			if (component.ScriptID && m_Context && ScriptEngine::GetInstance().IsValidScript(component.ScriptID))
+			{
+				auto& scriptStorage = m_Context->GetScriptStorage();
+				if (scriptStorage.EntityStorage.contains(m_SelectionContext.GetUUID()))
+				{
+					ImGui::Separator();
+					auto& entityStorage = scriptStorage.EntityStorage.at(m_SelectionContext.GetUUID());
+					for (auto& [fieldID, fieldStorage] : entityStorage.Fields)
+						DrawScriptFieldValue(m_Context, fieldStorage);
+				}
+			}
 			});
 		
 	}

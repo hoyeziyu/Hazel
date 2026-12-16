@@ -4,7 +4,7 @@
 #include <glm/glm.hpp>
 
 namespace Hazel {
-	class SubTexture2D	// 并不像渲染器基元一样，使用static创建 
+	class SubTexture2D	// 骞朵笉鍍忔覆鏌撳櫒鍩哄厓涓�鏍凤紝浣跨敤static鍒涘缓 
 	{
 	public:
 		SubTexture2D(const Ref<Texture2D>& texture, const glm::vec2& min, const glm::vec2& max);

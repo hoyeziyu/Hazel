@@ -1,9 +1,11 @@
 #include "hzpch.h"
 #include "ImGuiLayer.h"
 #include "imgui.h"
-#include "backends/imgui_impl_glfw.h"
-#include "backends/imgui_impl_opengl3.h"
+#include <imgui_impl_glfw.h>
+#include <imgui_impl_opengl3.h>
 #include "Hazel/Core/Application.h"
+#include "Hazel/Renderer/RenderCommand.h"
+#include <ImGuizmo.h>
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
@@ -26,25 +28,26 @@ namespace Hazel {
 		//io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;      // Enable Gamepad Controls
 		io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;           // Enable Docking
 		io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;         // Enable Multi-Viewport / Platform Windows
-		//io.ConfigFlags |= ImGuiConfigFlags_ViewportsNoTaskBarIcons;
-		//io.ConfigFlags |= ImGuiConfigFlags_ViewportsNoMerge;
 		
-		// todo : ÕâÀïÒª¿¼ÂÇ²»Í¬·Ö±æÂÊ×ÖÌå´óĞ¡ÎÊÌâ£¬²Î¿¼question335
 		io.Fonts->AddFontFromFileTTF("assets/fonts/opensans/OpenSans-Bold.ttf", 18.0f);
 		io.FontDefault = io.Fonts->AddFontFromFileTTF("assets/fonts/opensans/OpenSans-Regular.ttf", 18.0f);
 
 		// Setup Dear ImGui style
 		ImGui::StyleColorsDark();
 		//ImGui::StyleColorsClassic();
-		// When viewports are enabled we tweak WindowRounding/WindowBg so platform windows can look identical to regular ones.
+
 		ImGuiStyle& style = ImGui::GetStyle();
+		style.HoverDelayShort = 0.0f;
+		style.HoverDelayNormal = 0.0f;
+		style.HoverStationaryDelay = 0.0f;
+		style.HoverFlagsForTooltipMouse = ImGuiHoveredFlags_None;
 		if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
 		{
 			style.WindowRounding = 0.0f;
 			style.Colors[ImGuiCol_WindowBg].w = 1.0f;
 		}
 
-		SetDarkThemeColors(); // ÉèÖÃÖ÷Ìâ
+		SetDarkThemeColors();
 
 		Application& app = Application::Get();
 		GLFWwindow* window = static_cast<GLFWwindow*>(app.GetWindow().GetNativeWindow());
@@ -61,6 +64,16 @@ namespace Hazel {
 		ImGui_ImplGlfw_Shutdown();
 		ImGui::DestroyContext();
 	}
+
+	void ImGuiLayer::OnEvent(Event& e)
+	{
+		if (m_BlockEvents)
+		{
+			ImGuiIO& io = ImGui::GetIO();
+			e.Handled |= e.IsInCategory(EventCategoryMouse) & io.WantCaptureMouse;
+			e.Handled |= e.IsInCategory(EventCategoryKeyboard) & io.WantCaptureKeyboard;
+		}
+	}
 	
 	void ImGuiLayer::Begin()
 	{
@@ -68,6 +81,7 @@ namespace Hazel {
 		ImGui_ImplOpenGL3_NewFrame();
 		ImGui_ImplGlfw_NewFrame();
 		ImGui::NewFrame();
+		ImGuizmo::BeginFrame();
 	}
 
 	void ImGuiLayer::End()
@@ -75,10 +89,17 @@ namespace Hazel {
 		HZ_PROFILE_FUNCTION();
 		ImGuiIO& io = ImGui::GetIO();
 		Application& app = Application::Get();
-		io.DisplaySize = ImVec2((float)app.GetWindow().GetWidth(), (float)app.GetWindow().GetHeight());
+		auto& window = app.GetWindow();
+		io.DisplaySize = ImVec2((float)window.GetWidth(), (float)window.GetHeight());
 	
-		// Rendering
 		ImGui::Render();
+
+		// Scene/editor ç”»åœ¨ç¦»å± FBO é‡Œï¼›é»˜è®¤å¸§ç¼“å†²æ¯å¸§é¡»å…ˆ Clearï¼Œå¦åˆ™æ‹–åŠ¨ ImGui çª—å£æ—¶
+		// æ—§ä½ç½®ä¸ä¼šè¢«è¦†ç›–ï¼Œä¼šæ®‹ç•™ä¸Šä¸€å¸§å†…å®¹ã€‚
+		RenderCommand::SetViewport(0, 0, window.GetWidth(), window.GetHeight());
+		RenderCommand::SetClearColor({ 0.1f, 0.105f, 0.11f, 1.0f });
+		RenderCommand::Clear();
+
 		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
 		if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
@@ -90,7 +111,7 @@ namespace Hazel {
 		}
 	}
 
-	// ²»Õ¹Ê¾debug½çÃæ
+	// ????debug????
 	/*void ImGuiLayer::OnImGuiRender() {
 		static bool show = true;
 		ImGui::ShowDemoWindow(&show);
@@ -124,6 +145,9 @@ namespace Hazel {
 		colors[ImGuiCol_TitleBg] = ImVec4{ 0.15f, 0.1505f, 0.151f, 1.0f };
 		colors[ImGuiCol_TitleBgActive] = ImVec4{ 0.15f, 0.1505f, 0.151f, 1.0f };
 		colors[ImGuiCol_TitleBgCollapsed] = ImVec4{ 0.15f, 0.1505f, 0.151f, 1.0f };
+		// Tooltips / popups (menus, SetTooltip)
+		colors[ImGuiCol_PopupBg] = ImVec4{ 0.12f, 0.12f, 0.13f, 0.94f };
+		colors[ImGuiCol_Border] = ImVec4{ 0.35f, 0.35f, 0.38f, 0.50f };
 	}
 
 }

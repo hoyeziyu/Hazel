@@ -24,19 +24,25 @@ namespace Hazel {
 	}
 	void SceneCamera::SetViewportSize(uint32_t width, uint32_t height)
 	{
+		if (width == 0 || height == 0)
+			return;
+
 		m_AspectRatio = (float)width / (float)height;
 		RecalculateProjection();
 	}
 	void SceneCamera::RecalculateProjection()
 	{
+		// Viewport size arrives after the scene is deserialized. glm::perspective asserts on a zero aspect.
+		const float aspect = m_AspectRatio > 0.0f ? m_AspectRatio : (16.0f / 9.0f);
+
 		if (m_ProjectionType == ProjectionType::Perspective)
 		{
-			m_Projection = glm::perspective(m_PerspectiveFOV, m_AspectRatio, m_PerspectiveNear, m_PerspectiveFar);
+			m_Projection = glm::perspective(m_PerspectiveFOV, aspect, m_PerspectiveNear, m_PerspectiveFar);
 		}
 		else
 		{
-			float orthoLeft = -m_OrthographicSize * m_AspectRatio * 0.5f;
-			float orthoRight = m_OrthographicSize * m_AspectRatio * 0.5f;
+			float orthoLeft = -m_OrthographicSize * aspect * 0.5f;
+			float orthoRight = m_OrthographicSize * aspect * 0.5f;
 			float orthoBottom = -m_OrthographicSize * 0.5f;
 			float orthoTop = m_OrthographicSize * 0.5f;
 			m_Projection = glm::ortho(orthoLeft, orthoRight,

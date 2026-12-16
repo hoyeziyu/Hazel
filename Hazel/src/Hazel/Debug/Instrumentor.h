@@ -92,7 +92,7 @@ namespace Hazel {
 			auto endTimepoint = std::chrono::high_resolution_clock::now();
 			long long start = std::chrono::time_point_cast<std::chrono::microseconds>(m_StartTimepoint).time_since_epoch().count();
 			long long end = std::chrono::time_point_cast<std::chrono::microseconds>(endTimepoint).time_since_epoch().count();
-			uint32_t threadID = std::hash<std::thread::id>{}(std::this_thread::get_id());
+			uint32_t threadID = static_cast<uint32_t>(std::hash<std::thread::id>{}(std::this_thread::get_id()));
 			Instrumentor::Get().WriteProfile({ m_Name, start, end, threadID });
 			m_Stopped = true;
 		}
@@ -102,7 +102,7 @@ namespace Hazel {
 		bool m_Stopped;
 	};
 }
-#define HZ_PROFILE 0	// นุ
+#define HZ_PROFILE 0
 #if HZ_PROFILE
 #define HZ_PROFILE_BEGIN_SESSION(name, filepath) ::Hazel::Instrumentor::Get().BeginSession(name, filepath)
 #define HZ_PROFILE_END_SESSION() ::Hazel::Instrumentor::Get().EndSession()

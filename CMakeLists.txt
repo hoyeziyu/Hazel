@@ -1,30 +1,70 @@
-cmake_minimum_required(VERSION 3.16)
+# library的配置文件（cmakelists.txt）使用target_include_directories命令添加头文件的搜索路径
+# application的配置文件（cmakelists.txt）使用target_include_directories命令添加library的搜索路径
 
-message(STATUS "Using ${CMAKE_GENERATOR}")
-message("Debug: ${CMAKE_CXX_FLAGS_DEBUG}") 
-message("Release: ${CMAKE_CXX_FLAGS_RELEASE}") 
-message("RelWithDebInfo: ${CMAKE_CXX_FLAGS_RELWITHDEBINFO}") 
-message("MinSizeRel: ${CMAKE_CXX_FLAGS_MINSIZEREL}") 
+cmake_minimum_required(VERSION 3.25)
 
+# vcpkg manifest 模式：依赖在 vcpkg.json 中声明，由 toolchain 自动安装
+if(NOT CMAKE_TOOLCHAIN_FILE)
+    set(CMAKE_TOOLCHAIN_FILE "${CMAKE_CURRENT_SOURCE_DIR}/vendor/vcpkg/scripts/buildsystems/vcpkg.cmake"
+        CACHE STRING "vcpkg toolchain file")
+endif()
 
-# Project
-project(HazelProject)
+project(Hazel)
 
-# 设置全局输出目录，方便调试时找到资源
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/bin")
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/bin")
-set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/bin")
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+include(HazelOutputDirs)
 
-# Options
-option(HAZEL_BUILD_SANDBOX "Build sandbox application" ON)
-# Provide a user-facing option to control the library type
-#option(BUILD_SHARED_LIBS "Build libraries as shared" OFF)
+find_package(glfw3 CONFIG REQUIRED)
+find_package(glad CONFIG REQUIRED)
+include(HazelImGui)
 
-# Hazel
+# Hazel library
 add_subdirectory(Hazel)
 
-# Sandbox
+
+option(HAZEL_BUILD_SANDBOX "Build sandbox application" ON)
+option(HAZEL_BUILD_HAZELNUT "Build Hazelnut editor application" ON)
+option(HAZEL_BUILD_RUNTIME "Build Hazel-Runtime standalone player" ON)
+option(HAZEL_BUILD_LAUNCHER "Build Hazel-Launcher project picker" ON)
+option(HAZEL_BUILD_SAMPLE_PACK_TOOL "Build SampleProject AssetPack command-line tool" ON)
+option(HAZEL_BUILD_TESTS "Build Google Test unit tests" ON)
+option(HAZEL_BUILD_BENCHMARKS "Build Google Benchmark performance tests" ON)
+option(HZ_SCRIPTING "Enable C# scripting via Coral" ON)
+option(HZ_AUDIO "Enable miniaudio audio playback" ON)
+
+if(HZ_SCRIPTING)
+    include(HazelCoral)
+    include(HazelScripting)
+endif()
+
+# Sandbox application
 if(HAZEL_BUILD_SANDBOX)
     add_subdirectory(Sandbox)
 endif()
-add_subdirectory(Hazelnut)
+
+if(HAZEL_BUILD_HAZELNUT)
+    add_subdirectory(Hazelnut)
+endif()
+
+if(HAZEL_BUILD_RUNTIME)
+    add_subdirectory(Hazel-Runtime)
+endif()
+
+if(HAZEL_BUILD_LAUNCHER)
+    add_subdirectory(Hazel-Launcher)
+endif()
+
+if(HAZEL_BUILD_SAMPLE_PACK_TOOL)
+    add_subdirectory(tools)
+endif()
+
+if(HAZEL_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
+
+if(HAZEL_BUILD_BENCHMARKS)
+    add_subdirectory(benchmarks)
+endif()
+
+

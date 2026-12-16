@@ -1,0 +1,19 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "dependencies": [
+    "spdlog",
+    "glfw3",
+    "glad",
+    "entt",
+    "glm",
+    "stb",
+    "yaml-cpp",
+    "gtest",
+    "box2d",
+    {
+      "name": "assimp",
+      "default-features": false
+    },
+    "miniaudio"
+  ]
+}

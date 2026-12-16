@@ -1,15 +1,15 @@
 #pragma once
 
+#include <optional>
 #include <string>
 
 namespace Hazel {
-	// Õâ¸öÀà¹ıÂËÆ÷×÷ÓÃÖ÷ÒªÀàËÆÓÚ ÎÄ¼ş¼ĞÖĞµÄAll Files¹¦ÄÜ£¬Ñ¡Ôñ²»Í¬ÀàĞÍµÄÎÄ¼ş
+	// è¿™ä¸ªç±»è¿‡æ»¤å™¨ä½œç”¨ä¸»è¦ç±»ä¼¼äº æ–‡ä»¶å¤¹ä¸­çš„All FilesåŠŸèƒ½ï¼Œé€‰æ‹©ä¸åŒç±»å‹çš„æ–‡ä»¶
 	class FileDialogs
 	{
 	public:
-		// Èç¹ûÈ¡Ïû£¬Ôò·µ»Ø¿Õ×Ö·û´®
-		static std::string OpenFile(const char* filter);
-		static std::string SaveFile(const char* filter);
+		static std::optional<std::string> OpenFile(const char* filter);
+		static std::optional<std::string> SaveFile(const char* filter);
 
 	private:
 

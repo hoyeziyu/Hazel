@@ -2,6 +2,8 @@
 #include "Application.h"
 #include "Hazel/Renderer/Renderer.h"
 #include "Hazel/Renderer/Buffer.h"
+#include "Hazel/Script/ScriptEngine.h"
+#include "Hazel/Audio/AudioEngine.h"
 #include <GLFW/glfw3.h>
 
 namespace Hazel {
@@ -10,25 +12,34 @@ namespace Hazel {
 
 	Application* Application::s_Instance = nullptr;
 
-	Application::Application(const std::string& name) {
+	Application::Application([[maybe_unused]] const std::string& name, bool enableImGui)
+		: m_EnableImGui(enableImGui)
+	{
 		HZ_PROFILE_FUNCTION();
 		HZ_CORE_ASSERT(!s_Instance, "Application already exists!");
 		s_Instance = this;
 
 		m_Window = std::unique_ptr<Window>(Window::Create());
 		m_Window->SetEventCallback(BIND_EVENT_FN(OnEvent));
-		m_Window->SetVSync(false); // ÕâÀïÉèÖÃÎªfalse£¬ÄÜ¿´µ½ÕæÊµÖ¡ËÙÂÊ
+		m_Window->SetVSync(false); // Disable VSync to observe the real frame rate
 
 		Renderer::Init();
 
-		m_ImGuiLayer = new ImGuiLayer();
-		PushOverlay(m_ImGuiLayer);
-		
+		if (m_EnableImGui)
+		{
+			m_ImGuiLayer = new ImGuiLayer();
+			PushOverlay(m_ImGuiLayer);
+		}
+
+		ScriptEngine::GetMutable().InitializeHost();
+		AudioEngine::Get().Init();
 	}
 
 	Application::~Application()
 	{
 		HZ_PROFILE_FUNCTION();
+		ScriptEngine::GetMutable().ShutdownHost();
+		AudioEngine::Get().Shutdown();
 		Renderer::Shutdown();
 	}
 
@@ -65,7 +76,9 @@ namespace Hazel {
 
 		while (m_Running) {
 			HZ_PROFILE_SCOPE("RunLoop");
-			float time = (float)glfwGetTime();  // Platform::GetTime;ÕâÀïºÍglfw½øÐÐñîºÏÁË
+			glfwPollEvents();
+
+			float time = (float)glfwGetTime(); // TODO: use Platform::GetTime() instead of coupling to GLFW
 			Timestep timestep = time - m_LastFrameTime;
 			m_LastFrameTime = time;
 
@@ -73,24 +86,30 @@ namespace Hazel {
 			{
 				{
 					HZ_PROFILE_SCOPE("LayerStack OnUpdate");
+					// æ¯å¸§åªéåŽ† Layerï¼›Scene æ˜¯å¦æ›´æ–°å–å†³äºŽå„ Layer æ˜¯å¦åœ¨ OnUpdate é‡Œè°ƒç”¨å®ƒã€‚
 					for (Layer* layer : m_LayerStack)
 						layer->OnUpdate(timestep);
 				}
 
-				m_ImGuiLayer->Begin();
+				AudioEngine::Get().Update();
 
+				if (m_EnableImGui && m_ImGuiLayer)
 				{
-					HZ_PROFILE_SCOPE("LayerStack OnImGuiRender");
+					m_ImGuiLayer->Begin();
 
-					for (Layer* layer : m_LayerStack)
-						layer->OnImGuiRender();
+					{
+						HZ_PROFILE_SCOPE("LayerStack OnImGuiRender");
+
+						for (Layer* layer : m_LayerStack)
+							layer->OnImGuiRender();
+					}
+
+					m_ImGuiLayer->End();
 				}
-
-				m_ImGuiLayer->End();
 
 			}
 
-			m_Window->OnUpdate();		// Ö÷ÒªµÄÓÎÏ·Ñ­»·
+			m_Window->OnUpdate(); // Main game loop tick
 		}
 	}
 
@@ -99,7 +118,7 @@ namespace Hazel {
 		m_Running = false;
 	}
 
-	bool Application::OnWindowClose(WindowCloseEvent& e)
+	bool Application::OnWindowClose([[maybe_unused]] WindowCloseEvent& e)
 	{
 		m_Running = false;
 		return true;

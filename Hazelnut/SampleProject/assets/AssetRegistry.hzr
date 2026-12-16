@@ -1,0 +1,25 @@
+Assets:
+  - Handle: 10118416521945721596
+    FilePath: textures/Checkerboard.png
+    Type: Texture
+  - Handle: 10402389245123987104
+    FilePath: Audio/Source/click.wav
+    Type: Audio
+  - Handle: 11402389245123987105
+    FilePath: Audio/Configs/SC_Click.hsoundc
+    Type: SoundConfig
+  - Handle: 11703174775267464727
+    FilePath: scenes/Main.hazel
+    Type: Scene
+  - Handle: 12402389245123987103
+    FilePath: materials/Checkerboard.hmaterial
+    Type: Material
+  - Handle: 13349974003943285564
+    FilePath: Audio/click.wav
+    Type: Audio
+  - Handle: 17402389245123987101
+    FilePath: meshes/Cube.hmesh
+    Type: MeshSource
+  - Handle: 18402389245123987102
+    FilePath: meshes/Cube.hsm
+    Type: StaticMesh
