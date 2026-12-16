@@ -3,19 +3,13 @@
 #include "CSharpObject.h"
 #include "ScriptEntityStorage.hpp"
 
-#include "Hazel/Core/Core.h"
 #include "Hazel/Core/Buffer.h"
+#include "Hazel/Core/Core.h"
 #include "Hazel/Core/UUID.h"
 
-#include <Coral/Assembly.hpp>
-#include <Coral/StableVector.hpp>
-#include <Coral/Type.hpp>
-
-namespace Coral {
-	class HostInstance;
-	class ManagedAssembly;
-	class AssemblyLoadContext;
-}
+#include <filesystem>
+#include <string>
+#include <unordered_map>
 
 namespace Hazel {
 
@@ -26,28 +20,7 @@ namespace Hazel {
 	{
 		std::string Name;
 		DataType Type{};
-		Coral::Type* ManagedType = nullptr;
 		Buffer DefaultValue;
-
-	private:
-		template<typename T>
-		void SetDefaultValue(Coral::ManagedObject& temp)
-		{
-			if (ManagedType->IsSZArray())
-			{
-				auto value = temp.GetFieldValue<Coral::Array<T>>(Name);
-				DefaultValue = Buffer::Copy(value.Data(), value.ByteLength());
-				Coral::Array<T>::Free(value);
-			}
-			else
-			{
-				DefaultValue.Allocate(sizeof(T));
-				auto value = temp.GetFieldValue<T>(Name);
-				DefaultValue.Write(&value, sizeof(T));
-			}
-		}
-
-		friend class ScriptEngine;
 	};
 
 	struct ScriptMetadata
@@ -68,6 +41,7 @@ namespace Hazel {
 		void Initialize(const Ref<Project>& project);
 		void Shutdown();
 		void LoadProjectAssembly();
+		bool LoadScriptSource(const std::string& filename, const std::string& source);
 
 		void SetCurrentScene(const Ref<Scene>& scene) { m_CurrentScene = scene; }
 		Ref<Scene> GetCurrentScene() const { return m_CurrentScene; }
@@ -81,24 +55,15 @@ namespace Hazel {
 		void DestroyInstance(UUID entityUUID, ScriptStorage& storage);
 
 	private:
-		struct AssemblyData
-		{
-			Coral::ManagedAssembly* Assembly = nullptr;
-			std::unordered_map<UUID, Coral::Type*> CachedTypes;
-		};
+		void ClearScripts();
+		void ReleaseHandle(void* handle);
 
-		void BuildAssemblyCache(AssemblyData* assemblyData);
-		void ClearScriptMetadata();
+		struct Host;
+		Host* m_Host = nullptr;
 
-	private:
-		std::unique_ptr<Coral::HostInstance> m_Host;
-		bool m_HostReady = false;
-		std::unique_ptr<Coral::AssemblyLoadContext> m_LoadContext;
-		Scope<AssemblyData> m_CoreAssemblyData;
-		Scope<AssemblyData> m_AppAssemblyData;
+		friend struct ScriptHostAccess;
 		std::unordered_map<UUID, ScriptMetadata> m_ScriptMetadata;
 		Ref<Scene> m_CurrentScene;
-		Coral::StableVector<Coral::ManagedObject> m_ManagedObjects;
 
 		friend class Application;
 		friend class Project;

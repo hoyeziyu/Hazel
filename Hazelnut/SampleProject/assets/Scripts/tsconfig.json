@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "none",
+    "outFile": "./Binaries/Sample.js",
+    "strict": false,
+    "skipLibCheck": true
+  },
+  "files": [
+    "Source/hazel.d.ts",
+    "Source/Rotator.ts",
+    "Source/Mover.ts"
+  ]
+}

@@ -27,6 +27,7 @@ namespace Hazel {
 
 		inline Window& GetWindow() { return *m_Window; }
 		inline static Application& Get() { return *s_Instance; }
+		inline static bool HasInstance() { return s_Instance != nullptr; }
 
 		void Close();
 

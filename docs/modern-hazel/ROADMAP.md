@@ -31,7 +31,7 @@
 |------|------------------|------|------|------|
 | M13 | Box2D / Physics2D | Sandbox2D、LD50 Physics2D 场景 | ✅ | [module-13-physics2d.md](./module-13-physics2d.md) |
 | M14 | Jolt 3D 物理 | 动态/静态箱体，Play 时下落并落地 | ✅ | [module-14-jolt.md](./module-14-jolt.md) |
-| M15 | C# Script（Coral） | .NET 9 + ScriptCore + Sample.dll | ✅ | [module-15-csharp-scripting.md](./module-15-csharp-scripting.md) |
+| M15 | TypeScript 脚本（QuickJS） | 精简版：变换、输入、检查器字段 | ✅ | [module-15-csharp-scripting.md](./module-15-csharp-scripting.md) |
 | M16 | NativeScript 增强 | 无 C# 时的 C++ 脚本替代 | ✅ | [module-16-nativescript.md](./module-16-nativescript.md) |
 
 ---
@@ -74,7 +74,7 @@
 | 渲染 API | Vulkan 延迟管线 | OpenGL 前向 |
 | 构建 | Premake5 | CMake + vcpkg |
 | C++ | C++20 | C++17 |
-| 脚本 | C# / Coral | C# / Coral（M15 精简版） |
+| 脚本 | C# / Coral | TypeScript / QuickJS（M15 精简版） |
 
 ---
 
@@ -95,7 +95,7 @@
 - **Assimp**（M12）：vcpkg 添加 `assimp`  
 - **Box2D**（M13）：vcpkg 或 vendor  
 - **Jolt Physics**（M14）：vendor 子模块  
-- **.NET 8 SDK + Coral**（M15）：脚本系统，需 Windows 开发环境  
+- **Node.js + QuickJS**（M15）：TypeScript 脚本，需 Windows 开发环境  
 - **miniaudio**（M17）：header-only，较易接入  
 
 当前 M9 无额外 vcpkg 依赖。

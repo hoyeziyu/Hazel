@@ -29,11 +29,11 @@ option(HAZEL_BUILD_LAUNCHER "Build Hazel-Launcher project picker" ON)
 option(HAZEL_BUILD_SAMPLE_PACK_TOOL "Build SampleProject AssetPack command-line tool" ON)
 option(HAZEL_BUILD_TESTS "Build Google Test unit tests" ON)
 option(HAZEL_BUILD_BENCHMARKS "Build Google Benchmark performance tests" ON)
-option(HZ_SCRIPTING "Enable C# scripting via Coral" ON)
+option(HZ_SCRIPTING "Enable TypeScript scripting via QuickJS" ON)
 option(HZ_AUDIO "Enable miniaudio audio playback" ON)
 
 if(HZ_SCRIPTING)
-    include(HazelCoral)
+    include(HazelQuickJS)
     include(HazelScripting)
 endif()
 

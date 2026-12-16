@@ -1,74 +1,54 @@
-# M15 — C# 脚本（Coral）
+# M15 — TypeScript 脚本（QuickJS）
 
-## 目标
-
-接入 [StudioCherno/Coral](https://github.com/StudioCherno/Coral)，在 Play 模式下运行 C# `Entity` 脚本（`OnCreate` / `OnUpdate` / `OnDestroy`）。
+原先的 C# / Coral 宿主已换成精简版。Play 模式运行 `tsc` 编出的 JavaScript，运行时是嵌入的 QuickJS。
 
 ## 依赖
 
-- **.NET 9 SDK + Runtime**（Coral 当前 `net9.0`）
-- `vendor/Coral` 子模块
+- Node.js（构建时 `npx` 调用 `typescript`）
+- `vendor/quickjs`（quickjs-ng，只编译运行时 C 源）
 - CMake 选项 `HZ_SCRIPTING`（默认 ON）
 
-## 构建产物
+## 脚本
 
-| 路径 | 内容 |
+示例在 `Hazelnut/SampleProject/assets/Scripts/`：
+
+| 文件 | 作用 |
 |------|------|
-| `Hazelnut.exe/DotNet/` | `Coral.Managed.dll` + runtimeconfig |
-| `Hazelnut.exe/Resources/Scripts/` | `Hazel-ScriptCore.dll` |
-| `SampleProject/assets/Scripts/Binaries/` | `Sample.dll`（示例游戏脚本） |
+| `Source/Rotator.ts` | 绕 Y 轴旋转，字段 `Speed` |
+| `Source/Mover.ts` | WASD 平移，字段 `Speed` |
+| `Source/hazel.d.ts` | `Hazel.Entity` / `Log` / `Input` 声明 |
+| `tsconfig.json` | `module: none`，输出 `Binaries/Sample.js` |
 
-构建时 `HazelDotNetBuild` 目标会自动 `dotnet build` 上述 C# 工程。
+脚本类继承 `Hazel.Entity`，实现 `OnCreate` / `OnUpdate`。没有运行时反射，类在文件末尾调用 `Hazel.register(name, ctor, fields)` 登记名字和检查器字段。
 
-## C++ 核心
+## 绑定
 
-- `ScriptEngine` — Coral Host、加载 ScriptCore / 项目 DLL、字段元数据、实例化脚本
-- `ScriptGlue` — InternalCalls（Transform、Tag、Input、Log、Scene、RigidBody2D）
-- `ScriptBuilder` — `dotnet build` 活动项目的 `{Name}.csproj`
-- `ScriptStorage` — 每实体脚本字段缓冲，Play 前注入 C# 实例
-- `ScriptComponent` — `ScriptID`（FNV 类名哈希）+ 运行时 `CSharpObject`
-- `Project::GetScriptModuleFilePath()` — `{ProjectDir}/{ScriptModulePath}/{Name}.dll`
+精简版只保留：
 
-## C# API（`Hazel-ScriptCore`）
+- `Translation` / `Rotation` / `Scale` / `ID`
+- `Input.IsKeyPressed` 与 `KeyCode` 的 W A S D
+- `Log.Info`
+- Float / Int / Bool 字段（写入现有 `ScriptStorage`，YAML 和检查器沿用）
 
-- `Entity` — `Tag`、`Translation` / `Rotation` / `Scale`
-- `Input.IsKeyPressed` / `IsMouseButtonPressed` / `GetMousePosition`
-- `Scene.CreateEntity` / `DestroyEntity` / `FindEntityByTag` / `GetEntities`
-- `RigidBody2DComponent` — BodyType、LinearVelocity、GravityScale、ApplyLinearImpulse
-- `Log.Info/Warn/Error`
-- `[ShowInEditor]` — 私有字段在 Inspector 可见
-- 示例脚本：
-  - `Sample.Rotator` — 绕 Y 轴旋转（可调 `Speed` 字段）
-  - `Sample.Mover` — WASD 平移
+组件访问、刚体加力、预制体、动画、音频、文字和 HUD 的旧 C# 调用不在这一版里。
 
-## 编辑器用法
+## 编辑器
 
-1. 打开 `SampleProject`
-2. 选中实体 → Add Component → **Script**
-3. Script Class 下拉选择 `Sample.Rotator` 或 `Sample.Mover`
-4. 调节脚本 public / `[ShowInEditor]` 字段（如 Rotator 的 Speed）
-5. **Build → Build C# Scripts**（修改 `.cs` 后）
-6. **Build → Reload C# Assembly**（或 Stop Play 后自动 reload；Edit 模式下 DLL 变更会自动热重载）
-7. Play 验证行为
+1. 打开 SampleProject
+2. 给实体加 **Script**，类名选 `Sample.Rotator` 或 `Sample.Mover`
+3. **Build → Build TypeScript**，再 **Reload Scripts**
+4. Play。Sample 里原点的棋盘格方块挂了 `Sample.Rotator`，会绕 Y 轴转
 
-## 自测清单
+场景里 `ScriptID: 0` 且写了 `ScriptName` 时，脚本加载后按名字解析。
+
+## 自测
 
 ```powershell
 cmake --preset=windows-msvc-debug
-cmake --build --preset=debug --target Hazelnut
-ctest --preset=debug
-.\bin\Debug-windows-x86_64\Hazelnut\Hazelnut.exe
+cmake --build --preset=debug --target Hazelnut HazelTests
+ctest -C Debug --test-dir build\msvc-debug -R "Script"
 ```
 
-- [x] 启动日志：`Coral host initialized`、`Loaded Hazel-ScriptCore`、`Loaded game scripts`
-- [x] Hierarchy 中 Script 下拉可见 `Sample.Rotator` / `Sample.Mover`
-- [x] Inspector 可编辑 Rotator.Speed 等脚本字段
-- [x] Play 后 Rotator 旋转、Mover 响应 WASD
-- [x] 场景 YAML 含 `ScriptID` + `ScriptName` + `Fields`
-- [x] ctest 含 CSharpScriptTests（Hash / 组件 / 字段序列化）
-
-## 后续扩展（可选）
-
-- Prefab / Asset 类型脚本字段（Material、Texture2D 等）
-- C# `GetComponent<T>()` 组件访问 API
-- Physics2D Raycast 等高级 API
+- [ ] 日志有 `QuickJS host initialized` 和 `Registered Sample.Rotator`
+- [ ] Play 时棋盘格方块的朝向相对编辑模式发生变化
+- [ ] `ScriptRuntimeTest.TypeScriptRotatorTurnsTheEntity` 通过

@@ -35,9 +35,9 @@ if(HZ_SCRIPTING)
         COMMAND ${CMAKE_COMMAND} -E make_directory
             "$<TARGET_FILE_DIR:${PROJECT_NAME}>/SampleProject/assets/Scripts/Binaries"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${CMAKE_CURRENT_SOURCE_DIR}/SampleProject/Assets/Scripts/Binaries/Sample.dll"
-            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/SampleProject/assets/Scripts/Binaries/Sample.dll"
-        COMMENT "Deploy Sample.dll into the bundled SampleProject"
+            "${CMAKE_CURRENT_SOURCE_DIR}/SampleProject/assets/Scripts/Binaries/Sample.js"
+            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/SampleProject/assets/Scripts/Binaries/Sample.js"
+        COMMENT "Deploy Sample.js into the bundled SampleProject"
         VERBATIM
     )
 endif()

@@ -456,13 +456,13 @@ namespace Hazel {
 
 			if (ImGui::BeginMenu("Build"))
 			{
-				if (ImGui::MenuItem("Build C# Scripts"))
+				if (ImGui::MenuItem("Build TypeScript"))
 					BuildCSharpScripts();
-				UI::SetTooltip("dotnet build the active project's game script assembly");
+				UI::SetTooltip("Compile the active project's TypeScript into JavaScript");
 
-				if (ImGui::MenuItem("Reload C# Assembly"))
+				if (ImGui::MenuItem("Reload Scripts"))
 					ReloadCSharp();
-				UI::SetTooltip("Reload Hazel-ScriptCore and game scripts without restarting Hazelnut");
+				UI::SetTooltip("Reload the compiled JavaScript without restarting Hazelnut");
 
 				ImGui::Separator();
 
@@ -1396,7 +1396,7 @@ namespace Hazel {
 		auto project = Project::GetActive();
 		if (!project)
 		{
-			HZ_CORE_WARN("No active project — cannot build C# scripts.");
+			HZ_CORE_WARN("No active project — cannot build TypeScript.");
 			return;
 		}
 
@@ -1442,14 +1442,14 @@ namespace Hazel {
 		m_ScriptDllWriteTime = writeTime;
 		ScriptEngine::GetMutable().LoadProjectAssembly();
 		SyncScriptStorageAfterReload();
-		HZ_CORE_INFO("[Scripting] Hot-reloaded game script assembly");
+		HZ_CORE_INFO("[Scripting] Hot-reloaded TypeScript scripts");
 	}
 
 	void EditorLayer::ReloadCSharp()
 	{
 		if (m_SceneState == SceneState::Play)
 		{
-			HZ_CORE_WARN("Stop Play mode before reloading the C# assembly.");
+			HZ_CORE_WARN("Stop Play mode before reloading scripts.");
 			return;
 		}
 
@@ -1466,7 +1466,7 @@ namespace Hazel {
 			}
 		}
 
-		HZ_CORE_INFO("Reloaded C# script assemblies.");
+		HZ_CORE_INFO("Reloaded TypeScript scripts.");
 	}
 
 	void EditorLayer::BuildAssetPack()

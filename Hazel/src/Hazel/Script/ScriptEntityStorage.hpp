@@ -4,10 +4,7 @@
 #include "Hazel/Core/Log.h"
 #include "Hazel/Core/UUID.h"
 
-#include <Coral/ManagedObject.hpp>
-#include <Coral/Type.hpp>
-#include <Coral/Array.hpp>
-
+#include <cstdint>
 #include <string>
 #include <unordered_map>
 
@@ -48,7 +45,7 @@ namespace Hazel {
 		case DataType::Double: return sizeof(double);
 		case DataType::Vector2: return sizeof(float) * 2;
 		case DataType::Vector3: return sizeof(float) * 3;
-		case DataType::Bool: return sizeof(Coral::Bool32);
+		case DataType::Bool: return sizeof(uint32_t);
 		case DataType::Entity: return sizeof(UUID);
 		case DataType::Prefab: return sizeof(UUID);
 		}
@@ -65,62 +62,36 @@ namespace Hazel {
 	public:
 		std::string_view GetName() const { return m_Name; }
 		DataType GetType() const { return m_DataType; }
-		bool IsArray() const { return m_Type && m_Type->IsSZArray(); }
+		bool IsArray() const { return false; }
 
 		uint64_t GetLength() const
 		{
-			if (m_Instance)
-				return m_ValueBuffer.Size / DataTypeSize(m_DataType);
-			return m_ValueBuffer.Size / DataTypeSize(m_DataType);
+			const uint64_t stride = DataTypeSize(m_DataType);
+			return stride == 0 ? 0 : m_ValueBuffer.Size / stride;
 		}
 
 		template<typename T>
 		T GetValue() const
 		{
-			return m_Instance ? m_Instance->GetFieldValue<T>(m_Name) : m_ValueBuffer.Read<T>();
+			return m_ValueBuffer.Read<T>();
 		}
 
 		template<typename T>
 		T GetValue(uint32_t index) const
 		{
-			if (m_Instance)
-			{
-				using ValueArray = Coral::Array<T>;
-				auto arr = m_Instance->GetFieldValue<ValueArray>(m_Name);
-				T value = arr[index];
-				ValueArray::Free(arr);
-				return value;
-			}
 			return m_ValueBuffer.Read<T>(index * sizeof(T));
 		}
 
 		template<typename T>
 		void SetValue(const T& value)
 		{
-			if (m_Instance)
-				m_Instance->SetFieldValue(m_Name, value);
-			else
-				m_ValueBuffer.Write(&value, sizeof(T));
+			m_ValueBuffer.Write(&value, sizeof(T));
 		}
 
 		template<typename T>
 		void SetValue(const T& value, uint64_t index)
 		{
-			if (!(m_Type && m_Type->IsSZArray()))
-				return;
-
-			if (m_Instance)
-			{
-				using ValueArray = Coral::Array<T>;
-				auto arr = m_Instance->GetFieldValue<ValueArray>(m_Name);
-				arr[index] = value;
-				m_Instance->SetFieldValue(m_Name, arr);
-				ValueArray::Free(arr);
-			}
-			else
-			{
-				m_ValueBuffer.Write(&value, sizeof(T), index * sizeof(T));
-			}
+			m_ValueBuffer.Write(&value, sizeof(T), index * sizeof(T));
 		}
 
 		void Resize(uint64_t newLength)
@@ -137,10 +108,8 @@ namespace Hazel {
 
 	private:
 		std::string m_Name;
-		Coral::Type* m_Type = nullptr;
 		DataType m_DataType{};
 		Buffer m_ValueBuffer;
-		Coral::ManagedObject* m_Instance = nullptr;
 
 		friend struct ScriptStorage;
 		friend class ScriptEngine;
@@ -150,7 +119,6 @@ namespace Hazel {
 	{
 		UUID ScriptID{};
 		std::unordered_map<uint32_t, FieldStorage> Fields;
-		Coral::ManagedObject* Instance = nullptr;
 	};
 
 	struct ScriptStorage

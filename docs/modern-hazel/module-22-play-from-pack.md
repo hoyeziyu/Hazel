@@ -11,7 +11,7 @@
 | Editor Play | Play 前自动 Build Pack，从 `AssetPack.hap` 加载场景（替代 `CopyTo`） |
 | Stop 恢复 | Stop 时 `SetActive` 恢复 Editor 资产管线 |
 | Runtime 校验 | Pack 含 `SoundConfig` 时，`SoundBank.hsb` 缺失或加载失败 → 启动失败 |
-| Launcher 部署 | POST_BUILD 复制 `Sample.dll` 到 bundled SampleProject（与 Runtime 一致） |
+| Launcher 部署 | POST_BUILD 复制 `Sample.js` 到 bundled SampleProject（与 Runtime 一致） |
 
 ---
 

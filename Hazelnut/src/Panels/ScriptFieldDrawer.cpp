@@ -37,10 +37,10 @@ namespace Hazel {
 		}
 		case DataType::Bool:
 		{
-			bool value = (bool)storage.GetValue<Coral::Bool32>();
+			bool value = storage.GetValue<uint32_t>() != 0;
 			if (ImGui::Checkbox(storage.GetName().data(), &value))
 			{
-				storage.SetValue(Coral::Bool32(value));
+				storage.SetValue(value ? 1u : 0u);
 				modified = true;
 			}
 			break;

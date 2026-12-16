@@ -14,7 +14,7 @@ vendor/
 ├── vcpkg_installed/    # 已安装的包（自动生成，勿提交）
 ├── imgui/              # ocornut/imgui docking 分支（git submodule）
 ├── ImGuizmo/           # Viewport Gizmo（git submodule）
-└── Coral/              # C# 宿主（git submodule，StudioCherno/Coral）
+└── Coral/              # 旧 C# 宿主子模块，当前构建不再使用
 ```
 
 ImGui / ImGuizmo 由 `cmake/HazelImGui.cmake` 编译，不在 vcpkg 中。
@@ -40,15 +40,15 @@ Google Benchmark（`benchmarks/HazelBench`）通过 CMake FetchContent 获取，
 
 ## 首次设置
 
-1. 拉取 git submodules（vcpkg、ImGui、ImGuizmo、Coral）：
+1. 拉取 git submodules（vcpkg、ImGui、ImGuizmo）：
 
 ```
 git submodule update --init --recursive
 ```
 
-`vendor/imgui` 跟踪 **`docking`** 分支（见 `.gitmodules`）。C# 脚本需要 `vendor/Coral`，不要漏掉这个子模块。
+`vendor/imgui` 跟踪 **`docking`** 分支（见 `.gitmodules`）。脚本运行时是 `vendor/quickjs`。
 
-脚本还需要 [.NET 9 SDK](https://dotnet.microsoft.com/download)。`global.json` 指定 `9.0.308`，并允许向前滚到同主版本的更新。没有 `dotnet` 时，把 CMake 选项 `HZ_SCRIPTING` 设为 `OFF`。
+脚本是 TypeScript，运行时嵌 QuickJS。编译脚本需要 Node.js，构建时用 `npx` 调用 `tsc`。不需要脚本时，把 CMake 选项 `HZ_SCRIPTING` 设为 `OFF`。
 
 2. 初始化 vcpkg：
 
@@ -76,7 +76,7 @@ cmake --build --preset=debug
 | `HAZEL_BUILD_SAMPLE_PACK_TOOL` | ON | 构建 AssetPack 命令行工具 |
 | `HAZEL_BUILD_TESTS` | ON | 构建 Google Test（`HazelTests`） |
 | `HAZEL_BUILD_BENCHMARKS` | ON | 构建 Google Benchmark（`HazelBench`） |
-| `HZ_SCRIPTING` | ON | C# 脚本（Coral + `dotnet build`） |
+| `HZ_SCRIPTING` | ON | TypeScript 脚本（QuickJS + `tsc`） |
 | `HZ_AUDIO` | ON | miniaudio 播放 |
 
 首次执行 `cmake --preset` 时，vcpkg 会根据 `vcpkg.json` 自动安装 `spdlog`、`gtest` 等依赖。

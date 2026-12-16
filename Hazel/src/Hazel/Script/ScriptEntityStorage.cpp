@@ -91,10 +91,7 @@ namespace Hazel {
 			for (const auto& [fieldID, fieldMetadata] : scriptMetadata->Fields)
 			{
 				if (entityStorage.Fields.contains(fieldID))
-				{
-					entityStorage.Fields[fieldID].m_Type = fieldMetadata.ManagedType;
 					continue;
-				}
 				InitializeFieldStorage(entityStorage, fieldID, fieldMetadata);
 			}
 		}
@@ -118,7 +115,6 @@ namespace Hazel {
 
 			auto& otherStorage = other.EntityStorage[entityID];
 			otherStorage.ScriptID = entityStorage.ScriptID;
-			otherStorage.Instance = nullptr;
 
 			for (const auto& [fieldID, fieldStorage] : entityStorage.Fields)
 			{
@@ -127,10 +123,8 @@ namespace Hazel {
 
 				auto& otherFieldStorage = otherStorage.Fields[fieldID];
 				otherFieldStorage.m_Name = fieldStorage.m_Name;
-				otherFieldStorage.m_Type = fieldStorage.m_Type;
 				otherFieldStorage.m_DataType = fieldStorage.m_DataType;
 				otherFieldStorage.m_ValueBuffer = Buffer::Copy(fieldStorage.m_ValueBuffer);
-				otherFieldStorage.m_Instance = nullptr;
 			}
 		}
 	}
@@ -154,8 +148,6 @@ namespace Hazel {
 		if (!scriptMetadata)
 			return;
 
-		dstStorage.Instance = nullptr;
-
 		for (const auto& [fieldID, fieldStorage] : srcStorage.Fields)
 		{
 			if (!scriptMetadata->Fields.contains(fieldID))
@@ -163,10 +155,8 @@ namespace Hazel {
 
 			auto& otherFieldStorage = dstStorage.Fields[fieldID];
 			otherFieldStorage.m_Name = fieldStorage.m_Name;
-			otherFieldStorage.m_Type = fieldStorage.m_Type;
 			otherFieldStorage.m_DataType = fieldStorage.m_DataType;
 			otherFieldStorage.m_ValueBuffer = Buffer::Copy(fieldStorage.m_ValueBuffer);
-			otherFieldStorage.m_Instance = nullptr;
 		}
 	}
 
@@ -186,14 +176,12 @@ namespace Hazel {
 		fieldStorage.m_Name = name;
 		fieldStorage.m_DataType = type;
 		fieldStorage.m_ValueBuffer = Buffer::Copy(value);
-		fieldStorage.m_Instance = nullptr;
 	}
 
 	void ScriptStorage::InitializeFieldStorage(EntityScriptStorage& storage, uint32_t fieldID, const FieldMetadata& fieldMetadata)
 	{
 		auto& fieldStorage = storage.Fields[fieldID];
 		fieldStorage.m_Name = fieldMetadata.Name;
-		fieldStorage.m_Type = fieldMetadata.ManagedType;
 		fieldStorage.m_DataType = fieldMetadata.Type;
 
 		if (fieldMetadata.DefaultValue.Data == nullptr || fieldMetadata.DefaultValue.Size == 0)
@@ -205,8 +193,6 @@ namespace Hazel {
 		{
 			fieldStorage.m_ValueBuffer = Buffer::Copy(fieldMetadata.DefaultValue);
 		}
-
-		fieldStorage.m_Instance = nullptr;
 	}
 
 }

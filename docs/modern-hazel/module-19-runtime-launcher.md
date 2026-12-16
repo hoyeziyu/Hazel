@@ -95,7 +95,7 @@ cmake --build --preset=debug
 .\bin\Debug-windows-x86_64\Hazel-Launcher\Hazel-Launcher.exe
 ```
 
-启用 C# 时 Runtime/Launcher POST_BUILD 会部署 `DotNet/` 与 `Sample.dll`。
+启用脚本时 Runtime/Launcher POST_BUILD 会把 `Sample.js` 复制到自带的 SampleProject。
 
 ---
 

@@ -388,7 +388,7 @@ namespace Hazel {
 				if (!scriptEngine.IsValidScript(sc.ScriptID) || !sc.Instance.IsValid())
 					return;
 
-				sc.Instance.Invoke<float>("OnUpdate", (float)ts);
+				sc.Instance.Invoke("OnUpdate", (float)ts);
 			});
 		}
 

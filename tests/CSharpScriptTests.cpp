@@ -13,14 +13,13 @@
 
 #include <yaml-cpp/yaml.h>
 
-TEST(CSharpScriptTest, DotnetBuildCommandKeepsQuotedPaths)
+TEST(CSharpScriptTest, TypeScriptBuildCommandKeepsQuotedPaths)
 {
 	const std::string command = Hazel::ScriptBuilder::FormatBuildCommand(
-		"E:/proj/LD51.csproj",
+		"E:/proj/assets/Scripts/tsconfig.json",
 		"E:/proj/assets/Scripts/Binaries");
 
-	EXPECT_NE(command.find("-p:OutputPath=\"E:/proj/assets/Scripts/Binaries/\""), std::string::npos);
-	EXPECT_NE(command.find("-p:IntermediateOutputPath=\"E:/proj/assets/Scripts/Binaries/Intermediates/\""), std::string::npos);
+	EXPECT_NE(command.find("tsc -p \"E:/proj/assets/Scripts/tsconfig.json\""), std::string::npos);
 	EXPECT_EQ(command.find('\\'), std::string::npos);
 }
 

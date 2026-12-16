@@ -125,7 +125,7 @@ namespace Hazel {
 	std::filesystem::path Project::GetScriptModuleFilePath()
 	{
 		HZ_CORE_ASSERT(s_ActiveProject, "No active project");
-		return s_ActiveProject->GetScriptModulePath() / (s_ActiveProject->GetConfig().Name + ".dll");
+		return s_ActiveProject->GetScriptModulePath() / (s_ActiveProject->GetConfig().Name + ".js");
 	}
 
 	const ProjectConfig* Project::GetActiveConfig()

@@ -497,7 +497,7 @@ namespace Hazel {
 								{
 								case DataType::Float: out << fieldStorage.GetValue<float>((uint32_t)i); break;
 								case DataType::Int: out << fieldStorage.GetValue<int32_t>((uint32_t)i); break;
-								case DataType::Bool: out << (bool)fieldStorage.GetValue<Coral::Bool32>((uint32_t)i); break;
+								case DataType::Bool: out << (fieldStorage.GetValue<uint32_t>((uint32_t)i) != 0); break;
 								case DataType::Vector2: out << fieldStorage.GetValue<glm::vec2>((uint32_t)i); break;
 								case DataType::Vector3: out << fieldStorage.GetValue<glm::vec3>((uint32_t)i); break;
 								case DataType::Entity: out << (uint64_t)fieldStorage.GetValue<UUID>((uint32_t)i); break;
@@ -513,7 +513,7 @@ namespace Hazel {
 							{
 							case DataType::Float: out << fieldStorage.GetValue<float>(); break;
 							case DataType::Int: out << fieldStorage.GetValue<int32_t>(); break;
-							case DataType::Bool: out << (bool)fieldStorage.GetValue<Coral::Bool32>(); break;
+							case DataType::Bool: out << (fieldStorage.GetValue<uint32_t>() != 0); break;
 							case DataType::Vector2: out << fieldStorage.GetValue<glm::vec2>(); break;
 							case DataType::Vector3: out << fieldStorage.GetValue<glm::vec3>(); break;
 							case DataType::Entity: out << (uint64_t)fieldStorage.GetValue<UUID>(); break;
@@ -808,7 +808,7 @@ namespace Hazel {
 									{
 									case DataType::Float: fieldStorage.SetValue(valueNode[i].as<float>(), i); break;
 									case DataType::Int: fieldStorage.SetValue(valueNode[i].as<int32_t>(), i); break;
-									case DataType::Bool: fieldStorage.SetValue(Coral::Bool32(valueNode[i].as<bool>()), i); break;
+									case DataType::Bool: fieldStorage.SetValue(valueNode[i].as<bool>() ? 1u : 0u, i); break;
 									case DataType::Vector2: fieldStorage.SetValue(valueNode[i].as<glm::vec2>(), i); break;
 									case DataType::Vector3: fieldStorage.SetValue(valueNode[i].as<glm::vec3>(), i); break;
 									case DataType::Entity: fieldStorage.SetValue(UUID(ReadUint64(valueNode[i])), i); break;
@@ -823,7 +823,7 @@ namespace Hazel {
 								{
 								case DataType::Float: fieldStorage.SetValue(valueNode.as<float>()); break;
 								case DataType::Int: fieldStorage.SetValue(valueNode.as<int32_t>()); break;
-								case DataType::Bool: fieldStorage.SetValue(Coral::Bool32(valueNode.as<bool>())); break;
+								case DataType::Bool: fieldStorage.SetValue(valueNode.as<bool>() ? 1u : 0u); break;
 								case DataType::Vector2: fieldStorage.SetValue(valueNode.as<glm::vec2>()); break;
 								case DataType::Vector3: fieldStorage.SetValue(valueNode.as<glm::vec3>()); break;
 								case DataType::Entity: fieldStorage.SetValue(UUID(ReadUint64(valueNode))); break;

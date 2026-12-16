@@ -736,7 +736,7 @@ namespace Hazel {
 			const auto& scripts = ScriptEngine::GetInstance().GetAllScripts();
 			if (scripts.empty())
 			{
-				ImGui::TextUnformatted("No C# scripts loaded");
+				ImGui::TextUnformatted("No TypeScript scripts loaded");
 				return;
 			}
 
