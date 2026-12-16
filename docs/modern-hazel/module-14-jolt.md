@@ -16,6 +16,8 @@
 
 ## 步进
 
-`PhysicsScene` 在 `OnRuntimeStart` 里建世界。没有刚体组件时不创建。`OnUpdateRuntime` 调 `PhysicsSystem::Update`，再把 Dynamic / Kinematic 的位置和欧拉角写回 `TransformComponent`。重力是 `(0, -9.81, 0)`。
+`PhysicsScene` 在 `OnRuntimeStart` 里建世界。没有刚体组件时不创建。`OnUpdateRuntime` 调 `PhysicsSystem::Update`，再把 Dynamic / Kinematic 的位置和欧拉角写回 `TransformComponent`。世界重力是 `(0, -9.81, 0)`。动态刚体用连续碰撞，过长的帧最多拆成 8 个 1/60 秒子步，避免穿透薄地面。
 
-Sample 场景在相机前方放了一块静态地面和一个从 y=3 落下的方块。Play 读的是 AssetPack，改场景后要重新跑 `BuildSamplePack`。
+`PlanetGravityComponent` 把动态刚体拉向另一个实体，并关掉该刚体的世界重力。Fragile 的玩家用的就是这个方向，而不是一直朝下。
+
+Sample 的 Play 相机是正交相机，可见深度大约 ±1。地面和落下的方块放在红方块右侧；行星和 Orbiter 放在绿方块左侧，Orbiter 关掉世界重力，朝行星中心移动。Play 会重新打包 AssetPack。

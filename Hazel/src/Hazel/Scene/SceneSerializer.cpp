@@ -380,6 +380,18 @@ namespace Hazel {
 			out << YAML::EndMap;
 		}
 
+		if (entity.HasComponent<PlanetGravityComponent>())
+		{
+			out << YAML::Key << "PlanetGravityComponent";
+			out << YAML::BeginMap;
+
+			auto& gravity = entity.GetComponent<PlanetGravityComponent>();
+			out << YAML::Key << "Target" << YAML::Value << (uint64_t)gravity.Target;
+			out << YAML::Key << "Acceleration" << YAML::Value << gravity.Acceleration;
+
+			out << YAML::EndMap;
+		}
+
 		if (entity.HasComponent<AudioComponent>())
 		{
 			out << YAML::Key << "AudioComponent";
@@ -673,6 +685,14 @@ namespace Hazel {
 				box.HalfSize = boxColliderComponent["HalfSize"].as<glm::vec3>(glm::vec3(0.5f));
 				box.Offset = boxColliderComponent["Offset"].as<glm::vec3>(glm::vec3(0.0f));
 				box.Friction = boxColliderComponent["Friction"].as<float>(0.5f);
+			}
+
+			auto planetGravityComponent = entity["PlanetGravityComponent"];
+			if (planetGravityComponent)
+			{
+				auto& gravity = deserializedEntity.AddComponent<PlanetGravityComponent>();
+				gravity.Target = ReadUint64(planetGravityComponent["Target"]);
+				gravity.Acceleration = planetGravityComponent["Acceleration"].as<float>(9.81f);
 			}
 
 			auto audioComponent = entity["AudioComponent"];

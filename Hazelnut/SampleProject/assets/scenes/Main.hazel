@@ -1,28 +1,10 @@
 Scene: Untitled
 Entities:
-  - Entity: 1
+  - Entity: 10
     TagComponent:
-      Tag: Green Square
+      Tag: Orbiter
     TransformComponent:
-      Translation: [0, 0, 0]
-      Rotation: [0, 0, 0]
-      Scale: [1, 1, 1]
-    SpriteRendererComponent:
-      Color: [0, 1, 0, 1]
-  - Entity: 2
-    TagComponent:
-      Tag: Red Square
-    TransformComponent:
-      Translation: [2, 0, 0]
-      Rotation: [0, 0, 0]
-      Scale: [1, 1, 1]
-    SpriteRendererComponent:
-      Color: [1, 0, 0, 1]
-  - Entity: 3
-    TagComponent:
-      Tag: Cube
-    TransformComponent:
-      Translation: [0, 0.5, 0]
+      Translation: [-1.8, 0.2, 0]
       Rotation: [0, 0, 0]
       Scale: [1, 1, 1]
     StaticMeshComponent:
@@ -30,68 +12,39 @@ Entities:
       Material: 12402389245123987103
       Color: [1, 1, 1, 1]
       Visible: true
-  - Entity: 5
-    TagComponent:
-      Tag: Directional Light
-    TransformComponent:
-      Translation: [0, 2, 0]
-      Rotation: [0.6, 0.8, 0]
-      Scale: [1, 1, 1]
-    DirectionalLightComponent:
-      Radiance: [1, 0.97, 0.92]
-      Intensity: 2.5
-  - Entity: 4
-    TagComponent:
-      Tag: Camera Entity
-    TransformComponent:
-      Translation: [0, 0, 0]
-      Rotation: [0, 0, 0]
-      Scale: [1, 1, 1]
-    CameraComponent:
-      Camera:
-        ProjectionType: 1
-        PerspectiveFOV: 45
-        PerspectiveNear: 0.01
-        PerspectiveFar: 1000
-        OrthographicSize: 10
-        OrthographicNear: -1
-        OrthographicFar: 1
-      Primary: true
-      FixedAspectRatio: false
-  - Entity: 6
-    TagComponent:
-      Tag: Click Audio
-    TransformComponent:
-      Translation: [-2, 0, 0]
-      Rotation: [0, 0, 0]
-      Scale: [1, 1, 1]
-    AudioComponent:
-      SoundConfig: 11402389245123987105
-      FilePath: ""
-      Volume: 1
-      PlayOnAwake: true
-      Loop: false
-  - Entity: 7
-    TagComponent:
-      Tag: Ground
-    TransformComponent:
-      Translation: [3.2, -1.2, 0]
-      Rotation: [0, 0, 0]
-      Scale: [2.2, 0.8, 1]
-    StaticMeshComponent:
-      StaticMesh: 18402389245123987102
-      Material: 12402389245123987103
-      Color: [0.62, 0.68, 0.78, 1]
-      Visible: true
     RigidBodyComponent:
-      BodyType: 0
+      BodyType: 1
       Mass: 1
-      DisableGravity: false
-      LinearDamping: 0.05
+      DisableGravity: true
+      LinearDamping: 0.35
     BoxColliderComponent:
       HalfSize: [0.5, 0.5, 0.5]
       Offset: [0, 0, 0]
       Friction: 0.6
+    PlanetGravityComponent:
+      Target: 9
+      Acceleration: 9.81
+  - Entity: 9
+    TagComponent:
+      Tag: Planet
+    TransformComponent:
+      Translation: [-4.2, 0.2, 0]
+      Rotation: [0, 0, 0]
+      Scale: [1.2, 1.2, 1]
+    StaticMeshComponent:
+      StaticMesh: 18402389245123987102
+      Material: 12402389245123987103
+      Color: [0.25, 0.55, 0.9, 1]
+      Visible: true
+    RigidBodyComponent:
+      BodyType: 0
+      Mass: 1
+      DisableGravity: true
+      LinearDamping: 0.05
+    BoxColliderComponent:
+      HalfSize: [0.5, 0.5, 0.5]
+      Offset: [0, 0, 0]
+      Friction: 0.8
   - Entity: 8
     TagComponent:
       Tag: Falling Cube
@@ -113,3 +66,95 @@ Entities:
       HalfSize: [0.5, 0.5, 0.5]
       Offset: [0, 0, 0]
       Friction: 0.5
+  - Entity: 7
+    TagComponent:
+      Tag: Ground
+    TransformComponent:
+      Translation: [3.2, -1.2, 0]
+      Rotation: [0, 0, 0]
+      Scale: [2.2, 0.8, 1]
+    StaticMeshComponent:
+      StaticMesh: 18402389245123987102
+      Material: 12402389245123987103
+      Color: [0.62, 0.68, 0.78, 1]
+      Visible: true
+    RigidBodyComponent:
+      BodyType: 0
+      Mass: 1
+      DisableGravity: false
+      LinearDamping: 0.05
+    BoxColliderComponent:
+      HalfSize: [0.5, 0.5, 0.5]
+      Offset: [0, 0, 0]
+      Friction: 0.6
+  - Entity: 6
+    TagComponent:
+      Tag: Click Audio
+    TransformComponent:
+      Translation: [-2, 0, 0]
+      Rotation: [0, 0, 0]
+      Scale: [1, 1, 1]
+    AudioComponent:
+      SoundConfig: 11402389245123987105
+      FilePath: ""
+      Volume: 1
+      PlayOnAwake: true
+      Loop: false
+  - Entity: 4
+    TagComponent:
+      Tag: Camera Entity
+    TransformComponent:
+      Translation: [0, 0, 0]
+      Rotation: [0, 0, 0]
+      Scale: [1, 1, 1]
+    CameraComponent:
+      Camera:
+        ProjectionType: 1
+        PerspectiveFOV: 45
+        PerspectiveNear: 0.01
+        PerspectiveFar: 1000
+        OrthographicSize: 10
+        OrthographicNear: -1
+        OrthographicFar: 1
+      Primary: true
+      FixedAspectRatio: false
+  - Entity: 5
+    TagComponent:
+      Tag: Directional Light
+    TransformComponent:
+      Translation: [0, 2, 0]
+      Rotation: [0.6, 0.8, 0]
+      Scale: [1, 1, 1]
+    DirectionalLightComponent:
+      Radiance: [1, 0.97, 0.92]
+      Intensity: 2.5
+  - Entity: 3
+    TagComponent:
+      Tag: Cube
+    TransformComponent:
+      Translation: [0, 0.5, 0]
+      Rotation: [0, 0, 0]
+      Scale: [1, 1, 1]
+    StaticMeshComponent:
+      StaticMesh: 18402389245123987102
+      Material: 12402389245123987103
+      Color: [1, 1, 1, 1]
+      Visible: true
+  - Entity: 2
+    TagComponent:
+      Tag: Red Square
+    TransformComponent:
+      Translation: [2, 0, 0]
+      Rotation: [0, 0, 0]
+      Scale: [1, 1, 1]
+    SpriteRendererComponent:
+      Color: [1, 0, 0, 1]
+  - Entity: 1
+    TagComponent:
+      Tag: Green Square
+    TransformComponent:
+      Translation: [0, 0, 0]
+      Rotation: [0, 0, 0]
+      Scale: [1, 1, 1]
+    SpriteRendererComponent:
+      Color: [0, 1, 0, 1]

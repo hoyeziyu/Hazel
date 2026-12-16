@@ -385,6 +385,13 @@ namespace Hazel {
 				ImGui::CloseCurrentPopup();
 			}
 
+			if (ImGui::MenuItem("Planet Gravity"))
+			{
+				if (!m_SelectionContext.HasComponent<PlanetGravityComponent>())
+					m_SelectionContext.AddComponent<PlanetGravityComponent>();
+				ImGui::CloseCurrentPopup();
+			}
+
 			if (ImGui::MenuItem("Audio"))
 			{
 				if (!m_SelectionContext.HasComponent<AudioComponent>())
@@ -624,6 +631,13 @@ namespace Hazel {
 			ImGui::DragFloat3("Half Size", glm::value_ptr(component.HalfSize), 0.05f, 0.01f);
 			ImGui::DragFloat3("Offset", glm::value_ptr(component.Offset), 0.05f);
 			ImGui::DragFloat("Friction", &component.Friction, 0.05f, 0.0f, 2.0f);
+			});
+
+		DrawComponent<PlanetGravityComponent>("Planet Gravity", entity, [](auto& component) {
+			uint64_t target = component.Target;
+			if (ImGui::DragScalar("Target", ImGuiDataType_U64, &target, 1.0f, nullptr, nullptr, "%llu"))
+				component.Target = target;
+			ImGui::DragFloat("Acceleration", &component.Acceleration, 0.1f, 0.0f, 100.0f);
 			});
 
 		DrawComponent<AudioComponent>("Audio", entity, [](auto& component) {

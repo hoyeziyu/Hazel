@@ -565,6 +565,7 @@ namespace Hazel {
 		CopyComponent<BoxCollider2DComponent>(target->m_Registry, m_Registry, enttMap);
 		CopyComponent<RigidBodyComponent>(target->m_Registry, m_Registry, enttMap);
 		CopyComponent<BoxColliderComponent>(target->m_Registry, m_Registry, enttMap);
+		CopyComponent<PlanetGravityComponent>(target->m_Registry, m_Registry, enttMap);
 		CopyComponent<AudioComponent>(target->m_Registry, m_Registry, enttMap);
 		CopyComponent<AnimationComponent>(target->m_Registry, m_Registry, enttMap);
 		CopyComponent<SkinnedMeshComponent>(target->m_Registry, m_Registry, enttMap);
@@ -657,6 +658,7 @@ namespace Hazel {
 		CopyComponentIfExists<BoxCollider2DComponent>(newEntity, entity);
 		CopyComponentIfExists<RigidBodyComponent>(newEntity, entity);
 		CopyComponentIfExists<BoxColliderComponent>(newEntity, entity);
+		CopyComponentIfExists<PlanetGravityComponent>(newEntity, entity);
 		CopyComponentIfExists<CameraComponent>(newEntity, entity);
 		CopyComponentIfExists<AudioComponent>(newEntity, entity);
 		CopyComponentIfExists<AnimationComponent>(newEntity, entity);
@@ -735,6 +737,7 @@ namespace Hazel {
 			CopyComponentIfExists<BoxCollider2DComponent>(newEntity, sourceEntity);
 			CopyComponentIfExists<RigidBodyComponent>(newEntity, sourceEntity);
 			CopyComponentIfExists<BoxColliderComponent>(newEntity, sourceEntity);
+			CopyComponentIfExists<PlanetGravityComponent>(newEntity, sourceEntity);
 			CopyComponentIfExists<CameraComponent>(newEntity, sourceEntity);
 			CopyComponentIfExists<AudioComponent>(newEntity, sourceEntity);
 			CopyComponentIfExists<NativeScriptComponent>(newEntity, sourceEntity);
@@ -871,6 +874,7 @@ namespace Hazel {
 		CopyComponentIfExists<BoxCollider2DComponent>(newEntity, entity);
 		CopyComponentIfExists<RigidBodyComponent>(newEntity, entity);
 		CopyComponentIfExists<BoxColliderComponent>(newEntity, entity);
+		CopyComponentIfExists<PlanetGravityComponent>(newEntity, entity);
 		CopyComponentIfExists<CameraComponent>(newEntity, entity);
 		CopyComponentIfExists<AudioComponent>(newEntity, entity);
 		CopyComponentIfExists<AnimationComponent>(newEntity, entity);
@@ -1052,6 +1056,11 @@ namespace Hazel {
 
 	template<>
 	void Scene::OnComponentAdded<BoxColliderComponent>(Entity, BoxColliderComponent&)
+	{
+	}
+
+	template<>
+	void Scene::OnComponentAdded<PlanetGravityComponent>(Entity, PlanetGravityComponent&)
 	{
 	}
 	template<>

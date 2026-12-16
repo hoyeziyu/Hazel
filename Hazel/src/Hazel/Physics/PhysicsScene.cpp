@@ -23,6 +23,7 @@
 #include <Jolt/Physics/PhysicsSettings.h>
 #include <Jolt/Physics/PhysicsSystem.h>
 
+#include <glm/geometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 
 namespace Hazel {
@@ -234,7 +235,8 @@ namespace Hazel {
 				ToMotionType(rigidBody.BodyType),
 				moving ? Layers::MOVING : Layers::NON_MOVING);
 			settings.mFriction = box.Friction;
-			settings.mGravityFactor = rigidBody.DisableGravity ? 0.0f : 1.0f;
+			const bool planetGravity = e.HasComponent<PlanetGravityComponent>();
+			settings.mGravityFactor = (rigidBody.DisableGravity || planetGravity) ? 0.0f : 1.0f;
 			settings.mLinearDamping = rigidBody.LinearDamping;
 			if (rigidBody.BodyType == RigidBodyComponent::Type::Dynamic)
 				settings.mMotionQuality = JPH::EMotionQuality::LinearCast;
@@ -280,6 +282,36 @@ namespace Hazel {
 		scene.m_Physics3DActive = false;
 	}
 
+	void PhysicsScene::ApplyPlanetGravity(Scene& scene)
+	{
+		JPH::BodyInterface& bodyInterface = scene.m_PhysicsWorld->System.GetBodyInterface();
+		scene.m_Registry.view<PlanetGravityComponent, RigidBodyComponent, TransformComponent>().each(
+			[&](auto, PlanetGravityComponent& gravity, RigidBodyComponent& rigidBody, TransformComponent& transform)
+			{
+				if (rigidBody.BodyType != RigidBodyComponent::Type::Dynamic || rigidBody.RuntimeBodyID == 0xFFFFFFFFu)
+					return;
+				if (!gravity.Target)
+					return;
+
+				Entity target = scene.GetEntityWithUUID(gravity.Target);
+				if (!target || !target.HasComponent<TransformComponent>())
+					return;
+
+				const glm::vec3 delta = target.GetComponent<TransformComponent>().Translation - transform.Translation;
+				const float distance = glm::length(delta);
+				if (distance < 0.05f)
+					return;
+
+				const float mass = std::max(rigidBody.Mass, 0.001f);
+				const glm::vec3 force = (delta / distance) * mass * gravity.Acceleration;
+				const JPH::BodyID bodyId(rigidBody.RuntimeBodyID);
+				if (!bodyInterface.IsAdded(bodyId))
+					return;
+
+				bodyInterface.AddForce(bodyId, JPH::Vec3(force.x, force.y, force.z));
+			});
+	}
+
 	void PhysicsScene::Step(Scene& scene, Timestep ts)
 	{
 		if (!scene.m_Physics3DActive || !scene.m_PhysicsWorld)
@@ -288,6 +320,8 @@ namespace Hazel {
 		const float dt = ts;
 		if (dt <= 0.0f)
 			return;
+
+		ApplyPlanetGravity(scene);
 
 		// A debug-frame hitch is long enough for a box to jump through a thin floor.
 		int collisionSteps = 1;

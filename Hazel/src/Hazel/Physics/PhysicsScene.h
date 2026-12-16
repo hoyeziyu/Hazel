@@ -13,6 +13,9 @@ namespace Hazel {
 		static void Shutdown(Scene& scene);
 		static void Step(Scene& scene, Timestep ts);
 		static bool IsActive(const Scene& scene);
+
+	private:
+		static void ApplyPlanetGravity(Scene& scene);
 	};
 
 }

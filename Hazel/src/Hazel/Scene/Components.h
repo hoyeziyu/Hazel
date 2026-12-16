@@ -184,6 +184,15 @@ namespace Hazel {
 		BoxColliderComponent(const BoxColliderComponent& other) = default;
 	};
 
+	struct PlanetGravityComponent
+	{
+		UUID Target = 0;
+		float Acceleration = 9.81f;
+
+		PlanetGravityComponent() = default;
+		PlanetGravityComponent(const PlanetGravityComponent& other) = default;
+	};
+
 
 	struct CameraComponent
 	{
