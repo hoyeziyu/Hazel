@@ -390,6 +390,56 @@ namespace Hazel {
 				transform.Translation = glm::vec3(position.GetX(), position.GetY(), position.GetZ()) - rotation * box.Offset;
 				transform.Rotation = glm::eulerAngles(rotation);
 			});
+
+		AlignPlayers(scene);
+	}
+
+	void PhysicsScene::AlignPlayers(Scene& scene)
+	{
+		JPH::BodyInterface& bodyInterface = scene.m_PhysicsWorld->System.GetBodyInterface();
+		scene.m_Registry.view<PlayerMoveComponent, RigidBodyComponent, TransformComponent, BoxColliderComponent>().each(
+			[&](auto entityHandle, PlayerMoveComponent&, RigidBodyComponent& rigidBody, TransformComponent& transform, BoxColliderComponent& box)
+			{
+				if (rigidBody.BodyType != RigidBodyComponent::Type::Dynamic || rigidBody.RuntimeBodyID == 0xFFFFFFFFu)
+					return;
+
+				const JPH::BodyID bodyId(rigidBody.RuntimeBodyID);
+				if (!bodyInterface.IsAdded(bodyId))
+					return;
+
+				glm::vec3 up(0.0f, 1.0f, 0.0f);
+				Entity entity{ entityHandle, &scene };
+				if (entity.HasComponent<PlanetGravityComponent>())
+				{
+					const auto& gravity = entity.GetComponent<PlanetGravityComponent>();
+					Entity planet = scene.GetEntityWithUUID(gravity.Target);
+					if (planet && planet.HasComponent<TransformComponent>())
+					{
+						const glm::vec3 away = transform.Translation - planet.GetComponent<TransformComponent>().Translation;
+						if (glm::length(away) > 0.05f)
+							up = glm::normalize(away);
+					}
+				}
+
+				const glm::quat current = ToGlmQuat(bodyInterface.GetRotation(bodyId));
+				glm::vec3 forward = glm::mat3(current) * glm::vec3(0.0f, 0.0f, -1.0f);
+				forward -= up * glm::dot(forward, up);
+				if (glm::length(forward) < 0.001f)
+				{
+					const glm::vec3 fallback = std::abs(up.y) < 0.9f ? glm::vec3(0.0f, 0.0f, -1.0f) : glm::vec3(1.0f, 0.0f, 0.0f);
+					forward = fallback - up * glm::dot(fallback, up);
+				}
+				forward = glm::normalize(forward);
+				const glm::vec3 right = glm::normalize(glm::cross(forward, up));
+				const glm::quat aligned = glm::quat_cast(glm::mat3(right, up, -forward));
+
+				bodyInterface.SetAngularVelocity(bodyId, JPH::Vec3::sZero());
+				bodyInterface.SetRotation(bodyId, ToJoltQuat(aligned), JPH::EActivation::Activate);
+
+				const JPH::RVec3 position = bodyInterface.GetPosition(bodyId);
+				transform.Translation = glm::vec3(position.GetX(), position.GetY(), position.GetZ()) - aligned * box.Offset;
+				transform.Rotation = glm::eulerAngles(aligned);
+			});
 	}
 
 }

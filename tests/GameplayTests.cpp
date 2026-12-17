@@ -227,6 +227,35 @@ TEST(GameplayTest, PlayerWalksAroundThePlanetNotAwayFromIt)
 	EXPECT_GT(position.z, 0.2f);
 }
 
+TEST(GameplayTest, PlayerUpPointsAwayFromThePlanet)
+{
+	auto scene = Hazel::CreateRef<Hazel::Scene>();
+	Hazel::Entity planet = scene->CreateEntityWithID(Hazel::UUID(9), "Planet");
+	planet.GetComponent<Hazel::TransformComponent>().Translation = { 0.0f, 0.0f, 0.0f };
+
+	Hazel::Entity player = scene->CreateEntityWithID(Hazel::UUID(3), "Player");
+	player.GetComponent<Hazel::TransformComponent>().Translation = { 4.0f, 0.0f, 0.0f };
+	player.GetComponent<Hazel::TransformComponent>().Rotation = { 0.4f, 0.8f, 0.3f };
+	auto& body = player.AddComponent<Hazel::RigidBodyComponent>();
+	body.BodyType = Hazel::RigidBodyComponent::Type::Dynamic;
+	body.DisableGravity = true;
+	body.LinearDamping = 0.0f;
+	player.AddComponent<Hazel::BoxColliderComponent>();
+	auto& gravity = player.AddComponent<Hazel::PlanetGravityComponent>();
+	gravity.Target = planet.GetUUID();
+	gravity.Acceleration = 0.0f;
+	player.AddComponent<Hazel::PlayerMoveComponent>();
+
+	scene->OnRuntimeStart();
+	scene->OnUpdateRuntime(Hazel::Timestep(0.05f));
+	const auto& transform = player.GetComponent<Hazel::TransformComponent>();
+	const glm::vec3 up = glm::normalize(glm::mat3(glm::quat(transform.Rotation)) * glm::vec3(0.0f, 1.0f, 0.0f));
+	scene->OnRuntimeStop();
+
+	EXPECT_GT(glm::dot(up, glm::vec3(1.0f, 0.0f, 0.0f)), 0.95f);
+	EXPECT_NEAR(transform.Translation.x, 4.0f, 0.2f);
+}
+
 TEST(GameplayTest, CursorModeCanBeSetWithoutAWindow)
 {
 	EXPECT_EQ(Hazel::Input::GetCursorMode(), Hazel::CursorMode::Normal);

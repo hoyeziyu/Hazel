@@ -17,6 +17,7 @@ namespace Hazel {
 	private:
 		static void ApplyPlanetGravity(Scene& scene);
 		static void ApplyPlayerMove(Scene& scene);
+		static void AlignPlayers(Scene& scene);
 	};
 
 }
