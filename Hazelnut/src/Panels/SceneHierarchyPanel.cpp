@@ -413,6 +413,13 @@ namespace Hazel {
 				ImGui::CloseCurrentPopup();
 			}
 
+			if (ImGui::MenuItem("Player Move"))
+			{
+				if (!m_SelectionContext.HasComponent<PlayerMoveComponent>())
+					m_SelectionContext.AddComponent<PlayerMoveComponent>();
+				ImGui::CloseCurrentPopup();
+			}
+
 			if (ImGui::MenuItem("Audio"))
 			{
 				if (!m_SelectionContext.HasComponent<AudioComponent>())
@@ -688,6 +695,10 @@ namespace Hazel {
 				component.Owner = owner;
 			ImGui::DragFloat("Speed", &component.Speed, 0.1f, 0.0f, 100.0f);
 			ImGui::DragFloat("Cooldown", &component.Cooldown, 0.01f, 0.0f, 10.0f);
+			});
+
+		DrawComponent<PlayerMoveComponent>("Player Move", entity, [](auto& component) {
+			ImGui::DragFloat("Acceleration", &component.Acceleration, 0.1f, 0.0f, 200.0f);
 			});
 
 		DrawComponent<AudioComponent>("Audio", entity, [](auto& component) {

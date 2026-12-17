@@ -1,28 +1,25 @@
 Scene: Untitled
 Entities:
-  - Entity: 1
+  - Entity: 11
     TagComponent:
-      Tag: Green Square
+      Tag: Missile
     TransformComponent:
-      Translation: [0, 0, 0]
+      Translation: [4, 0.5, 0]
       Rotation: [0, 0, 0]
-      Scale: [1, 1, 1]
-    SpriteRendererComponent:
-      Color: [0, 1, 0, 1]
-  - Entity: 2
+      Scale: [0.45, 0.45, 0.45]
+    StaticMeshComponent:
+      StaticMesh: 18402389245123987102
+      Material: 12402389245123987103
+      Color: [1, 0.45, 0.05, 1]
+      Visible: true
+    HomingMissileComponent:
+      Target: 3
+      Speed: 2.5
+  - Entity: 10
     TagComponent:
-      Tag: Red Square
+      Tag: Orbiter
     TransformComponent:
-      Translation: [2, 0, 0]
-      Rotation: [0, 0, 0]
-      Scale: [1, 1, 1]
-    SpriteRendererComponent:
-      Color: [1, 0, 0, 1]
-  - Entity: 3
-    TagComponent:
-      Tag: Cube
-    TransformComponent:
-      Translation: [0, 0.5, 0]
+      Translation: [-1.8, 0.2, 0]
       Rotation: [0, 0, 0]
       Scale: [1, 1, 1]
     StaticMeshComponent:
@@ -30,29 +27,94 @@ Entities:
       Material: 12402389245123987103
       Color: [1, 1, 1, 1]
       Visible: true
-    GunComponent:
-      BulletPrefab: 12566551909126654396
-      Owner: 0
-      Speed: 8
-      Cooldown: 0.35
-    ScriptComponent:
-      ScriptID: 2152983492
-      ScriptName: Sample.Rotator
-      Fields:
-        - ID: 1210886843
-          Name: Speed
-          Type: Float
-          Value: 1.5
-  - Entity: 5
+    RigidBodyComponent:
+      BodyType: 1
+      Mass: 1
+      DisableGravity: true
+      LinearDamping: 0.35
+    BoxColliderComponent:
+      HalfSize: [0.5, 0.5, 0.5]
+      Offset: [0, 0, 0]
+      Friction: 0.6
+    PlanetGravityComponent:
+      Target: 9
+      Acceleration: 9.81
+  - Entity: 9
     TagComponent:
-      Tag: Directional Light
+      Tag: Planet
     TransformComponent:
-      Translation: [0, 2, 0]
-      Rotation: [0.6, 0.8, 0]
+      Translation: [-4.2, 0.2, 0]
+      Rotation: [0, 0, 0]
+      Scale: [1.2, 1.2, 1]
+    StaticMeshComponent:
+      StaticMesh: 18402389245123987102
+      Material: 12402389245123987103
+      Color: [0.25, 0.55, 0.9, 1]
+      Visible: true
+    RigidBodyComponent:
+      BodyType: 0
+      Mass: 1
+      DisableGravity: true
+      LinearDamping: 0.05
+    BoxColliderComponent:
+      HalfSize: [0.5, 0.5, 0.5]
+      Offset: [0, 0, 0]
+      Friction: 0.8
+  - Entity: 8
+    TagComponent:
+      Tag: Falling Cube
+    TransformComponent:
+      Translation: [3.2, 1.8, 0]
+      Rotation: [0, 0, 0]
       Scale: [1, 1, 1]
-    DirectionalLightComponent:
-      Radiance: [1, 0.97, 0.92]
-      Intensity: 2.5
+    StaticMeshComponent:
+      StaticMesh: 18402389245123987102
+      Material: 12402389245123987103
+      Color: [1, 1, 1, 1]
+      Visible: true
+    RigidBodyComponent:
+      BodyType: 1
+      Mass: 1
+      DisableGravity: false
+      LinearDamping: 0.05
+    BoxColliderComponent:
+      HalfSize: [0.5, 0.5, 0.5]
+      Offset: [0, 0, 0]
+      Friction: 0.5
+  - Entity: 7
+    TagComponent:
+      Tag: Ground
+    TransformComponent:
+      Translation: [3.2, -1.2, 0]
+      Rotation: [0, 0, 0]
+      Scale: [2.2, 0.8, 1]
+    StaticMeshComponent:
+      StaticMesh: 18402389245123987102
+      Material: 12402389245123987103
+      Color: [0.62, 0.68, 0.78, 1]
+      Visible: true
+    RigidBodyComponent:
+      BodyType: 0
+      Mass: 1
+      DisableGravity: false
+      LinearDamping: 0.05
+    BoxColliderComponent:
+      HalfSize: [0.5, 0.5, 0.5]
+      Offset: [0, 0, 0]
+      Friction: 0.6
+  - Entity: 6
+    TagComponent:
+      Tag: Click Audio
+    TransformComponent:
+      Translation: [-2, 0, 0]
+      Rotation: [0, 0, 0]
+      Scale: [1, 1, 1]
+    AudioComponent:
+      SoundConfig: 11402389245123987105
+      FilePath: ""
+      Volume: 1
+      PlayOnAwake: true
+      Loop: false
   - Entity: 4
     TagComponent:
       Tag: Camera Entity
@@ -78,87 +140,21 @@ Entities:
       Yaw: 0
       Pitch: 0
       Sensitivity: 0.003
-  - Entity: 6
+  - Entity: 5
     TagComponent:
-      Tag: Click Audio
+      Tag: Directional Light
     TransformComponent:
-      Translation: [-2, 0, 0]
-      Rotation: [0, 0, 0]
+      Translation: [0, 2, 0]
+      Rotation: [0.6, 0.8, 0]
       Scale: [1, 1, 1]
-    AudioComponent:
-      SoundConfig: 11402389245123987105
-      FilePath: ""
-      Volume: 1
-      PlayOnAwake: true
-      Loop: false
-  - Entity: 7
+    DirectionalLightComponent:
+      Radiance: [1, 0.97, 0.92]
+      Intensity: 2.5
+  - Entity: 3
     TagComponent:
-      Tag: Ground
+      Tag: Cube
     TransformComponent:
-      Translation: [3.2, -1.2, 0]
-      Rotation: [0, 0, 0]
-      Scale: [2.2, 0.8, 1]
-    StaticMeshComponent:
-      StaticMesh: 18402389245123987102
-      Material: 12402389245123987103
-      Color: [0.62, 0.68, 0.78, 1]
-      Visible: true
-    RigidBodyComponent:
-      BodyType: 0
-      Mass: 1
-      DisableGravity: false
-      LinearDamping: 0.05
-    BoxColliderComponent:
-      HalfSize: [0.5, 0.5, 0.5]
-      Offset: [0, 0, 0]
-      Friction: 0.6
-  - Entity: 8
-    TagComponent:
-      Tag: Falling Cube
-    TransformComponent:
-      Translation: [3.2, 1.8, 0]
-      Rotation: [0, 0, 0]
-      Scale: [1, 1, 1]
-    StaticMeshComponent:
-      StaticMesh: 18402389245123987102
-      Material: 12402389245123987103
-      Color: [1, 1, 1, 1]
-      Visible: true
-    RigidBodyComponent:
-      BodyType: 1
-      Mass: 1
-      DisableGravity: false
-      LinearDamping: 0.05
-    BoxColliderComponent:
-      HalfSize: [0.5, 0.5, 0.5]
-      Offset: [0, 0, 0]
-      Friction: 0.5
-  - Entity: 9
-    TagComponent:
-      Tag: Planet
-    TransformComponent:
-      Translation: [-4.2, 0.2, 0]
-      Rotation: [0, 0, 0]
-      Scale: [1.2, 1.2, 1]
-    StaticMeshComponent:
-      StaticMesh: 18402389245123987102
-      Material: 12402389245123987103
-      Color: [0.25, 0.55, 0.9, 1]
-      Visible: true
-    RigidBodyComponent:
-      BodyType: 0
-      Mass: 1
-      DisableGravity: true
-      LinearDamping: 0.05
-    BoxColliderComponent:
-      HalfSize: [0.5, 0.5, 0.5]
-      Offset: [0, 0, 0]
-      Friction: 0.8
-  - Entity: 10
-    TagComponent:
-      Tag: Orbiter
-    TransformComponent:
-      Translation: [-1.8, 0.2, 0]
+      Translation: [-3, 0.2, 0]
       Rotation: [0, 0, 0]
       Scale: [1, 1, 1]
     StaticMeshComponent:
@@ -170,26 +166,36 @@ Entities:
       BodyType: 1
       Mass: 1
       DisableGravity: true
-      LinearDamping: 0.35
+      LinearDamping: 0.45
     BoxColliderComponent:
       HalfSize: [0.5, 0.5, 0.5]
       Offset: [0, 0, 0]
-      Friction: 0.6
+      Friction: 0.9
     PlanetGravityComponent:
       Target: 9
       Acceleration: 9.81
-  - Entity: 11
+    GunComponent:
+      BulletPrefab: 12566551909126654396
+      Owner: 0
+      Speed: 8
+      Cooldown: 0.35
+    PlayerMoveComponent:
+      Acceleration: 20
+  - Entity: 2
     TagComponent:
-      Tag: Missile
+      Tag: Red Square
     TransformComponent:
-      Translation: [4, 0.5, 0]
+      Translation: [2, 0, 0]
       Rotation: [0, 0, 0]
-      Scale: [0.45, 0.45, 0.45]
-    StaticMeshComponent:
-      StaticMesh: 18402389245123987102
-      Material: 12402389245123987103
-      Color: [1, 0.45, 0.05, 1]
-      Visible: true
-    HomingMissileComponent:
-      Target: 3
-      Speed: 2.5
+      Scale: [1, 1, 1]
+    SpriteRendererComponent:
+      Color: [1, 0, 0, 1]
+  - Entity: 1
+    TagComponent:
+      Tag: Green Square
+    TransformComponent:
+      Translation: [0, 0, 0]
+      Rotation: [0, 0, 0]
+      Scale: [1, 1, 1]
+    SpriteRendererComponent:
+      Color: [0, 1, 0, 1]

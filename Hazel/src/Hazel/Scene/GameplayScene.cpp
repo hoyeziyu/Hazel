@@ -8,6 +8,7 @@
 #include "Hazel/Asset/AssetManager.h"
 #include "Hazel/Core/Application.h"
 #include "Hazel/Core/Input.h"
+#include "Hazel/Core/KeyCodes.h"
 #include "Hazel/Core/MouseCodes.h"
 
 #include <glm/gtc/matrix_transform.hpp>
@@ -15,6 +16,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <unordered_map>
 #include <vector>
 
 namespace Hazel {
@@ -90,15 +92,54 @@ namespace Hazel {
 
 		if (Application::HasInstance())
 		{
+			const CursorMode modeBefore = Input::GetCursorMode();
+			if (Input::IsKeyPressed(HZ_KEY_ESCAPE) && modeBefore == CursorMode::Locked)
+				Input::SetCursorMode(CursorMode::Normal);
+			else if (Input::IsMouseButtonPressed(HZ_MOUSE_BUTTON_LEFT) && modeBefore == CursorMode::Normal)
+				Input::SetCursorMode(CursorMode::Locked);
+
+			const bool cursorLocked = Input::GetCursorMode() == CursorMode::Locked;
 			const auto [mouseX, mouseY] = Input::GetMousePosition();
 			scene.GetRegistry().view<ThirdPersonCameraComponent>().each(
 				[&](auto, ThirdPersonCameraComponent& follow)
 				{
-					if (follow.HasLastMouse)
+					if (cursorLocked && modeBefore == CursorMode::Locked && follow.HasLastMouse)
 						ApplyMouseLook(follow, mouseX - follow.LastMouseX, mouseY - follow.LastMouseY);
 					follow.LastMouseX = mouseX;
 					follow.LastMouseY = mouseY;
-					follow.HasLastMouse = true;
+					follow.HasLastMouse = cursorLocked;
+				});
+
+			std::unordered_map<uint64_t, glm::vec3> lookDirection;
+			scene.GetRegistry().view<ThirdPersonCameraComponent, TransformComponent>().each(
+				[&](auto, ThirdPersonCameraComponent& follow, TransformComponent& cameraTransform)
+				{
+					if ((uint64_t)follow.Target != 0)
+						lookDirection[(uint64_t)follow.Target] = CameraForward(cameraTransform.Rotation);
+				});
+
+			scene.GetRegistry().view<PlayerMoveComponent, TransformComponent, IDComponent>().each(
+				[&](auto, PlayerMoveComponent& move, TransformComponent& transform, IDComponent& id)
+				{
+					glm::vec3 forward = CameraForward(transform.Rotation);
+					if (auto found = lookDirection.find((uint64_t)id.ID); found != lookDirection.end())
+						forward = found->second;
+
+					glm::vec3 right = glm::cross(forward, glm::vec3(0.0f, 1.0f, 0.0f));
+					if (glm::length(right) < 0.001f)
+						right = glm::cross(forward, glm::vec3(1.0f, 0.0f, 0.0f));
+					right = glm::normalize(right);
+
+					glm::vec3 wish(0.0f);
+					if (Input::IsKeyPressed(HZ_KEY_W))
+						wish += forward;
+					if (Input::IsKeyPressed(HZ_KEY_S))
+						wish -= forward;
+					if (Input::IsKeyPressed(HZ_KEY_D))
+						wish += right;
+					if (Input::IsKeyPressed(HZ_KEY_A))
+						wish -= right;
+					move.WishDirection = wish;
 				});
 		}
 

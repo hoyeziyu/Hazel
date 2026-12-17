@@ -9,5 +9,10 @@ namespace Hazel {
 		virtual std::pair<float, float> GetMousePositionImpl() override;
 		virtual float GetMouseXImpl() override;
 		virtual float GetMouseYImpl() override;
+		virtual void SetCursorModeImpl(CursorMode mode) override;
+		virtual CursorMode GetCursorModeImpl() const override;
+
+	private:
+		CursorMode m_CursorMode = CursorMode::Normal;
 	};
 }

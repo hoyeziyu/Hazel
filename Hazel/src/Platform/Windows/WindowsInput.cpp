@@ -34,4 +34,19 @@ namespace Hazel {
 		auto [x, y] = GetMousePositionImpl();
 		return y;
 	}
+
+	void WindowsInput::SetCursorModeImpl(CursorMode mode)
+	{
+		m_CursorMode = mode;
+		if (!Application::HasInstance())
+			return;
+
+		auto* window = static_cast<GLFWwindow*>(Application::Get().GetWindow().GetNativeWindow());
+		glfwSetInputMode(window, GLFW_CURSOR, mode == CursorMode::Locked ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
+	}
+
+	CursorMode WindowsInput::GetCursorModeImpl() const
+	{
+		return m_CursorMode;
+	}
 }

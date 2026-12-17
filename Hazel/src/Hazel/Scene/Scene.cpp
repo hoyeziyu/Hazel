@@ -572,6 +572,7 @@ namespace Hazel {
 		CopyComponent<ThirdPersonCameraComponent>(target->m_Registry, m_Registry, enttMap);
 		CopyComponent<ProjectileComponent>(target->m_Registry, m_Registry, enttMap);
 		CopyComponent<GunComponent>(target->m_Registry, m_Registry, enttMap);
+		CopyComponent<PlayerMoveComponent>(target->m_Registry, m_Registry, enttMap);
 		CopyComponent<AudioComponent>(target->m_Registry, m_Registry, enttMap);
 		CopyComponent<AnimationComponent>(target->m_Registry, m_Registry, enttMap);
 		CopyComponent<SkinnedMeshComponent>(target->m_Registry, m_Registry, enttMap);
@@ -669,6 +670,7 @@ namespace Hazel {
 		CopyComponentIfExists<ThirdPersonCameraComponent>(newEntity, entity);
 		CopyComponentIfExists<ProjectileComponent>(newEntity, entity);
 		CopyComponentIfExists<GunComponent>(newEntity, entity);
+		CopyComponentIfExists<PlayerMoveComponent>(newEntity, entity);
 		CopyComponentIfExists<CameraComponent>(newEntity, entity);
 		CopyComponentIfExists<AudioComponent>(newEntity, entity);
 		CopyComponentIfExists<AnimationComponent>(newEntity, entity);
@@ -752,6 +754,7 @@ namespace Hazel {
 			CopyComponentIfExists<ThirdPersonCameraComponent>(newEntity, sourceEntity);
 			CopyComponentIfExists<ProjectileComponent>(newEntity, sourceEntity);
 			CopyComponentIfExists<GunComponent>(newEntity, sourceEntity);
+			CopyComponentIfExists<PlayerMoveComponent>(newEntity, sourceEntity);
 			CopyComponentIfExists<CameraComponent>(newEntity, sourceEntity);
 			CopyComponentIfExists<AudioComponent>(newEntity, sourceEntity);
 			CopyComponentIfExists<NativeScriptComponent>(newEntity, sourceEntity);
@@ -893,6 +896,7 @@ namespace Hazel {
 		CopyComponentIfExists<ThirdPersonCameraComponent>(newEntity, entity);
 		CopyComponentIfExists<ProjectileComponent>(newEntity, entity);
 		CopyComponentIfExists<GunComponent>(newEntity, entity);
+		CopyComponentIfExists<PlayerMoveComponent>(newEntity, entity);
 		CopyComponentIfExists<CameraComponent>(newEntity, entity);
 		CopyComponentIfExists<AudioComponent>(newEntity, entity);
 		CopyComponentIfExists<AnimationComponent>(newEntity, entity);
@@ -1105,6 +1109,10 @@ namespace Hazel {
 	}
 	template<>
 	void Scene::OnComponentAdded<GunComponent>(Entity, GunComponent&)
+	{
+	}
+	template<>
+	void Scene::OnComponentAdded<PlayerMoveComponent>(Entity, PlayerMoveComponent&)
 	{
 	}
 	template<>

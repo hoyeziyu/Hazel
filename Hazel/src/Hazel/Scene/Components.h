@@ -246,6 +246,17 @@ namespace Hazel {
 		GunComponent(const GunComponent& other) = default;
 	};
 
+	// Fragile walk: WASD pushes a dynamic body along the ground around a planet.
+	// WishDirection is world space and is flattened against the planet's up each step.
+	struct PlayerMoveComponent
+	{
+		float Acceleration = 20.0f;
+		glm::vec3 WishDirection{ 0.0f };
+
+		PlayerMoveComponent() = default;
+		PlayerMoveComponent(const PlayerMoveComponent& other) = default;
+	};
+
 
 	struct CameraComponent
 	{

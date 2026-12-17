@@ -312,6 +312,45 @@ namespace Hazel {
 			});
 	}
 
+	void PhysicsScene::ApplyPlayerMove(Scene& scene)
+	{
+		JPH::BodyInterface& bodyInterface = scene.m_PhysicsWorld->System.GetBodyInterface();
+		scene.m_Registry.view<PlayerMoveComponent, RigidBodyComponent, TransformComponent>().each(
+			[&](auto entityHandle, PlayerMoveComponent& move, RigidBodyComponent& rigidBody, TransformComponent& transform)
+			{
+				if (rigidBody.BodyType != RigidBodyComponent::Type::Dynamic || rigidBody.RuntimeBodyID == 0xFFFFFFFFu)
+					return;
+				if (glm::length(move.WishDirection) < 0.001f || move.Acceleration == 0.0f)
+					return;
+
+				glm::vec3 up(0.0f, 1.0f, 0.0f);
+				Entity entity{ entityHandle, &scene };
+				if (entity.HasComponent<PlanetGravityComponent>())
+				{
+					const auto& gravity = entity.GetComponent<PlanetGravityComponent>();
+					Entity planet = scene.GetEntityWithUUID(gravity.Target);
+					if (planet && planet.HasComponent<TransformComponent>())
+					{
+						const glm::vec3 away = transform.Translation - planet.GetComponent<TransformComponent>().Translation;
+						if (glm::length(away) > 0.05f)
+							up = glm::normalize(away);
+					}
+				}
+
+				glm::vec3 tangent = move.WishDirection - up * glm::dot(move.WishDirection, up);
+				if (glm::length(tangent) < 0.001f)
+					return;
+				tangent = glm::normalize(tangent);
+
+				const float mass = std::max(rigidBody.Mass, 0.001f);
+				const glm::vec3 force = tangent * move.Acceleration * mass;
+				const JPH::BodyID bodyId(rigidBody.RuntimeBodyID);
+				if (!bodyInterface.IsAdded(bodyId))
+					return;
+				bodyInterface.AddForce(bodyId, JPH::Vec3(force.x, force.y, force.z));
+			});
+	}
+
 	void PhysicsScene::Step(Scene& scene, Timestep ts)
 	{
 		if (!scene.m_Physics3DActive || !scene.m_PhysicsWorld)
@@ -322,6 +361,7 @@ namespace Hazel {
 			return;
 
 		ApplyPlanetGravity(scene);
+		ApplyPlayerMove(scene);
 
 		// A debug-frame hitch is long enough for a box to jump through a thin floor.
 		int collisionSteps = 1;

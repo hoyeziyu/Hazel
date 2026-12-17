@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include "Hazel/Asset/AssetManager.h"
+#include "Hazel/Core/Input.h"
 #include "Hazel/Project/Project.h"
 #include "Hazel/Scene/Components.h"
 #include "Hazel/Scene/GameplayScene.h"
@@ -190,4 +191,46 @@ TEST(GameplayTest, GunInstantiatesOneBulletPerCooldown)
 
 	EXPECT_EQ(bullets, 1);
 	EXPECT_NEAR(bulletPosition.z, -0.8f - 4.0f * 0.1f, 0.05f);
+}
+
+TEST(GameplayTest, PlayerWalksAroundThePlanetNotAwayFromIt)
+{
+	auto scene = Hazel::CreateRef<Hazel::Scene>();
+	Hazel::Entity planet = scene->CreateEntityWithID(Hazel::UUID(9), "Planet");
+	planet.GetComponent<Hazel::TransformComponent>().Translation = { 0.0f, 0.0f, 0.0f };
+
+	Hazel::Entity player = scene->CreateEntityWithID(Hazel::UUID(3), "Player");
+	player.GetComponent<Hazel::TransformComponent>().Translation = { 4.0f, 0.0f, 0.0f };
+	auto& body = player.AddComponent<Hazel::RigidBodyComponent>();
+	body.BodyType = Hazel::RigidBodyComponent::Type::Dynamic;
+	body.DisableGravity = true;
+	body.LinearDamping = 0.0f;
+	player.AddComponent<Hazel::BoxColliderComponent>();
+	auto& gravity = player.AddComponent<Hazel::PlanetGravityComponent>();
+	gravity.Target = planet.GetUUID();
+	gravity.Acceleration = 0.0f;
+	auto& move = player.AddComponent<Hazel::PlayerMoveComponent>();
+	move.Acceleration = 30.0f;
+	move.WishDirection = { 1.0f, 0.0f, 0.0f };
+
+	scene->OnRuntimeStart();
+	scene->OnUpdateRuntime(Hazel::Timestep(0.2f));
+	const float radialX = player.GetComponent<Hazel::TransformComponent>().Translation.x;
+
+	move.WishDirection = { 0.0f, 0.0f, 1.0f };
+	scene->OnUpdateRuntime(Hazel::Timestep(0.2f));
+	const glm::vec3 position = player.GetComponent<Hazel::TransformComponent>().Translation;
+	scene->OnRuntimeStop();
+
+	EXPECT_NEAR(radialX, 4.0f, 0.15f);
+	EXPECT_NEAR(position.x, 4.0f, 0.35f);
+	EXPECT_GT(position.z, 0.2f);
+}
+
+TEST(GameplayTest, CursorModeCanBeSetWithoutAWindow)
+{
+	EXPECT_EQ(Hazel::Input::GetCursorMode(), Hazel::CursorMode::Normal);
+	Hazel::Input::SetCursorMode(Hazel::CursorMode::Locked);
+	EXPECT_EQ(Hazel::Input::GetCursorMode(), Hazel::CursorMode::Locked);
+	Hazel::Input::SetCursorMode(Hazel::CursorMode::Normal);
 }

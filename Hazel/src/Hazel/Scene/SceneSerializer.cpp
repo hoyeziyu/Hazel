@@ -445,6 +445,17 @@ namespace Hazel {
 			out << YAML::EndMap;
 		}
 
+		if (entity.HasComponent<PlayerMoveComponent>())
+		{
+			out << YAML::Key << "PlayerMoveComponent";
+			out << YAML::BeginMap;
+
+			auto& move = entity.GetComponent<PlayerMoveComponent>();
+			out << YAML::Key << "Acceleration" << YAML::Value << move.Acceleration;
+
+			out << YAML::EndMap;
+		}
+
 		if (entity.HasComponent<AudioComponent>())
 		{
 			out << YAML::Key << "AudioComponent";
@@ -783,6 +794,13 @@ namespace Hazel {
 				gun.Owner = ReadUint64(gunComponent["Owner"]);
 				gun.Speed = gunComponent["Speed"].as<float>(12.0f);
 				gun.Cooldown = gunComponent["Cooldown"].as<float>(0.4f);
+			}
+
+			auto playerMoveComponent = entity["PlayerMoveComponent"];
+			if (playerMoveComponent)
+			{
+				auto& move = deserializedEntity.AddComponent<PlayerMoveComponent>();
+				move.Acceleration = playerMoveComponent["Acceleration"].as<float>(20.0f);
 			}
 
 			auto audioComponent = entity["AudioComponent"];

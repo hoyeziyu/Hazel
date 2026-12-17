@@ -589,7 +589,8 @@ namespace Hazel {
 		ImGui::Begin("Viewport");
 		m_ViewportFocused = ImGui::IsWindowFocused();
 		m_ViewportHovered = ImGui::IsWindowHovered();
-		Application::Get().GetImGuiLayer()->BlockEvents(!m_ViewportFocused && !m_ViewportHovered);
+		const bool blockEditorEvents = m_SceneState != SceneState::Play && !m_ViewportFocused && !m_ViewportHovered;
+		Application::Get().GetImGuiLayer()->BlockEvents(blockEditorEvents);
 
 		UI_GizmoToolbar();
 		UI_PlayToolbar();
@@ -1085,6 +1086,7 @@ namespace Hazel {
 
 		ScriptEngine::GetMutable().SetCurrentScene(m_RuntimeScene);
 		m_RuntimeScene->OnRuntimeStart();
+		Input::SetCursorMode(CursorMode::Locked);
 		HZ_CORE_INFO("Entered Play mode (AssetPack)");
 	}
 
@@ -1093,6 +1095,7 @@ namespace Hazel {
 		if (m_SceneState != SceneState::Play)
 			return;
 
+		Input::SetCursorMode(CursorMode::Normal);
 		m_RuntimeScene->OnRuntimeStop();
 		ScriptEngine::GetMutable().SetCurrentScene(nullptr);
 		m_SceneState = SceneState::Edit;
