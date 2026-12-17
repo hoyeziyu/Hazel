@@ -30,6 +30,11 @@ Entities:
       Material: 12402389245123987103
       Color: [1, 1, 1, 1]
       Visible: true
+    GunComponent:
+      BulletPrefab: 12566551909126654396
+      Owner: 0
+      Speed: 8
+      Cooldown: 0.35
     ScriptComponent:
       ScriptID: 2152983492
       ScriptName: Sample.Rotator
@@ -57,15 +62,22 @@ Entities:
       Scale: [1, 1, 1]
     CameraComponent:
       Camera:
-        ProjectionType: 1
+        ProjectionType: 0
         PerspectiveFOV: 45
-        PerspectiveNear: 0.01
-        PerspectiveFar: 1000
+        PerspectiveNear: 0.1
+        PerspectiveFar: 100
         OrthographicSize: 10
         OrthographicNear: -1
         OrthographicFar: 1
       Primary: true
       FixedAspectRatio: false
+    ThirdPersonCameraComponent:
+      Target: 3
+      Distance: 8
+      Height: 3
+      Yaw: 0
+      Pitch: 0
+      Sensitivity: 0.003
   - Entity: 6
     TagComponent:
       Tag: Click Audio
@@ -166,3 +178,18 @@ Entities:
     PlanetGravityComponent:
       Target: 9
       Acceleration: 9.81
+  - Entity: 11
+    TagComponent:
+      Tag: Missile
+    TransformComponent:
+      Translation: [4, 0.5, 0]
+      Rotation: [0, 0, 0]
+      Scale: [0.45, 0.45, 0.45]
+    StaticMeshComponent:
+      StaticMesh: 18402389245123987102
+      Material: 12402389245123987103
+      Color: [1, 0.45, 0.05, 1]
+      Visible: true
+    HomingMissileComponent:
+      Target: 3
+      Speed: 2.5

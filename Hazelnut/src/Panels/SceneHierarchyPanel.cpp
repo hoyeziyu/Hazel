@@ -392,6 +392,27 @@ namespace Hazel {
 				ImGui::CloseCurrentPopup();
 			}
 
+			if (ImGui::MenuItem("Homing Missile"))
+			{
+				if (!m_SelectionContext.HasComponent<HomingMissileComponent>())
+					m_SelectionContext.AddComponent<HomingMissileComponent>();
+				ImGui::CloseCurrentPopup();
+			}
+
+			if (ImGui::MenuItem("Third Person Camera"))
+			{
+				if (!m_SelectionContext.HasComponent<ThirdPersonCameraComponent>())
+					m_SelectionContext.AddComponent<ThirdPersonCameraComponent>();
+				ImGui::CloseCurrentPopup();
+			}
+
+			if (ImGui::MenuItem("Gun"))
+			{
+				if (!m_SelectionContext.HasComponent<GunComponent>())
+					m_SelectionContext.AddComponent<GunComponent>();
+				ImGui::CloseCurrentPopup();
+			}
+
 			if (ImGui::MenuItem("Audio"))
 			{
 				if (!m_SelectionContext.HasComponent<AudioComponent>())
@@ -638,6 +659,35 @@ namespace Hazel {
 			if (ImGui::DragScalar("Target", ImGuiDataType_U64, &target, 1.0f, nullptr, nullptr, "%llu"))
 				component.Target = target;
 			ImGui::DragFloat("Acceleration", &component.Acceleration, 0.1f, 0.0f, 100.0f);
+			});
+
+		DrawComponent<HomingMissileComponent>("Homing Missile", entity, [](auto& component) {
+			uint64_t target = component.Target;
+			if (ImGui::DragScalar("Target", ImGuiDataType_U64, &target, 1.0f, nullptr, nullptr, "%llu"))
+				component.Target = target;
+			ImGui::DragFloat("Speed", &component.Speed, 0.1f, 0.0f, 100.0f);
+			});
+
+		DrawComponent<ThirdPersonCameraComponent>("Third Person Camera", entity, [](auto& component) {
+			uint64_t target = component.Target;
+			if (ImGui::DragScalar("Target", ImGuiDataType_U64, &target, 1.0f, nullptr, nullptr, "%llu"))
+				component.Target = target;
+			ImGui::DragFloat("Distance", &component.Distance, 0.1f, 0.0f, 100.0f);
+			ImGui::DragFloat("Height", &component.Height, 0.1f, -20.0f, 50.0f);
+			ImGui::DragFloat("Yaw", &component.Yaw, 0.01f);
+			ImGui::DragFloat("Pitch", &component.Pitch, 0.01f);
+			ImGui::DragFloat("Sensitivity", &component.Sensitivity, 0.0001f, 0.0f, 0.1f);
+			});
+
+		DrawComponent<GunComponent>("Gun", entity, [](auto& component) {
+			uint64_t prefab = component.BulletPrefab;
+			if (ImGui::DragScalar("Bullet Prefab", ImGuiDataType_U64, &prefab, 1.0f, nullptr, nullptr, "%llu"))
+				component.BulletPrefab = prefab;
+			uint64_t owner = component.Owner;
+			if (ImGui::DragScalar("Owner", ImGuiDataType_U64, &owner, 1.0f, nullptr, nullptr, "%llu"))
+				component.Owner = owner;
+			ImGui::DragFloat("Speed", &component.Speed, 0.1f, 0.0f, 100.0f);
+			ImGui::DragFloat("Cooldown", &component.Cooldown, 0.01f, 0.0f, 10.0f);
 			});
 
 		DrawComponent<AudioComponent>("Audio", entity, [](auto& component) {

@@ -62,11 +62,15 @@ TEST(SceneTest, AssetListIncludesScriptPrefabAndSkinnedMesh)
 	scene->GetScriptStorage().SetFieldStorage(entity.GetUUID(), 1, "GrassTile", Hazel::DataType::Prefab, value);
 	value.Release();
 
+	const Hazel::UUID bulletPrefab = 12566551909126654396ull;
+	entity.AddComponent<Hazel::GunComponent>().BulletPrefab = bulletPrefab;
+
 	const auto assets = scene->GetAssetList();
 	EXPECT_NE(assets.find(mesh.StaticMesh), assets.end());
 	EXPECT_NE(assets.find(mesh.Material), assets.end());
 	EXPECT_NE(assets.find(Hazel::UUID(17402389245123987330ull)), assets.end());
 	EXPECT_NE(assets.find(prefabHandle), assets.end());
+	EXPECT_NE(assets.find(bulletPrefab), assets.end());
 }
 
 TEST(SceneTest, CopyToCopiesPrimaryCamera)

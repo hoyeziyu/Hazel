@@ -193,6 +193,59 @@ namespace Hazel {
 		PlanetGravityComponent(const PlanetGravityComponent& other) = default;
 	};
 
+	// Fragile missile: fly straight at a target. Motion is kinematic, not a physics force.
+	struct HomingMissileComponent
+	{
+		UUID Target = 0;
+		float Speed = 6.0f;
+
+		HomingMissileComponent() = default;
+		HomingMissileComponent(const HomingMissileComponent& other) = default;
+	};
+
+	// Fragile third-person camera: orbit the target and look at it.
+	// Yaw and Pitch are radians. Mouse movement adds to them while a window exists.
+	struct ThirdPersonCameraComponent
+	{
+		UUID Target = 0;
+		float Distance = 8.0f;
+		float Height = 3.0f;
+		float Yaw = 0.0f;
+		float Pitch = 0.0f;
+		float Sensitivity = 0.003f;
+
+		float LastMouseX = 0.0f;
+		float LastMouseY = 0.0f;
+		bool HasLastMouse = false;
+
+		ThirdPersonCameraComponent() = default;
+		ThirdPersonCameraComponent(const ThirdPersonCameraComponent& other) = default;
+	};
+
+	// Straight-line motion for a spawned bullet. Not a physics force.
+	struct ProjectileComponent
+	{
+		glm::vec3 Velocity{ 0.0f };
+
+		ProjectileComponent() = default;
+		ProjectileComponent(const ProjectileComponent& other) = default;
+	};
+
+	// Fragile shot: instantiate BulletPrefab from the owner, along the owner's forward.
+	struct GunComponent
+	{
+		AssetHandle BulletPrefab = 0;
+		UUID Owner = 0;
+		float Speed = 12.0f;
+		float Cooldown = 0.4f;
+
+		float RuntimeCooldown = 0.0f;
+		bool Trigger = false;
+
+		GunComponent() = default;
+		GunComponent(const GunComponent& other) = default;
+	};
+
 
 	struct CameraComponent
 	{

@@ -288,6 +288,9 @@ namespace Hazel {
 
 	void EditorAssetManager::WriteRegistryToFile()
 	{
+		if (!Project::GetActive())
+			return;
+
 		struct Entry
 		{
 			std::string FilePath;

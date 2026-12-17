@@ -14,6 +14,9 @@ Assets:
   - Handle: 12402389245123987103
     FilePath: materials/Checkerboard.hmaterial
     Type: Material
+  - Handle: 12566551909126654396
+    FilePath: Prefabs/Bullet.hprefab
+    Type: Prefab
   - Handle: 13349974003943285564
     FilePath: Audio/click.wav
     Type: Audio

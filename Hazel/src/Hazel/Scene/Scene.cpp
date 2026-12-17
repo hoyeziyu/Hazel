@@ -14,6 +14,7 @@
 #include "Hazel/Scene/Prefab.h"
 #include "Hazel/Physics2D/Physics2DScene.h"
 #include "Hazel/Physics/PhysicsScene.h"
+#include "Hazel/Scene/GameplayScene.h"
 #include "Hazel/Script/NativeScriptFactory.h"
 #include "Hazel/Script/NativeScriptRegistry.h"
 #include "Hazel/Script/ScriptEngine.h"
@@ -392,6 +393,7 @@ namespace Hazel {
 			});
 		}
 
+		GameplayScene::Update(*this, ts);
 		SyncTextComponentWorldLabels();
 	}
 
@@ -566,6 +568,10 @@ namespace Hazel {
 		CopyComponent<RigidBodyComponent>(target->m_Registry, m_Registry, enttMap);
 		CopyComponent<BoxColliderComponent>(target->m_Registry, m_Registry, enttMap);
 		CopyComponent<PlanetGravityComponent>(target->m_Registry, m_Registry, enttMap);
+		CopyComponent<HomingMissileComponent>(target->m_Registry, m_Registry, enttMap);
+		CopyComponent<ThirdPersonCameraComponent>(target->m_Registry, m_Registry, enttMap);
+		CopyComponent<ProjectileComponent>(target->m_Registry, m_Registry, enttMap);
+		CopyComponent<GunComponent>(target->m_Registry, m_Registry, enttMap);
 		CopyComponent<AudioComponent>(target->m_Registry, m_Registry, enttMap);
 		CopyComponent<AnimationComponent>(target->m_Registry, m_Registry, enttMap);
 		CopyComponent<SkinnedMeshComponent>(target->m_Registry, m_Registry, enttMap);
@@ -659,6 +665,10 @@ namespace Hazel {
 		CopyComponentIfExists<RigidBodyComponent>(newEntity, entity);
 		CopyComponentIfExists<BoxColliderComponent>(newEntity, entity);
 		CopyComponentIfExists<PlanetGravityComponent>(newEntity, entity);
+		CopyComponentIfExists<HomingMissileComponent>(newEntity, entity);
+		CopyComponentIfExists<ThirdPersonCameraComponent>(newEntity, entity);
+		CopyComponentIfExists<ProjectileComponent>(newEntity, entity);
+		CopyComponentIfExists<GunComponent>(newEntity, entity);
 		CopyComponentIfExists<CameraComponent>(newEntity, entity);
 		CopyComponentIfExists<AudioComponent>(newEntity, entity);
 		CopyComponentIfExists<AnimationComponent>(newEntity, entity);
@@ -738,6 +748,10 @@ namespace Hazel {
 			CopyComponentIfExists<RigidBodyComponent>(newEntity, sourceEntity);
 			CopyComponentIfExists<BoxColliderComponent>(newEntity, sourceEntity);
 			CopyComponentIfExists<PlanetGravityComponent>(newEntity, sourceEntity);
+			CopyComponentIfExists<HomingMissileComponent>(newEntity, sourceEntity);
+			CopyComponentIfExists<ThirdPersonCameraComponent>(newEntity, sourceEntity);
+			CopyComponentIfExists<ProjectileComponent>(newEntity, sourceEntity);
+			CopyComponentIfExists<GunComponent>(newEntity, sourceEntity);
 			CopyComponentIfExists<CameraComponent>(newEntity, sourceEntity);
 			CopyComponentIfExists<AudioComponent>(newEntity, sourceEntity);
 			CopyComponentIfExists<NativeScriptComponent>(newEntity, sourceEntity);
@@ -875,6 +889,10 @@ namespace Hazel {
 		CopyComponentIfExists<RigidBodyComponent>(newEntity, entity);
 		CopyComponentIfExists<BoxColliderComponent>(newEntity, entity);
 		CopyComponentIfExists<PlanetGravityComponent>(newEntity, entity);
+		CopyComponentIfExists<HomingMissileComponent>(newEntity, entity);
+		CopyComponentIfExists<ThirdPersonCameraComponent>(newEntity, entity);
+		CopyComponentIfExists<ProjectileComponent>(newEntity, entity);
+		CopyComponentIfExists<GunComponent>(newEntity, entity);
 		CopyComponentIfExists<CameraComponent>(newEntity, entity);
 		CopyComponentIfExists<AudioComponent>(newEntity, entity);
 		CopyComponentIfExists<AnimationComponent>(newEntity, entity);
@@ -919,6 +937,16 @@ namespace Hazel {
 					result.insert(mesh.StaticMesh);
 				if (mesh.Material && (uint64_t)mesh.Material != 0)
 					result.insert(mesh.Material);
+			}
+		}
+
+		{
+			auto view = m_Registry.view<GunComponent>();
+			for (auto entity : view)
+			{
+				const auto& gun = view.get<GunComponent>(entity);
+				if ((uint64_t)gun.BulletPrefab != 0)
+					result.insert(gun.BulletPrefab);
 			}
 		}
 
@@ -1061,6 +1089,22 @@ namespace Hazel {
 
 	template<>
 	void Scene::OnComponentAdded<PlanetGravityComponent>(Entity, PlanetGravityComponent&)
+	{
+	}
+	template<>
+	void Scene::OnComponentAdded<HomingMissileComponent>(Entity, HomingMissileComponent&)
+	{
+	}
+	template<>
+	void Scene::OnComponentAdded<ThirdPersonCameraComponent>(Entity, ThirdPersonCameraComponent&)
+	{
+	}
+	template<>
+	void Scene::OnComponentAdded<ProjectileComponent>(Entity, ProjectileComponent&)
+	{
+	}
+	template<>
+	void Scene::OnComponentAdded<GunComponent>(Entity, GunComponent&)
 	{
 	}
 	template<>

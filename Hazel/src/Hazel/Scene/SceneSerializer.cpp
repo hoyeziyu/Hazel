@@ -392,6 +392,59 @@ namespace Hazel {
 			out << YAML::EndMap;
 		}
 
+		if (entity.HasComponent<HomingMissileComponent>())
+		{
+			out << YAML::Key << "HomingMissileComponent";
+			out << YAML::BeginMap;
+
+			auto& missile = entity.GetComponent<HomingMissileComponent>();
+			out << YAML::Key << "Target" << YAML::Value << (uint64_t)missile.Target;
+			out << YAML::Key << "Speed" << YAML::Value << missile.Speed;
+
+			out << YAML::EndMap;
+		}
+
+		if (entity.HasComponent<ThirdPersonCameraComponent>())
+		{
+			out << YAML::Key << "ThirdPersonCameraComponent";
+			out << YAML::BeginMap;
+
+			auto& follow = entity.GetComponent<ThirdPersonCameraComponent>();
+			out << YAML::Key << "Target" << YAML::Value << (uint64_t)follow.Target;
+			out << YAML::Key << "Distance" << YAML::Value << follow.Distance;
+			out << YAML::Key << "Height" << YAML::Value << follow.Height;
+			out << YAML::Key << "Yaw" << YAML::Value << follow.Yaw;
+			out << YAML::Key << "Pitch" << YAML::Value << follow.Pitch;
+			out << YAML::Key << "Sensitivity" << YAML::Value << follow.Sensitivity;
+
+			out << YAML::EndMap;
+		}
+
+		if (entity.HasComponent<ProjectileComponent>())
+		{
+			out << YAML::Key << "ProjectileComponent";
+			out << YAML::BeginMap;
+
+			auto& projectile = entity.GetComponent<ProjectileComponent>();
+			out << YAML::Key << "Velocity" << YAML::Value << projectile.Velocity;
+
+			out << YAML::EndMap;
+		}
+
+		if (entity.HasComponent<GunComponent>())
+		{
+			out << YAML::Key << "GunComponent";
+			out << YAML::BeginMap;
+
+			auto& gun = entity.GetComponent<GunComponent>();
+			out << YAML::Key << "BulletPrefab" << YAML::Value << (uint64_t)gun.BulletPrefab;
+			out << YAML::Key << "Owner" << YAML::Value << (uint64_t)gun.Owner;
+			out << YAML::Key << "Speed" << YAML::Value << gun.Speed;
+			out << YAML::Key << "Cooldown" << YAML::Value << gun.Cooldown;
+
+			out << YAML::EndMap;
+		}
+
 		if (entity.HasComponent<AudioComponent>())
 		{
 			out << YAML::Key << "AudioComponent";
@@ -693,6 +746,43 @@ namespace Hazel {
 				auto& gravity = deserializedEntity.AddComponent<PlanetGravityComponent>();
 				gravity.Target = ReadUint64(planetGravityComponent["Target"]);
 				gravity.Acceleration = planetGravityComponent["Acceleration"].as<float>(9.81f);
+			}
+
+			auto homingMissileComponent = entity["HomingMissileComponent"];
+			if (homingMissileComponent)
+			{
+				auto& missile = deserializedEntity.AddComponent<HomingMissileComponent>();
+				missile.Target = ReadUint64(homingMissileComponent["Target"]);
+				missile.Speed = homingMissileComponent["Speed"].as<float>(6.0f);
+			}
+
+			auto thirdPersonCameraComponent = entity["ThirdPersonCameraComponent"];
+			if (thirdPersonCameraComponent)
+			{
+				auto& follow = deserializedEntity.AddComponent<ThirdPersonCameraComponent>();
+				follow.Target = ReadUint64(thirdPersonCameraComponent["Target"]);
+				follow.Distance = thirdPersonCameraComponent["Distance"].as<float>(8.0f);
+				follow.Height = thirdPersonCameraComponent["Height"].as<float>(3.0f);
+				follow.Yaw = thirdPersonCameraComponent["Yaw"].as<float>(0.0f);
+				follow.Pitch = thirdPersonCameraComponent["Pitch"].as<float>(0.0f);
+				follow.Sensitivity = thirdPersonCameraComponent["Sensitivity"].as<float>(0.003f);
+			}
+
+			auto projectileComponent = entity["ProjectileComponent"];
+			if (projectileComponent)
+			{
+				auto& projectile = deserializedEntity.AddComponent<ProjectileComponent>();
+				projectile.Velocity = projectileComponent["Velocity"].as<glm::vec3>(glm::vec3(0.0f));
+			}
+
+			auto gunComponent = entity["GunComponent"];
+			if (gunComponent)
+			{
+				auto& gun = deserializedEntity.AddComponent<GunComponent>();
+				gun.BulletPrefab = ReadUint64(gunComponent["BulletPrefab"]);
+				gun.Owner = ReadUint64(gunComponent["Owner"]);
+				gun.Speed = gunComponent["Speed"].as<float>(12.0f);
+				gun.Cooldown = gunComponent["Cooldown"].as<float>(0.4f);
 			}
 
 			auto audioComponent = entity["AudioComponent"];
