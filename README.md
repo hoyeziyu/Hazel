@@ -217,11 +217,11 @@ ctest --preset=release
 cpack --preset windows-release-zip
 ```
 
-包在 `build/msvc-release/Hazel-1.0.0-Windows.zip`。解开后进入对应目录运行 `Hazelnut.exe` 或 `Hazel-Runtime.exe`。
+包在 `build/msvc-release/Hazel-1.0.1-Windows.zip`。解开后进入对应目录运行 `Hazelnut.exe` 或 `Hazel-Runtime.exe`。
 
 推送 `v*` 标签会触发 `.github/workflows/release.yml`。Windows 上配置、构建、测试、打包之后，GitHub 会建一个同名 Release，附件是这个 ZIP。例如：
 
 ```powershell
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.1
+git push origin v1.0.1
 ```
