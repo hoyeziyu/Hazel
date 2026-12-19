@@ -8,8 +8,9 @@ if(NOT CMAKE_TOOLCHAIN_FILE)
     set(CMAKE_TOOLCHAIN_FILE "${CMAKE_CURRENT_SOURCE_DIR}/vendor/vcpkg/scripts/buildsystems/vcpkg.cmake"
         CACHE STRING "vcpkg toolchain file")
 endif()
+list(APPEND VCPKG_OVERLAY_PORTS "${CMAKE_CURRENT_SOURCE_DIR}/cmake/overlay-ports")
 
-project(Hazel VERSION 1.0.0 HOMEPAGE_URL "https://github.com/hoho965191737/Hazel")
+project(Hazel VERSION 1.0.1 HOMEPAGE_URL "https://github.com/hoho965191737/Hazel")
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(HazelOutputDirs)
