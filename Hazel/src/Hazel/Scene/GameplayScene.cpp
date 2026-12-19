@@ -7,6 +7,7 @@
 
 #include "Hazel/Asset/AssetManager.h"
 #include "Hazel/Core/Application.h"
+#include "Hazel/Physics/PhysicsScene.h"
 #include "Hazel/Core/Input.h"
 #include "Hazel/Core/KeyCodes.h"
 #include "Hazel/Core/MouseCodes.h"
@@ -166,6 +167,8 @@ namespace Hazel {
 			Entity Owner;
 			AssetHandle Prefab = 0;
 			float Speed = 0.0f;
+			float RecoilImpulse = 0.0f;
+			float RecoilPitch = 0.0f;
 		};
 		std::vector<Shot> shots;
 
@@ -188,7 +191,7 @@ namespace Hazel {
 					if (other)
 						owner = other;
 				}
-				shots.push_back({ owner, gun.BulletPrefab, gun.Speed });
+				shots.push_back({ owner, gun.BulletPrefab, gun.Speed, gun.RecoilImpulse, gun.RecoilPitch });
 				gun.RuntimeCooldown = gun.Cooldown;
 			});
 
@@ -213,6 +216,21 @@ namespace Hazel {
 				? bullet.GetComponent<ProjectileComponent>()
 				: bullet.AddComponent<ProjectileComponent>();
 			projectile.Velocity = forward * shot.Speed;
+
+			if (shot.RecoilImpulse != 0.0f)
+				PhysicsScene::AddImpulse(scene, shot.Owner, -forward * shot.RecoilImpulse);
+
+			if (shot.RecoilPitch == 0.0f)
+				continue;
+			const UUID ownerId = shot.Owner.GetUUID();
+			const float pitchLimit = glm::radians(80.0f);
+			scene.GetRegistry().view<ThirdPersonCameraComponent>().each(
+				[&](auto, ThirdPersonCameraComponent& camera)
+				{
+					if (camera.Target != ownerId)
+						return;
+					camera.Pitch = glm::clamp(camera.Pitch + shot.RecoilPitch, -pitchLimit, pitchLimit);
+				});
 		}
 	}
 

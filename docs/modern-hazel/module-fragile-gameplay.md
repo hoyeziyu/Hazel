@@ -20,6 +20,8 @@ Sample 里橙色小方块（实体 11）从 `[4, 0.5, 0]` 飞向棋盘格方块�
 
 `GunComponent` 指向一个 `.hprefab`。`Trigger` 为真，或窗口里按下鼠标左键，就 `Scene::Instantiate` 这个预制体，并给它一个 `ProjectileComponent`，速度沿持有者的前方。冷却时间内不会再生成。Sample 的棋盘格方块挂了这把枪，子弹预制体是 `assets/Prefabs/Bullet.hprefab`。
 
+子弹生成后，持有者如果是动态刚体，会沿自己前方的反方向吃到 `RecoilImpulse`。瞄准它的第三人称相机同时把 `Pitch` 加上 `RecoilPitch`，仍然限制在 ±80 度。玩家身体的朝向下一帧会被行星向上对齐盖掉，所以可见的抬头在相机上。
+
 ## 行星上行走
 
 `PlayerMoveComponent` 挂在动态刚体上。有窗口时，W A S D 按相机朝向合成 `WishDirection`。物理步进前把这个方向投影到行星切面再 `AddForce`，所以朝行星中心的分量不会把人推离地表。没有窗口时直接写 `WishDirection`。Sample 的棋盘格方块站在行星 +X 一侧，关掉了世界重力，改由 `PlanetGravityComponent` 拉向行星。方块上原来的 Rotator 脚本已去掉，避免和刚体抢旋转。
@@ -28,7 +30,7 @@ Sample 里橙色小方块（实体 11）从 `[4, 0.5, 0]` 飞向棋盘格方块�
 
 Play 开始时鼠标锁定。Esc 解开，以便去点 Stop；在视口里再按左键会重新锁定。转头只在锁定时生效。
 
-开枪后坐力，以及脚本里直接引用别的实体，还没有。
+脚本里直接引用别的实体，还没有。
 
 ## 自测
 

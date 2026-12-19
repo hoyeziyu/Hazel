@@ -441,6 +441,8 @@ namespace Hazel {
 			out << YAML::Key << "Owner" << YAML::Value << (uint64_t)gun.Owner;
 			out << YAML::Key << "Speed" << YAML::Value << gun.Speed;
 			out << YAML::Key << "Cooldown" << YAML::Value << gun.Cooldown;
+			out << YAML::Key << "RecoilImpulse" << YAML::Value << gun.RecoilImpulse;
+			out << YAML::Key << "RecoilPitch" << YAML::Value << gun.RecoilPitch;
 
 			out << YAML::EndMap;
 		}
@@ -794,6 +796,8 @@ namespace Hazel {
 				gun.Owner = ReadUint64(gunComponent["Owner"]);
 				gun.Speed = gunComponent["Speed"].as<float>(12.0f);
 				gun.Cooldown = gunComponent["Cooldown"].as<float>(0.4f);
+				gun.RecoilImpulse = gunComponent["RecoilImpulse"].as<float>(5.0f);
+				gun.RecoilPitch = gunComponent["RecoilPitch"].as<float>(0.2f);
 			}
 
 			auto playerMoveComponent = entity["PlayerMoveComponent"];

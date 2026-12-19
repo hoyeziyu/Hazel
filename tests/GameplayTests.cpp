@@ -193,6 +193,73 @@ TEST(GameplayTest, GunInstantiatesOneBulletPerCooldown)
 	EXPECT_NEAR(bulletPosition.z, -0.8f - 4.0f * 0.1f, 0.05f);
 }
 
+TEST(GameplayTest, GunRecoilPushesTheOwnerAndKicksTheCamera)
+{
+	const auto root = std::filesystem::temp_directory_path() / "hazel-gun-recoil";
+	std::filesystem::remove_all(root);
+	const auto prefabPath = root / "assets" / "Prefabs" / "Bullet.hprefab";
+	std::filesystem::create_directories(prefabPath.parent_path());
+	{
+		std::ofstream stream(prefabPath);
+		stream << R"(Prefab:
+  - Entity: 1
+    TagComponent:
+      Tag: Bullet
+    Parent: 0
+    Children: []
+    TransformComponent:
+      Translation: [0, 0, 0]
+      Rotation: [0, 0, 0]
+      Scale: [0.25, 0.25, 0.25]
+)";
+	}
+
+	auto project = Hazel::CreateRef<Hazel::Project>();
+	project->GetConfig().Name = "GunRecoil";
+	project->GetConfig().ProjectDirectory = root;
+	project->GetConfig().AssetDirectory = "assets";
+	Hazel::Project::SetActive(project);
+	struct ClearProject
+	{
+		~ClearProject() { Hazel::Project::ClearActive(); }
+	} clearProject;
+
+	const Hazel::AssetHandle prefabHandle = Hazel::AssetManager::ImportAsset(prefabPath);
+	ASSERT_NE((uint64_t)prefabHandle, 0u);
+
+	auto scene = Hazel::CreateRef<Hazel::Scene>();
+	Hazel::Entity gunner = scene->CreateEntityWithID(Hazel::UUID(3), "Gunner");
+	auto& body = gunner.AddComponent<Hazel::RigidBodyComponent>();
+	body.BodyType = Hazel::RigidBodyComponent::Type::Dynamic;
+	body.DisableGravity = true;
+	body.LinearDamping = 0.0f;
+	gunner.AddComponent<Hazel::BoxColliderComponent>();
+	auto& gun = gunner.AddComponent<Hazel::GunComponent>();
+	gun.BulletPrefab = prefabHandle;
+	gun.Speed = 4.0f;
+	gun.Cooldown = 1.0f;
+	gun.RecoilImpulse = 5.0f;
+	gun.RecoilPitch = 0.2f;
+	gun.Trigger = true;
+
+	Hazel::Entity camera = scene->CreateEntityWithID(Hazel::UUID(4), "Camera");
+	auto& follow = camera.AddComponent<Hazel::ThirdPersonCameraComponent>();
+	follow.Target = gunner.GetUUID();
+	follow.Pitch = 0.0f;
+
+	scene->OnRuntimeStart();
+	scene->OnUpdateRuntime(Hazel::Timestep(0.05f));
+	scene->OnUpdateRuntime(Hazel::Timestep(0.2f));
+	const glm::vec3 position = gunner.GetComponent<Hazel::TransformComponent>().Translation;
+	const float pitch = follow.Pitch;
+	scene->OnRuntimeStop();
+	std::filesystem::remove_all(root);
+
+	EXPECT_NEAR(pitch, 0.2f, 0.001f);
+	EXPECT_GT(position.z, 0.4f);
+	EXPECT_NEAR(position.x, 0.0f, 0.05f);
+}
+
 TEST(GameplayTest, PlayerWalksAroundThePlanetNotAwayFromIt)
 {
 	auto scene = Hazel::CreateRef<Hazel::Scene>();

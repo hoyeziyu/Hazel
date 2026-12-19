@@ -238,6 +238,8 @@ namespace Hazel {
 		UUID Owner = 0;
 		float Speed = 12.0f;
 		float Cooldown = 0.4f;
+		float RecoilImpulse = 5.0f;
+		float RecoilPitch = 0.2f;
 
 		float RuntimeCooldown = 0.0f;
 		bool Trigger = false;

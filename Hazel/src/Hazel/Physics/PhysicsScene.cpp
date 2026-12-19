@@ -351,6 +351,25 @@ namespace Hazel {
 			});
 	}
 
+	void PhysicsScene::AddImpulse(Scene& scene, Entity entity, const glm::vec3& impulse)
+	{
+		if (!scene.m_Physics3DActive || !scene.m_PhysicsWorld || !entity)
+			return;
+		if (!entity.HasComponent<RigidBodyComponent>() || glm::length(impulse) < 0.0001f)
+			return;
+
+		auto& rigidBody = entity.GetComponent<RigidBodyComponent>();
+		if (rigidBody.BodyType != RigidBodyComponent::Type::Dynamic || rigidBody.RuntimeBodyID == 0xFFFFFFFFu)
+			return;
+
+		JPH::BodyInterface& bodyInterface = scene.m_PhysicsWorld->System.GetBodyInterface();
+		const JPH::BodyID bodyId(rigidBody.RuntimeBodyID);
+		if (!bodyInterface.IsAdded(bodyId))
+			return;
+
+		bodyInterface.AddImpulse(bodyId, JPH::Vec3(impulse.x, impulse.y, impulse.z));
+	}
+
 	void PhysicsScene::Step(Scene& scene, Timestep ts)
 	{
 		if (!scene.m_Physics3DActive || !scene.m_PhysicsWorld)

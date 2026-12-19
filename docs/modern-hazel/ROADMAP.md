@@ -59,7 +59,7 @@
 
 | 游戏 | 目录 | 依赖模块 | 核心玩法 |
 |------|------|----------|----------|
-| **Fragile** | `HazelGame/Fragile-main` | M14 物理、第三人称、Prefab | 行星重力、追踪导弹、第三人称、鼠标转头、预制体子弹、行星表面行走和朝向已接入（缩小版） |
+| **Fragile** | `HazelGame/Fragile-main` | M14 物理、第三人称、Prefab | 行星重力、追踪导弹、第三人称、鼠标转头、预制体子弹、行星表面行走、朝向和开枪后坐力已接入（缩小版） |
 | **Forest (LD50)** | `HazelGame/LD50-main` | M15 脚本、M17 音频、M14 物理、程序化生成 | FPS horror、分块森林 |
 | **Dichotomy (LD51)** | `HazelGame/LD51-main` | M18 动画、M17 音频、关卡 PNG | 10 秒双区域 |
 
