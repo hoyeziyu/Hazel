@@ -2,7 +2,7 @@
 
 ## 目标
 
-实现 LD51 玩家动画所需的最小链路：**Assimp 导入骨骼/权重/动画 → `.hanimc` 控制器 → `AnimationComponent` 状态播放 → 蒙皮网格渲染**，并暴露与 LD51 `PlayerBase` 兼容的 C# API。
+实现 LD51 玩家动画所需的最小链路：**Assimp 导入骨骼/权重/动画 → `.hanimc` 控制器 → `AnimationComponent` 状态播放 → 蒙皮网格渲染**，并暴露与 LD51 `PlayerBase` 兼容的 TypeScript API。
 
 ## 与 HazelEngine 的差异
 
@@ -10,7 +10,7 @@
 |------|-------------|--------|
 | 动画压缩 | ACL | 关键帧（Assimp 导入后直接采样） |
 | 控制器 | `.hanimgraph` + NodeGraph | `.hanimc` 多状态列表 |
-| C# API | AnimationGraph 输入 | `StateIndex` / `AnimationTime` / `IsAnimationPlaying` |
+| TypeScript API | AnimationGraph 输入 | `StateIndex` / `AnimationTime` / `IsAnimationPlaying` |
 | 渲染 | Vulkan SSBO | OpenGL uniform `u_BoneTransforms[100]` |
 
 ## 核心模块
@@ -74,15 +74,18 @@ AnimationController:
 
 `.hmesh` 可含 `SourceModel` 相对路径；加载时若缺少 rig 数据，会从源 gltf/fbx **重新导入**骨骼与动画。
 
-## C# API（LD51 PlayerBase）
+## TypeScript API（LD51 PlayerBase）
 
-```csharp
-m_AnimationController.StateIndex = animationState;
-m_AnimationController.AnimationTime = 0.0f;
-m_AnimationController.IsAnimationPlaying = true;
+```ts
+const animation = this.GetAnimation();
+if (animation) {
+  animation.SetStateIndex(animationState);
+  animation.SetAnimationTime(0);
+  animation.SetIsAnimationPlaying(true);
+}
 ```
 
-InternalCalls：`AnimationComponent_Get/SetStateIndex`、`Get/SetAnimationTime`、`Get/SetIsAnimationPlaying`。
+对应绑定：`GetAnimation().Get/SetStateIndex`、`Get/SetAnimationTime`、`Get/SetIsAnimationPlaying`。
 
 ## 自测清单
 

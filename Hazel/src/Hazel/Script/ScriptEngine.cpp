@@ -1160,7 +1160,7 @@ Hazel.Entity.prototype.GetText = function() {
 
 #endif
 
-	void CSharpObject::Invoke(std::string_view methodName)
+	void ScriptObject::Invoke(std::string_view methodName)
 	{
 #if HZ_SCRIPTING
 		auto* handle = static_cast<JsHandle*>(m_Handle);
@@ -1174,7 +1174,7 @@ Hazel.Entity.prototype.GetText = function() {
 #endif
 	}
 
-	void CSharpObject::Invoke(std::string_view methodName, float argument)
+	void ScriptObject::Invoke(std::string_view methodName, float argument)
 	{
 #if HZ_SCRIPTING
 		auto* handle = static_cast<JsHandle*>(m_Handle);
@@ -1276,7 +1276,7 @@ Hazel.Entity.prototype.GetText = function() {
 #endif
 	}
 
-	void ScriptEngine::LoadProjectAssembly()
+	void ScriptEngine::LoadProjectScripts()
 	{
 #if HZ_SCRIPTING
 		InitializeHost();
@@ -1328,9 +1328,9 @@ Hazel.Entity.prototype.GetText = function() {
 		return it == m_ScriptMetadata.end() ? nullptr : &it->second;
 	}
 
-	CSharpObject ScriptEngine::Instantiate(UUID entityUUID, ScriptStorage& storage, uint64_t scriptEntityID)
+	ScriptObject ScriptEngine::Instantiate(UUID entityUUID, ScriptStorage& storage, uint64_t scriptEntityID)
 	{
-		CSharpObject object;
+		ScriptObject object;
 #if HZ_SCRIPTING
 		if (!m_Host || !m_Host->Context || !storage.EntityStorage.contains(entityUUID))
 			return object;

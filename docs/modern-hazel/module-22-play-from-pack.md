@@ -47,7 +47,7 @@ Alt+P (Stop)
 | M19 项 | M22 状态 |
 |--------|----------|
 | Play 从 Pack 加载 | ✅ 已实现 |
-| Pack 内嵌 C# DLL | 仍从磁盘 `Scripts/Binaries/` |
+| Pack 内嵌 Sample.js | 仍从磁盘 `Scripts/Binaries/` |
 | Tiering / ShaderPack | 未做 |
 
 ---

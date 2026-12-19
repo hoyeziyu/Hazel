@@ -11,7 +11,7 @@
 #include "Hazel/Asset/Asset.h"
 #include "SceneCamera.h"
 #include "ScriptableEntity.h"
-#include "Hazel/Script/CSharpObject.h"
+#include "Hazel/Script/ScriptObject.h"
 #include "Hazel/Animation/AnimationClip.h"
 
 namespace Hazel {
@@ -289,7 +289,7 @@ namespace Hazel {
 	struct ScriptComponent
 	{
 		UUID ScriptID = 0;
-		CSharpObject Instance;
+		ScriptObject Instance;
 	};
 
 	struct AudioComponent

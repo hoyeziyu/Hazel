@@ -13,7 +13,7 @@
 
 #include <yaml-cpp/yaml.h>
 
-TEST(CSharpScriptTest, TypeScriptBuildCommandKeepsQuotedPaths)
+TEST(TypeScriptTest, TypeScriptBuildCommandKeepsQuotedPaths)
 {
 	const std::string command = Hazel::ScriptBuilder::FormatBuildCommand(
 		"E:/proj/assets/Scripts/tsconfig.json",
@@ -23,7 +23,7 @@ TEST(CSharpScriptTest, TypeScriptBuildCommandKeepsQuotedPaths)
 	EXPECT_EQ(command.find('\\'), std::string::npos);
 }
 
-TEST(CSharpScriptTest, ScriptIDHashIsStable)
+TEST(TypeScriptTest, ScriptIDHashIsStable)
 {
 	const uint32_t rotatorHash = Hazel::Hash::GenerateFNVHash("Sample.Rotator");
 	const uint32_t moverHash = Hazel::Hash::GenerateFNVHash("Sample.Mover");
@@ -32,7 +32,7 @@ TEST(CSharpScriptTest, ScriptIDHashIsStable)
 	EXPECT_NE(rotatorHash, moverHash);
 }
 
-TEST(CSharpScriptTest, ScriptComponentSerializesToYaml)
+TEST(TypeScriptTest, ScriptComponentSerializesToYaml)
 {
 	Hazel::Scene scene;
 	Hazel::Entity entity = scene.CreateEntity("ScriptEntity");
@@ -47,7 +47,7 @@ TEST(CSharpScriptTest, ScriptComponentSerializesToYaml)
 	EXPECT_NE(yaml.find("12345"), std::string::npos);
 }
 
-TEST(CSharpScriptTest, ScriptFieldStorageSerializesToYaml)
+TEST(TypeScriptTest, ScriptFieldStorageSerializesToYaml)
 {
 	Hazel::Scene scene;
 	Hazel::Entity entity = scene.CreateEntity("FieldEntity");
@@ -71,7 +71,7 @@ TEST(CSharpScriptTest, ScriptFieldStorageSerializesToYaml)
 	EXPECT_NE(yaml.find("2.5"), std::string::npos);
 }
 
-TEST(CSharpScriptTest, ScriptFieldPrefabSerializesToYaml)
+TEST(TypeScriptTest, ScriptFieldPrefabSerializesToYaml)
 {
 	Hazel::Scene scene;
 	Hazel::Entity entity = scene.CreateEntity("PrefabFieldEntity");

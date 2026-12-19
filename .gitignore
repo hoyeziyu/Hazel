@@ -14,7 +14,7 @@ Sandbox/assets/test_assets
 compile_flags.txt
 compile_commands.json
 
-# C# / dotnet build artifacts
+# leftover managed build artifacts
 Hazel-ScriptCore/obj/
 Hazelnut/SampleProject/assets/Scripts/Binaries/
 Hazelnut/SampleProject/assets/Scripts/Intermediates/

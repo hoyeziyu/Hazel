@@ -19,7 +19,7 @@ CMake 选项 `HZ_SCRIPTING` 默认打开。关掉之后脚本相关函数是空�
 以 Sample 里挂了 `Sample.Rotator` 的棋盘格方块为例。
 
 1. 构建时 `HazelTypeScriptBuild` 在 `Hazelnut/SampleProject/assets/Scripts` 里执行 `tsc -p tsconfig.json`，得到 `Binaries/Sample.js`。
-2. 打开工程时 `EditorLayer::OpenProject` 再编一次，然后 `ScriptEngine::LoadProjectAssembly` 把目录里的每个 `.js` 读进 QuickJS。
+2. 打开工程时 `EditorLayer::OpenProject` 再编一次，然后 `ScriptEngine::LoadProjectScripts` 把目录里的每个 `.js` 读进 QuickJS。
 3. `Sample.js` 末尾调用 `Hazel.register("Sample.Rotator", Rotator, fields)`。C++ 记下构造函数，并用类名的 FNV-1a 哈希当作脚本 ID。
 4. 场景 YAML 里这个方块的 `ScriptName` 是 `Sample.Rotator`。反序列化时用同一个哈希填上 `ScriptComponent.ScriptID`。
 5. Play 开始，`Scene::OnRuntimeStart` 用构造函数做出一个 JS 对象，把检查器里的 `Speed` 写到对象上，再调用 `OnCreate`。
@@ -58,7 +58,7 @@ Hazel.register("Sample.Rotator", Rotator, [
 ]);
 ```
 
-名字、构造函数、检查器字段都在这一次调用里交给 C++。QuickJS 看不到 TypeScript 的类型，也没有 C# 那种反射，所以字段必须手写在 `register` 里。漏登记的字段不会出现在检查器里，场景也不会保存它。
+名字、构造函数、检查器字段都在这一次调用里交给 C++。QuickJS 看不到 TypeScript 的类型，也没有反射，所以字段必须手写在 `register` 里。漏登记的字段不会出现在检查器里，场景也不会保存它。
 
 ## C++ 先放好 Hazel 这个对象
 
@@ -168,7 +168,7 @@ ScriptComponent:
 
 ## 生命周期落在场景循环的哪
 
-`ScriptComponent::Instance` 的类型名叫 `CSharpObject`，这是换语言时留下的名字。里面是一个 `JsHandle`：实体 UUID，加上那个 JS 对象。
+`ScriptComponent::Instance` 的类型是 `ScriptObject`。里面是一个 `JsHandle`：实体 UUID，加上那个 JS 对象。
 
 | 时机 | 调用 |
 |------|------|
@@ -186,9 +186,9 @@ ScriptComponent:
 
 `class Rotator` 在全局作用域里不能声明第二次。打开工程会加载一次 `Sample.js`，进入 Play 时 `Project::SetActiveRuntime` 又加载一次。
 
-`LoadProjectAssembly` 因此不只是再 `eval` 一遍。它丢掉旧的构造函数引用，`JS_FreeContext`，再建一个新 context，重新执行前言和绑定，然后读 `.js`。全局的类声明从空白开始，`Rotator` 可以再声明一次。
+`LoadProjectScripts` 因此不只是再 `eval` 一遍。它丢掉旧的构造函数引用，`JS_FreeContext`，再建一个新 context，重新执行前言和绑定，然后读 `.js`。全局的类声明从空白开始，`Rotator` 可以再声明一次。
 
-热重载看的是 `Sample.js` 的写入时间（`EditorLayer::CheckScriptAssemblyHotReload`）。菜单是 **Build → Build TypeScript**，然后 **Reload Scripts**。
+热重载看的是 `Sample.js` 的写入时间（`EditorLayer::CheckScriptHotReload`）。菜单是 **Build → Build TypeScript**，然后 **Reload Scripts**。
 
 ## 文件地图
 
@@ -198,7 +198,7 @@ ScriptComponent:
 | `cmake/HazelScripting.cmake` | `tsc` 自定义目标；编辑器、Runtime、Launcher 依赖它 |
 | `Hazel/src/Hazel/Script/ScriptEngine.cpp` | 前言、C 绑定、登记、实例化、调用 |
 | `Hazel/src/Hazel/Script/ScriptEngine.h` | 元数据、加载、实例化的接口 |
-| `Hazel/src/Hazel/Script/CSharpObject.h` | 一个 JS 实例的句柄，`Invoke` 两个重载 |
+| `Hazel/src/Hazel/Script/ScriptObject.h` | 一个 JS 实例的句柄，`Invoke` 两个重载 |
 | `Hazel/src/Hazel/Script/ScriptEntityStorage.hpp` | 每实体字段缓冲 |
 | `Hazel/src/Platform/Windows/WindowsScriptBuilder.cpp` | 编辑器里再调一次 `tsc` |
 | `Hazel/src/Hazel/Project/Project.cpp` | 脚本路径是 `{工程}/{ScriptModulePath}/{工程名}.js` |
@@ -207,11 +207,11 @@ ScriptComponent:
 | `tests/ScriptRuntimeTests.cpp` | 旋转、字段、重载、异常、Sample.js |
 | `benchmarks/ScriptBench.cpp` | 每帧更新 1 / 32 / 256 个实体 |
 
-`ScriptGlue.cpp` 是旧的 C# InternalCall 表，已经从构建里拿掉。`vendor/Coral` 还在仓库里，当前 CMake 不再编译它。
+`vendor/Coral` 还在仓库里，当前 CMake 不再编译它。
 
 ## 脚本现在能做什么
 
-对照旧 C# InternalCall，TypeScript 这边已经接上：
+TypeScript 这边已经接上：
 
 - 变换、`ID`、`Tag`、父子层级
 - `FindEntityByTag`、`CreateEntity`、`DestroyEntity`、`GetEntities`
@@ -239,7 +239,7 @@ ScriptComponent:
 ```powershell
 cmake --preset=windows-msvc-debug
 cmake --build --preset=debug --target Hazelnut HazelTests HazelBench
-ctest -C Debug --test-dir build\msvc-debug -R "Script"
+ctest -C Debug --test-dir build\msvc-debug -R "Script|TypeScript"
 .\bin\Debug-windows-x86_64\Benchmarks\HazelBench.exe --benchmark_filter=BM_Script --benchmark_min_time=0.2s
 ```
 

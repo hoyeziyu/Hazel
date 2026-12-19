@@ -31,8 +31,8 @@
 |------|------------------|------|------|------|
 | M13 | Box2D / Physics2D | Sandbox2D、LD50 Physics2D 场景 | ✅ | [module-13-physics2d.md](./module-13-physics2d.md) |
 | M14 | Jolt 3D 物理 | 动态/静态箱体，Play 时下落并落地 | ✅ | [module-14-jolt.md](./module-14-jolt.md) |
-| M15 | TypeScript 脚本（QuickJS） | 对照旧 C# InternalCall：实体查找、物理、动画、音频、HUD | ✅ | [module-15-csharp-scripting.md](./module-15-csharp-scripting.md) |
-| M16 | NativeScript 增强 | 无 C# 时的 C++ 脚本替代 | ✅ | [module-16-nativescript.md](./module-16-nativescript.md) |
+| M15 | TypeScript 脚本（QuickJS） | 实体查找、物理、动画、音频、HUD | ✅ | [module-15-typescript-scripting.md](./module-15-typescript-scripting.md) |
+| M16 | NativeScript 增强 | C++ 脚本替代 | ✅ | [module-16-nativescript.md](./module-16-nativescript.md) |
 
 ---
 
@@ -63,7 +63,7 @@
 | **Forest (LD50)** | `HazelGame/LD50-main` | M15 脚本、M17 音频、M14 物理、程序化生成 | FPS horror、分块森林 |
 | **Dichotomy (LD51)** | `HazelGame/LD51-main` | M18 动画、M17 音频、关卡 PNG | 10 秒双区域 |
 
-游戏逻辑主要在 **C# 脚本**；阶段 B 的 M15 完成前，可先用 **NativeScript** 验证玩法原型。
+游戏逻辑主要在 **TypeScript 脚本**；需要时也可以用 **NativeScript** 验证玩法原型。
 
 ---
 
@@ -74,7 +74,7 @@
 | 渲染 API | Vulkan 延迟管线 | OpenGL 前向 |
 | 构建 | Premake5 | CMake + vcpkg |
 | C++ | C++20 | C++17 |
-| 脚本 | C# / Coral | TypeScript / QuickJS（M15，对照旧 InternalCall） |
+| 脚本 | C# / Coral | TypeScript / QuickJS |
 
 ---
 

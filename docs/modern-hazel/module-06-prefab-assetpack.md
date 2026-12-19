@@ -116,7 +116,7 @@ Build → Build Asset Pack
 
 - 实体层级 / RelationshipComponent
 - Apply/Revert Prefab 变体 UI
-- 异步 Build、C# App binary 打包
+- 异步 Build、App binary 打包
 - Play 模式从 AssetPack 加载（仍 CopyTo）
 - Prefab 嵌套编辑窗口
 

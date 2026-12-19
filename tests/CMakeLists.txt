@@ -11,7 +11,7 @@ add_executable(HazelTests
     PhysicsTests.cpp
     GameplayTests.cpp
     NativeScriptTests.cpp
-    CSharpScriptTests.cpp
+    TypeScriptTests.cpp
     ScriptRuntimeTests.cpp
     AudioTests.cpp
     AnimationTests.cpp

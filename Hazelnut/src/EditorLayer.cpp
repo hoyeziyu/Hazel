@@ -385,7 +385,7 @@ namespace Hazel {
 		}
 
 		if (m_SceneState == SceneState::Edit)
-			CheckScriptAssemblyHotReload();
+			CheckScriptHotReload();
 
 		Renderer2D::ResetStats();
 		{
@@ -457,11 +457,11 @@ namespace Hazel {
 			if (ImGui::BeginMenu("Build"))
 			{
 				if (ImGui::MenuItem("Build TypeScript"))
-					BuildCSharpScripts();
+					BuildTypeScript();
 				UI::SetTooltip("Compile the active project's TypeScript into JavaScript");
 
 				if (ImGui::MenuItem("Reload Scripts"))
-					ReloadCSharp();
+					ReloadScripts();
 				UI::SetTooltip("Reload the compiled JavaScript without restarting Hazelnut");
 
 				ImGui::Separator();
@@ -1353,8 +1353,8 @@ namespace Hazel {
 			return;
 
 		Project::SetActive(project);
-		ScriptBuilder::BuildScriptAssembly(project);
-		ScriptEngine::GetMutable().LoadProjectAssembly();
+		ScriptBuilder::BuildScripts(project);
+		ScriptEngine::GetMutable().LoadProjectScripts();
 		m_ContentBrowserPanel.OnProjectChanged(project);
 		HZ_CORE_INFO("Opened project '{0}'", project->GetConfig().Name);
 
@@ -1394,7 +1394,7 @@ namespace Hazel {
 		HZ_CORE_INFO("Saved project '{0}'", project->GetConfig().Name);
 	}
 
-	void EditorLayer::BuildCSharpScripts()
+	void EditorLayer::BuildTypeScript()
 	{
 		auto project = Project::GetActive();
 		if (!project)
@@ -1403,9 +1403,9 @@ namespace Hazel {
 			return;
 		}
 
-		if (ScriptBuilder::BuildScriptAssembly(project))
+		if (ScriptBuilder::BuildScripts(project))
 		{
-			ScriptEngine::GetMutable().LoadProjectAssembly();
+			ScriptEngine::GetMutable().LoadProjectScripts();
 			SyncScriptStorageAfterReload();
 		}
 	}
@@ -1416,39 +1416,39 @@ namespace Hazel {
 			m_EditorScene->GetScriptStorage().SynchronizeStorage();
 	}
 
-	void EditorLayer::CheckScriptAssemblyHotReload()
+	void EditorLayer::CheckScriptHotReload()
 	{
 		if (!Project::GetActive() || m_SceneState == SceneState::Play)
 			return;
 
-		const auto dllPath = Project::GetScriptModuleFilePath();
-		if (!std::filesystem::exists(dllPath))
+		const auto scriptPath = Project::GetScriptModuleFilePath();
+		if (!std::filesystem::exists(scriptPath))
 		{
-			m_ScriptDllWriteTime.reset();
+			m_ScriptWriteTime.reset();
 			return;
 		}
 
 		std::error_code ec;
-		const auto writeTime = std::filesystem::last_write_time(dllPath, ec);
+		const auto writeTime = std::filesystem::last_write_time(scriptPath, ec);
 		if (ec)
 			return;
 
-		if (!m_ScriptDllWriteTime.has_value())
+		if (!m_ScriptWriteTime.has_value())
 		{
-			m_ScriptDllWriteTime = writeTime;
+			m_ScriptWriteTime = writeTime;
 			return;
 		}
 
-		if (writeTime == m_ScriptDllWriteTime.value())
+		if (writeTime == m_ScriptWriteTime.value())
 			return;
 
-		m_ScriptDllWriteTime = writeTime;
-		ScriptEngine::GetMutable().LoadProjectAssembly();
+		m_ScriptWriteTime = writeTime;
+		ScriptEngine::GetMutable().LoadProjectScripts();
 		SyncScriptStorageAfterReload();
 		HZ_CORE_INFO("[Scripting] Hot-reloaded TypeScript scripts");
 	}
 
-	void EditorLayer::ReloadCSharp()
+	void EditorLayer::ReloadScripts()
 	{
 		if (m_SceneState == SceneState::Play)
 		{
@@ -1461,11 +1461,11 @@ namespace Hazel {
 
 		if (Project::GetActive())
 		{
-			const auto dllPath = Project::GetScriptModuleFilePath();
-			if (std::filesystem::exists(dllPath))
+			const auto scriptPath = Project::GetScriptModuleFilePath();
+			if (std::filesystem::exists(scriptPath))
 			{
 				std::error_code ec;
-				m_ScriptDllWriteTime = std::filesystem::last_write_time(dllPath, ec);
+				m_ScriptWriteTime = std::filesystem::last_write_time(scriptPath, ec);
 			}
 		}
 

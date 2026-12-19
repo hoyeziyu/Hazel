@@ -14,7 +14,7 @@ vendor/
 ├── vcpkg_installed/    # 已安装的包（自动生成，勿提交）
 ├── imgui/              # ocornut/imgui docking 分支（git submodule）
 ├── ImGuizmo/           # Viewport Gizmo（git submodule）
-└── Coral/              # 旧 C# 宿主子模块，当前构建不再使用
+└── Coral/              # 旧脚本宿主子模块，当前构建不再使用
 ```
 
 ImGui / ImGuizmo 由 `cmake/HazelImGui.cmake` 编译，不在 vcpkg 中。
@@ -112,7 +112,7 @@ cmake --preset=windows-msvc-debug
 
 ## 运行
 
-在 **exe 所在目录**启动。`DotNet` 和打包进去的 `SampleProject` 按 exe 所在目录查找，`assets/shaders/` 按当前工作目录查找，所以这两个目录要是同一个。
+在 **exe 所在目录**启动。打包进去的 `SampleProject` 按 exe 所在目录查找，`assets/shaders/` 按当前工作目录查找，所以这两个目录要是同一个。
 
 ```powershell
 # 沙盒

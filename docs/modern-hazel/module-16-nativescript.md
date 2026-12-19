@@ -1,6 +1,6 @@
 # M16 — NativeScript 增强
 
-> 在 M15 C# / Coral 完成前，用 **C++ NativeScript** 验证玩法与编辑器工作流。
+> 用 **C++ NativeScript** 验证玩法与编辑器工作流。TypeScript 脚本在 M15。
 
 ## 目标
 

@@ -17,7 +17,7 @@ namespace Hazel {
 		return std::format("npx --yes -p typescript@5.7.2 tsc -p \"{}\"", tsconfig.generic_string());
 	}
 
-	bool ScriptBuilder::BuildScriptAssembly(const Ref<Project>& project)
+	bool ScriptBuilder::BuildScripts(const Ref<Project>& project)
 	{
 		if (!project)
 		{

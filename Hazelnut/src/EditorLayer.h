@@ -77,10 +77,10 @@ namespace Hazel {
 		void CloseProject();
 		void BuildAssetPack();
 		void BuildSoundBank();
-		void BuildCSharpScripts();
-		void ReloadCSharp();
+		void BuildTypeScript();
+		void ReloadScripts();
 		void SyncScriptStorageAfterReload();
-		void CheckScriptAssemblyHotReload();
+		void CheckScriptHotReload();
 		void TryOpenStartupProject();
 		void ConfigureEditorIni();
 		void BuildDefaultDockLayout(uint32_t dockspaceId);
@@ -92,6 +92,6 @@ namespace Hazel {
 		bool m_PlayOnStart = false;
 
 		std::string m_AssetPackStatus;
-		std::optional<std::filesystem::file_time_type> m_ScriptDllWriteTime;
+		std::optional<std::filesystem::file_time_type> m_ScriptWriteTime;
 	};
 }

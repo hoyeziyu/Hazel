@@ -9,7 +9,7 @@
 - 核心字段：`Name`、`AssetDirectory`、`StartScene`、物理/脚本/日志等大量配置
 - `Project::SetActive()` 设置当前项目；路径相对 **项目根目录**
 - `EditorLayer::OpenProject()` → 反序列化 → 加载 `StartScene` → 通知各 Panel
-- 新建项目：复制 `NewProjectTemplate`，生成目录树 + C# 工程（我们暂不实现）
+- 新建项目：复制 `NewProjectTemplate`，生成目录树 + TypeScript 工程（我们暂不实现）
 
 参考文件：
 
@@ -77,7 +77,7 @@ Hazelnut/SampleProject/
 | 功能 | StudioCherno | 我们 |
 |------|-------------|------|
 | 扩展名 | `.hproj` | `.hzproj` |
-| C# / Coral | ScriptModulePath、自动编译 | 无 |
+| TypeScript / QuickJS | ScriptModulePath、自动编译 | Sample 已接上 |
 | AssetRegistry | `.hzr` 注册表 | 无 |
 | 物理/音频/日志配置 | Project YAML 内 | 无 |
 | Recent Projects | UserPreferences | 无 |

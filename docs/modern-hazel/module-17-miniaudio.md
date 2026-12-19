@@ -60,5 +60,5 @@ ctest --preset=debug
 
 - 3D 空间音效 / Listener
 - SoundBank、SoundGraph
-- C# `Audio.Play()` InternalCall
+- TypeScript `Hazel.Audio.PlaySoundConfig` / `PostEvent`
 - OGG/MP3 资源管线与 Asset 类型

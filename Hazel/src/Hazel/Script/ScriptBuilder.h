@@ -12,7 +12,7 @@ namespace Hazel {
 	{
 	public:
 		static std::string FormatBuildCommand(const std::filesystem::path& tsconfig, const std::filesystem::path& outputPath);
-		static bool BuildScriptAssembly(const Ref<Project>& project);
+		static bool BuildScripts(const Ref<Project>& project);
 	};
 
 }

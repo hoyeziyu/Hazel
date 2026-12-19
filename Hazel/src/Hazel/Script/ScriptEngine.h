@@ -1,6 +1,6 @@
 #pragma once
 
-#include "CSharpObject.h"
+#include "ScriptObject.h"
 #include "ScriptEntityStorage.hpp"
 
 #include "Hazel/Core/Buffer.h"
@@ -40,7 +40,7 @@ namespace Hazel {
 
 		void Initialize(const Ref<Project>& project);
 		void Shutdown();
-		void LoadProjectAssembly();
+		void LoadProjectScripts();
 		bool LoadScriptSource(const std::string& filename, const std::string& source);
 
 		void SetCurrentScene(const Ref<Scene>& scene) { m_CurrentScene = scene; }
@@ -51,7 +51,7 @@ namespace Hazel {
 		const ScriptMetadata* GetScriptMetadata(UUID scriptID) const;
 		const std::unordered_map<UUID, ScriptMetadata>& GetAllScripts() const { return m_ScriptMetadata; }
 
-		CSharpObject Instantiate(UUID entityUUID, ScriptStorage& storage, uint64_t scriptEntityID);
+		ScriptObject Instantiate(UUID entityUUID, ScriptStorage& storage, uint64_t scriptEntityID);
 		void DestroyInstance(UUID entityUUID, ScriptStorage& storage);
 
 	private:

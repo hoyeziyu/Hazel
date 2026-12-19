@@ -270,10 +270,10 @@ Hazel.register("Sample.Reloader", Reloader, []);
 	project->GetConfig().ScriptModulePath = "assets/Scripts/Binaries";
 	Hazel::Project::SetActive(project);
 
-	Scripts().LoadProjectAssembly();
+	Scripts().LoadProjectScripts();
 	const Hazel::UUID scriptID = Scripts().GetScriptIDByFullName("Sample.Reloader");
 	ASSERT_TRUE(Scripts().IsValidScript(scriptID));
-	Scripts().LoadProjectAssembly();
+	Scripts().LoadProjectScripts();
 	ASSERT_TRUE(Scripts().IsValidScript(scriptID));
 
 	auto scene = Hazel::CreateRef<Hazel::Scene>();

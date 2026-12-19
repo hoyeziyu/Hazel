@@ -6,8 +6,7 @@ namespace Hazel {
 
 	class ScriptEngine;
 
-	// One TypeScript instance. The name stays so existing scene components keep compiling.
-	class CSharpObject
+	class ScriptObject
 	{
 	public:
 		void Invoke(std::string_view methodName);

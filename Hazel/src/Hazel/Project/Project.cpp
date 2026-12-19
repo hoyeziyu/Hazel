@@ -92,7 +92,7 @@ namespace Hazel {
 
 #if HZ_SCRIPTING
 		ScriptEngine::GetMutable().Initialize(project);
-		ScriptEngine::GetMutable().LoadProjectAssembly();
+		ScriptEngine::GetMutable().LoadProjectScripts();
 #endif
 
 		if (s_ActiveProject)
@@ -119,7 +119,7 @@ namespace Hazel {
 		auto& scriptEngine = ScriptEngine::GetMutable();
 		scriptEngine.Shutdown();
 		scriptEngine.Initialize(s_ActiveProject);
-		scriptEngine.LoadProjectAssembly();
+		scriptEngine.LoadProjectScripts();
 	}
 
 	std::filesystem::path Project::GetScriptModuleFilePath()

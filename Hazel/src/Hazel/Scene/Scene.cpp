@@ -382,7 +382,7 @@ namespace Hazel {
 			});
 		}
 
-		// C# scripts
+		// TypeScript scripts
 		{
 			const auto& scriptEngine = ScriptEngine::GetInstance();
 			m_Registry.view<ScriptComponent>().each([&](auto, ScriptComponent& sc) {

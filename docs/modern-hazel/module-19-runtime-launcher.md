@@ -30,7 +30,7 @@ MyGame/
 └── assets/
     ├── AssetPack.hap      # M6 烘焙包
     ├── Project.hdat       # HDAT：StartSceneHandle
-    └── Scripts/Binaries/  # C# DLL（仍从磁盘加载，M19 不打包进 hap）
+    └── Scripts/Binaries/  # Sample.js（仍从磁盘加载，M19 不打包进 hap）
 ```
 
 Pack 路径约定与 Editor **Build → Build Asset Pack** 一致：`{ProjectDir}/assets/AssetPack.hap`（不是项目根目录）。
@@ -111,7 +111,7 @@ cmake --build --preset=debug
 ## 刻意未做
 
 - Play 模式从 Pack 加载（Editor 仍 `CopyTo`）
-- Pack 内嵌 C# DLL / App binary
+- Pack 内嵌 Sample.js / App binary
 - Tiering / ShaderPack
 - 跨平台 Launcher（当前 Windows `CreateProcess`）
 
