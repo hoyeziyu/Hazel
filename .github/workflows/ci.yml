@@ -4,7 +4,8 @@ on:
   pull_request:
     branches: ["main"]
   push:
-    branches: ["main"]
+    branches: ["main", "release261219"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -28,7 +29,27 @@ jobs:
         run: .\vendor\vcpkg\bootstrap-vcpkg.bat
 
       - name: Configure
-        run: cmake --preset windows-msvc-release
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          cmake --version
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          Write-Host "Visual Studio: $vsPath"
+          $generator = $null
+          if ($vsPath -match '\\18\\') { $generator = 'Visual Studio 18 2026' }
+          elseif ($vsPath -match '\\2022\\') { $generator = 'Visual Studio 17 2022' }
+          if (-not $generator) { throw "No supported Visual Studio CMake generator found for '$vsPath'" }
+          Write-Host "Using CMake generator: $generator"
+          cmake --preset windows-msvc-release -G $generator
+          if ($LASTEXITCODE -ne 0) {
+            Get-ChildItem -Recurse build/msvc-release/CMakeFiles -Include CMakeConfigureLog.yaml,CMakeError.log,CMakeOutput.log -ErrorAction SilentlyContinue |
+              ForEach-Object {
+                Write-Host "----- $($_.FullName) -----"
+                Get-Content $_.FullName -Tail 120
+              }
+            exit $LASTEXITCODE
+          }
 
       - name: Build
         run: cmake --build --preset release
