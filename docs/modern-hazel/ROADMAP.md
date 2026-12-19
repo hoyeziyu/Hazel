@@ -2,7 +2,7 @@
 
 对照 **[HazelEngine 2024.1](E:/project/cherno/HazelEngine)**（Vulkan + C# + Jolt + 音频 + 动画），在本地 **CMake/OpenGL** 引擎上分模块缩小实现。
 
-游戏参考目录：**[HazelGame](E:/project/cherno/HazelGame)**（Fragile、LD50 Forest、LD51 Dichotomy）。
+游戏参考目录：**[HazelGame](C:/project/cherno/HazelGame)**（Fragile、LD50 Forest、LD51 Dichotomy）。可玩工程在 **`C:\project\cherno\HazelCusGame`**。
 
 ---
 
@@ -53,15 +53,15 @@
 
 | 模块 | 游戏 | 说明 | 状态 | 笔记 |
 |------|------|------|------|------|
-| M23 | LD51 Dichotomy Shell | 关卡工程不在本分支 | — | — |
+| M23 | LD51 Dichotomy Shell | 工程在 `HazelCusGame/LD51` | 进行中 | — |
 
 ---
 
 | 游戏 | 目录 | 依赖模块 | 核心玩法 |
 |------|------|----------|----------|
-| **Fragile** | `HazelGame/Fragile-main` | M14 物理、第三人称、Prefab | 行星重力、追踪导弹、第三人称、鼠标转头、预制体子弹、行星表面行走、朝向和开枪后坐力已接入（缩小版） |
-| **Forest (LD50)** | `HazelGame/LD50-main` | M15 脚本、M17 音频、M14 物理、程序化生成 | FPS horror、分块森林 |
-| **Dichotomy (LD51)** | `HazelGame/LD51-main` | M18 动画、M17 音频、关卡 PNG | 10 秒双区域 |
+| **Fragile** | `HazelCusGame/Fragile` | M14 物理、第三人称、Prefab | 行星重力、追踪导弹、第三人称、鼠标转头、预制体子弹、行星表面行走 |
+| **Forest (LD50)** | `HazelCusGame/Forest` | M15 脚本、M17 音频、M14 物理、程序化生成 | 村庄、树木、WASD 移动、幽灵追逐 |
+| **Dichotomy (LD51)** | `HazelCusGame/LD51` | M18 动画、M17 音频、关卡 PNG | 10 秒双区域 |
 
 游戏逻辑主要在 **TypeScript 脚本**；需要时也可以用 **NativeScript** 验证玩法原型。
 

@@ -902,7 +902,7 @@ var Hazel = {
     IsMouseButtonPressed: function(button) { return Hazel._mouse(button); },
     GetMousePosition: function() { return Hazel._mousePos(); }
   },
-  KeyCode: { A: 65, D: 68, S: 83, W: 87 },
+  KeyCode: { A: 65, D: 68, S: 83, W: 87, F: 70, N: 78, Space: 32, Escape: 256, Left: 263, Right: 262, Up: 265, Down: 264, Shift: 340 },
   MouseButton: { Left: 0, Right: 1, Middle: 2 },
   Time: {
     GetTimeScale: function() { return Hazel._getTimeScale(); },

@@ -71,6 +71,15 @@ declare namespace Hazel {
 		const D: number;
 		const S: number;
 		const W: number;
+		const F: number;
+		const N: number;
+		const Space: number;
+		const Escape: number;
+		const Left: number;
+		const Right: number;
+		const Up: number;
+		const Down: number;
+		const Shift: number;
 	}
 
 	namespace MouseButton {
