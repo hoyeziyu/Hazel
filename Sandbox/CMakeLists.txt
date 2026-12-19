@@ -24,15 +24,3 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         "$<TARGET_FILE_DIR:${PROJECT_NAME}>/assets"
     COMMENT "Copying Sandbox assets"
 )
-
-if (CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
-    set(CMAKE_INSTALL_PREFIX "${CMAKE_SOURCE_DIR}/bin" CACHE PATH "..." FORCE)
-endif()
-
-# Install the final executable to a 'bin' directory
-install(TARGETS ${PROJECT_NAME} DESTINATION "${CMAKE_SOURCE_DIR}/bin")
-
-# 2. 核心：安装 assets 文件夹到 /bin
-# 注意：路径末尾不加斜杠，表示拷贝整个文件夹
-#install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/assets" 
-#        DESTINATION "${CMAKE_SOURCE_DIR}/bin")

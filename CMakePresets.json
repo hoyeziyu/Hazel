@@ -64,6 +64,13 @@
       }
     ],
     "packagePresets": [
-    
+      {
+        "name": "windows-release-zip",
+        "displayName": "Windows Release ZIP",
+        "configurePreset": "windows-msvc-release",
+        "generators": ["ZIP"],
+        "configurations": ["Release"],
+        "packageDirectory": "${sourceDir}/build/msvc-release"
+      }
     ]
   }

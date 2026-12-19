@@ -104,8 +104,3 @@ else()
     message(WARNING "IPO is not supported: ${output}")
 endif()
 
-install(TARGETS ${PROJECT_NAME}
-    ARCHIVE DESTINATION bin
-    LIBRARY DESTINATION bin
-    RUNTIME DESTINATION bin
-)

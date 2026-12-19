@@ -1,0 +1,74 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Bootstrap vcpkg
+        shell: pwsh
+        run: .\vendor\vcpkg\bootstrap-vcpkg.bat
+
+      - name: Configure
+        run: cmake --preset windows-msvc-release
+
+      - name: Build
+        run: cmake --build --preset release
+
+      - name: Test
+        run: ctest --preset release
+
+      - name: Package Application
+        run: cpack --preset windows-release-zip
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages-windows
+          path: build/msvc-release/Hazel-*-Windows.zip
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Display artifact structure
+        run: find artifacts -type f
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ github.ref_name }}
+          draft: false
+          prerelease: false
+          generate_release_notes: false
+          body: |
+            Hazel ${{ github.ref_name }}
+
+            同名 tag 把这次提交固定成一个版本。这一页是这个版本的说明和安装包。
+
+            - Hazel-*-Windows.zip：Hazelnut 编辑器、Hazel-Runtime、Hazel-Launcher、Sandbox，以及 SampleProject
+          files: |
+            artifacts/**/*.zip

@@ -9,7 +9,7 @@ if(NOT CMAKE_TOOLCHAIN_FILE)
         CACHE STRING "vcpkg toolchain file")
 endif()
 
-project(Hazel)
+project(Hazel VERSION 1.0.0 HOMEPAGE_URL "https://github.com/hoho965191737/Hazel")
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(HazelOutputDirs)
@@ -17,10 +17,6 @@ include(HazelOutputDirs)
 find_package(glfw3 CONFIG REQUIRED)
 find_package(glad CONFIG REQUIRED)
 include(HazelImGui)
-
-# Hazel library
-add_subdirectory(Hazel)
-
 
 option(HAZEL_BUILD_SANDBOX "Build sandbox application" ON)
 option(HAZEL_BUILD_HAZELNUT "Build Hazelnut editor application" ON)
@@ -36,6 +32,9 @@ if(HZ_SCRIPTING)
     include(HazelQuickJS)
     include(HazelScripting)
 endif()
+
+# Hazel library
+add_subdirectory(Hazel)
 
 # Sandbox application
 if(HAZEL_BUILD_SANDBOX)
@@ -66,5 +65,7 @@ endif()
 if(HAZEL_BUILD_BENCHMARKS)
     add_subdirectory(benchmarks)
 endif()
+
+include(HazelPackaging)
 
 
