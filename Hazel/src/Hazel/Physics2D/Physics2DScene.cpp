@@ -204,4 +204,30 @@ namespace Hazel {
 		b2Body_ApplyLinearImpulseToCenter(bodyId, { impulse.x, impulse.y }, true);
 	}
 
+	glm::vec2 Physics2DScene::GetLinearVelocity(const RigidBody2DComponent& rigidBody)
+	{
+		b2BodyId bodyId = DecodeBody(rigidBody.RuntimeBodyHandle);
+		if (B2_IS_NULL(bodyId))
+			return {};
+		const b2Vec2 velocity = b2Body_GetLinearVelocity(bodyId);
+		return { velocity.x, velocity.y };
+	}
+
+	void Physics2DScene::SetLinearVelocity(RigidBody2DComponent& rigidBody, const glm::vec2& velocity)
+	{
+		b2BodyId bodyId = DecodeBody(rigidBody.RuntimeBodyHandle);
+		if (B2_IS_NULL(bodyId))
+			return;
+		b2Body_SetLinearVelocity(bodyId, { velocity.x, velocity.y });
+	}
+
+	void Physics2DScene::SetGravityScale(RigidBody2DComponent& rigidBody, float gravityScale)
+	{
+		rigidBody.GravityScale = gravityScale;
+		b2BodyId bodyId = DecodeBody(rigidBody.RuntimeBodyHandle);
+		if (B2_IS_NULL(bodyId))
+			return;
+		b2Body_SetGravityScale(bodyId, gravityScale);
+	}
+
 }

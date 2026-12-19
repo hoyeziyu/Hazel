@@ -370,6 +370,64 @@ namespace Hazel {
 		bodyInterface.AddImpulse(bodyId, JPH::Vec3(impulse.x, impulse.y, impulse.z));
 	}
 
+	void PhysicsScene::AddForce(Scene& scene, Entity entity, const glm::vec3& force)
+	{
+		if (!scene.m_Physics3DActive || !scene.m_PhysicsWorld || !entity)
+			return;
+		if (!entity.HasComponent<RigidBodyComponent>() || glm::length(force) < 0.0001f)
+			return;
+
+		auto& rigidBody = entity.GetComponent<RigidBodyComponent>();
+		if (rigidBody.BodyType != RigidBodyComponent::Type::Dynamic || rigidBody.RuntimeBodyID == 0xFFFFFFFFu)
+			return;
+
+		JPH::BodyInterface& bodyInterface = scene.m_PhysicsWorld->System.GetBodyInterface();
+		const JPH::BodyID bodyId(rigidBody.RuntimeBodyID);
+		if (!bodyInterface.IsAdded(bodyId))
+			return;
+
+		bodyInterface.AddForce(bodyId, JPH::Vec3(force.x, force.y, force.z));
+	}
+
+	glm::vec3 PhysicsScene::GetLinearVelocity(Scene& scene, Entity entity)
+	{
+		if (!scene.m_Physics3DActive || !scene.m_PhysicsWorld || !entity)
+			return {};
+		if (!entity.HasComponent<RigidBodyComponent>())
+			return {};
+
+		auto& rigidBody = entity.GetComponent<RigidBodyComponent>();
+		if (rigidBody.RuntimeBodyID == 0xFFFFFFFFu)
+			return {};
+
+		JPH::BodyInterface& bodyInterface = scene.m_PhysicsWorld->System.GetBodyInterface();
+		const JPH::BodyID bodyId(rigidBody.RuntimeBodyID);
+		if (!bodyInterface.IsAdded(bodyId))
+			return {};
+
+		const JPH::Vec3 velocity = bodyInterface.GetLinearVelocity(bodyId);
+		return { velocity.GetX(), velocity.GetY(), velocity.GetZ() };
+	}
+
+	void PhysicsScene::SetLinearVelocity(Scene& scene, Entity entity, const glm::vec3& velocity)
+	{
+		if (!scene.m_Physics3DActive || !scene.m_PhysicsWorld || !entity)
+			return;
+		if (!entity.HasComponent<RigidBodyComponent>())
+			return;
+
+		auto& rigidBody = entity.GetComponent<RigidBodyComponent>();
+		if (rigidBody.BodyType == RigidBodyComponent::Type::Static || rigidBody.RuntimeBodyID == 0xFFFFFFFFu)
+			return;
+
+		JPH::BodyInterface& bodyInterface = scene.m_PhysicsWorld->System.GetBodyInterface();
+		const JPH::BodyID bodyId(rigidBody.RuntimeBodyID);
+		if (!bodyInterface.IsAdded(bodyId))
+			return;
+
+		bodyInterface.SetLinearVelocity(bodyId, JPH::Vec3(velocity.x, velocity.y, velocity.z));
+	}
+
 	void PhysicsScene::Step(Scene& scene, Timestep ts)
 	{
 		if (!scene.m_Physics3DActive || !scene.m_PhysicsWorld)

@@ -17,6 +17,9 @@ namespace Hazel {
 		static void Step(Scene& scene, Timestep ts);
 		static bool IsActive(const Scene& scene);
 		static void AddImpulse(Scene& scene, Entity entity, const glm::vec3& impulse);
+		static void AddForce(Scene& scene, Entity entity, const glm::vec3& force);
+		static glm::vec3 GetLinearVelocity(Scene& scene, Entity entity);
+		static void SetLinearVelocity(Scene& scene, Entity entity, const glm::vec3& velocity);
 
 	private:
 		static void ApplyPlanetGravity(Scene& scene);

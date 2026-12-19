@@ -31,7 +31,7 @@
 |------|------------------|------|------|------|
 | M13 | Box2D / Physics2D | Sandbox2D、LD50 Physics2D 场景 | ✅ | [module-13-physics2d.md](./module-13-physics2d.md) |
 | M14 | Jolt 3D 物理 | 动态/静态箱体，Play 时下落并落地 | ✅ | [module-14-jolt.md](./module-14-jolt.md) |
-| M15 | TypeScript 脚本（QuickJS） | 精简版：变换、输入、检查器字段 | ✅ | [module-15-csharp-scripting.md](./module-15-csharp-scripting.md) |
+| M15 | TypeScript 脚本（QuickJS） | 对照旧 C# InternalCall：实体查找、物理、动画、音频、HUD | ✅ | [module-15-csharp-scripting.md](./module-15-csharp-scripting.md) |
 | M16 | NativeScript 增强 | 无 C# 时的 C++ 脚本替代 | ✅ | [module-16-nativescript.md](./module-16-nativescript.md) |
 
 ---
@@ -74,7 +74,7 @@
 | 渲染 API | Vulkan 延迟管线 | OpenGL 前向 |
 | 构建 | Premake5 | CMake + vcpkg |
 | C++ | C++20 | C++17 |
-| 脚本 | C# / Coral | TypeScript / QuickJS（M15 精简版） |
+| 脚本 | C# / Coral | TypeScript / QuickJS（M15，对照旧 InternalCall） |
 
 ---
 

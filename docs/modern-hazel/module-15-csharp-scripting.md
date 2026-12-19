@@ -43,7 +43,7 @@ Rotator.ts
 |------|------|
 | `Source/Rotator.ts` | 绕 Y 轴转，字段 `Speed` |
 | `Source/Mover.ts` | W A S D 平移，字段 `Speed` |
-| `Source/hazel.d.ts` | `Hazel.Entity`、`Log`、`Input`、`register` 的声明 |
+| `Source/hazel.d.ts` | `Hazel.Entity`、场景、物理、动画、音频、HUD、`register` 的声明 |
 | `tsconfig.json` | `module: none`，`outFile` 指向 `Binaries/Sample.js` |
 
 `module: none` 配 `outFile` 会把列出的文件收成**一个**脚本，类都落在全局作用域。QuickJS 按全局脚本执行（`JS_EVAL_TYPE_GLOBAL`），没有模块加载器，所以不要写成 `import` / `export`。
@@ -67,9 +67,11 @@ Hazel.register("Sample.Rotator", Rotator, [
 第一件是执行一段写死在 `ScriptEngine.cpp` 里的前言 `kPrelude`。它定义：
 
 - `Hazel.Entity`：空类，脚本用 `extends Hazel.Entity`
-- `Hazel.Log.Info`、`Hazel.Input.IsKeyPressed`、`Hazel.KeyCode`
-- `Hazel.register`
-- `ID`、`Translation`、`Rotation`、`Scale` 的 getter / setter
+- `Hazel.Log`、`Hazel.Input`、`Hazel.KeyCode`、`Hazel.MouseButton`、`Hazel.Time`
+- `Hazel.Scene`、`Hazel.Audio`、`Hazel.RuntimeHUD`、`Hazel.RuntimeWorldLabel`
+- `Hazel.register`、`Hazel.wrap`
+- `ID`、`Tag`、`Translation`、`Rotation`、`Scale`、`Parent`、`Children` 的 getter / setter
+- `HasComponent`、`FindEntityByTag`、`Destroy`，以及刚体、动画、音频、相机、文字的访问器
 
 这些 JS 函数自己不碰引擎，它们转去调 `Hazel._log`、`Hazel._getRotation` 这种下划线函数。
 
@@ -81,8 +83,17 @@ Hazel.register("Sample.Rotator", Rotator, [
 | `Hazel._getTranslation` / `_setTranslation` | `JsGetTranslation` / `JsSetTranslation` |
 | `Hazel._getRotation` / `_setRotation` | `JsGetRotation` / `JsSetRotation` |
 | `Hazel._getScale` / `_setScale` | `JsGetScale` / `JsSetScale` |
-| `Hazel._log` | `JsLog`，走到 `HZ_INFO` |
-| `Hazel._key` | `JsKey`，走到 `Input::IsKeyPressed` |
+| `Hazel._log` / `_warn` | `JsLog` / `JsWarn` |
+| `Hazel._key` / `_mouse` / `_mousePos` | 键盘、鼠标键、鼠标位置 |
+| `Hazel._findEntityByTag` / `_createEntity` / `_destroyEntity` / `_getEntities` | 场景实体查找、创建、销毁 |
+| `Hazel._getTag` / `_setTag` / `_hasComponent` / `_getParent` / `_setParent` / `_getChildren` | 标签、组件、层级 |
+| `Hazel._getVelocity2D` 等 | 2D / 3D 刚体速度、冲量、力、重力缩放 |
+| `Hazel._getAnimState` 等 | 动画状态、时间、是否播放 |
+| `Hazel._playSoundConfig` / `_postEvent` | SoundConfig 与音频事件 |
+| `Hazel._instantiatePrefab` | 实例化预制体 |
+| `Hazel._getFov` / `_getText` 等 | 相机 FOV 与文字 |
+| `Hazel._hudSetLine` / `_worldLabelSet` | HUD 与世界标签 |
+| `Hazel._getTimeScale` / `_setTimeScale` | 时间缩放 |
 | `Hazel._register` | `JsRegister` |
 
 `KeyCode` 的数字和 GLFW 一致：W = 87，A = 65，S = 83，D = 68。没有窗口时 `Application::HasInstance()` 为假，`JsKey` 一律返回没按下，这样单元测试里调用 `Mover` 不会去碰 GLFW。
@@ -111,7 +122,7 @@ this.Translation = translation;
 
 `Rotator` 对 `Rotation` 同样处理。
 
-`ID` 用 `JS_NewFloat64` 交出去。JS 的数字是双精度，超过 2^53 的整数不能精确表示。场景里像 `3` 这种小 ID 没问题。不要用脚本里的 `ID` 去比较一个完整的 64 位随机 UUID。
+`this.ID` 仍用数字交出去，旧测试按数字比较。JS 的数字是双精度，超过 2^53 的整数不能精确表示。`FindEntityByTag`、`CreateEntity` 和检查器里的 Entity 字段走字符串 ID，脚本用 `Hazel.wrap(id)` 得到另一个实体，再读它的 `Translation`。不要用 `this.ID` 去比较一个完整的 64 位随机 UUID。
 
 ## 登记和两个哈希
 
@@ -165,7 +176,7 @@ ScriptComponent:
 | `Scene::OnUpdateRuntime` | `Invoke("OnUpdate", dt)`。`dt` 已经乘过 `Time::GetTimeScale()` |
 | `Scene::OnRuntimeStop` | `Invoke("OnDestroy")`，然后 `DestroyInstance` 释放 JS 对象 |
 
-`OnCreate` 放在第二个循环，是为了创建实例时别的实体的脚本对象已经存在。精简版还没有 `FindEntity`，这个顺序是留给以后的。
+`OnCreate` 放在第二个循环，是为了创建实例时别的实体已经在场景里。`Hazel.Scene.FindEntityByTag` 这时能读到另一个实体的变换。
 
 `CallMethod` 找不到函数就直接返回。只有 `OnUpdate` 的类不会因为没有 `OnCreate` 而失败。JS 抛异常时 `DumpException` 打到 `HZ_CORE_ERROR`，同一帧里后面的实体继续跑。
 
@@ -198,16 +209,18 @@ ScriptComponent:
 
 `ScriptGlue.cpp` 是旧的 C# InternalCall 表，已经从构建里拿掉。`vendor/Coral` 还在仓库里，当前 CMake 不再编译它。
 
-## 精简版有什么、没有什么
+## 脚本现在能做什么
 
-有：
+对照旧 C# InternalCall，TypeScript 这边已经接上：
 
-- `Translation`、`Rotation`、`Scale`、`ID`
-- `Log.Info`
-- `Input.IsKeyPressed` 和 W A S D
-- 检查器字段 Float、Int、Bool
+- 变换、`ID`、`Tag`、父子层级
+- `FindEntityByTag`、`CreateEntity`、`DestroyEntity`、`GetEntities`
+- `HasComponent`，以及 2D / 3D 刚体、动画、音频、相机、文字
+- `Log.Info` / `Warn`，键盘、鼠标，时间缩放
+- 检查器字段 Float、Int、Bool、Entity、Prefab
+- 预制体实例化、SoundConfig、音频事件、HUD、世界标签
 
-没有：按组件取值、给刚体加力、预制体、动画、音频、文字、HUD。这些以前在 C# 的 InternalCall 里。Fragile 的导弹如果要在脚本里推刚体，要按下一节的步骤加一个新的 C 函数。
+没有：完整 SoundGraph、网格碰撞、Vulkan。这些仍按缩小版引擎的范围停在外面。
 
 ## 自己加一个 C++ 函数给脚本
 
@@ -232,4 +245,4 @@ ctest -C Debug --test-dir build\msvc-debug -R "Script"
 
 打开 SampleProject 再 Play。日志里应有 `QuickJS host initialized`、`Registered Sample.Rotator`、`Rotator attached to entity 3`。原点棋盘格方块的 `Speed` 默认 1.5，大约每秒转 1.5 弧度。
 
-回归测试锁住的行为：平移和缩放能写回组件，检查器覆盖默认值，`OnCreate` / `OnDestroy` 会跑，缺方法和 JS 异常不会拆掉宿主，同一份脚本加载两次仍然能创建实例，未知脚本名在反序列化时被跳过。
+回归测试锁住的行为：平移和缩放能写回组件，检查器覆盖默认值，`OnCreate` / `OnDestroy` 会跑，缺方法和 JS 异常不会拆掉宿主，同一份脚本加载两次仍然能创建实例，未知脚本名在反序列化时被跳过，`FindEntityByTag` 能读到另一个实体的平移，Entity 字段、文字、HUD 和时间缩放能从脚本写回。

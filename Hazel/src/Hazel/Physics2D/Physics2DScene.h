@@ -17,6 +17,9 @@ namespace Hazel {
 		static void Step(Scene& scene, Timestep ts);
 		static bool IsActive(const Scene& scene);
 		static void ApplyLinearImpulse(RigidBody2DComponent& rigidBody, const glm::vec2& impulse);
+		static glm::vec2 GetLinearVelocity(const RigidBody2DComponent& rigidBody);
+		static void SetLinearVelocity(RigidBody2DComponent& rigidBody, const glm::vec2& velocity);
+		static void SetGravityScale(RigidBody2DComponent& rigidBody, float gravityScale);
 	};
 
 }

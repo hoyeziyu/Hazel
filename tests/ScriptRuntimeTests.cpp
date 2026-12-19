@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
 
 #include "Hazel/Core/Hash.h"
+#include "Hazel/Core/Time.h"
+#include "Hazel/Debug/RuntimeHUD.h"
 #include "Hazel/Project/Project.h"
 #include "Hazel/Scene/Components.h"
 #include "Hazel/Scene/Scene.h"
@@ -398,4 +400,84 @@ TEST_F(ScriptRuntimeFixture, UnknownScriptIsSkippedOnDeserialize)
 
 	ASSERT_TRUE(found);
 	EXPECT_FALSE(found.HasComponent<Hazel::ScriptComponent>());
+}
+
+TEST_F(ScriptRuntimeFixture, FindEntityByTagReadsTheOtherTransform)
+{
+	const char* source = R"JS(
+class Seeker extends Hazel.Entity {
+  OnUpdate(ts) {
+    var target = Hazel.Scene.FindEntityByTag("Target");
+    if (!target) return;
+    this.Translation = target.Translation;
+  }
+}
+Hazel.register("Sample.Seeker", Seeker, []);
+)JS";
+	ASSERT_TRUE(Load("seeker.js", source));
+
+	auto scene = Hazel::CreateRef<Hazel::Scene>();
+	Scripts().SetCurrentScene(scene);
+	Hazel::Entity target = scene->CreateEntityWithID(Hazel::UUID(7), "Target");
+	target.GetComponent<Hazel::TransformComponent>().Translation = { 3.0f, 4.0f, 5.0f };
+	Hazel::Entity seeker = Attach(scene, "Seeker", 8, "Sample.Seeker");
+
+	scene->OnRuntimeStart();
+	scene->OnUpdateRuntime(Hazel::Timestep(0.016f));
+	const glm::vec3 translation = seeker.GetComponent<Hazel::TransformComponent>().Translation;
+	scene->OnRuntimeStop();
+
+	EXPECT_NEAR(translation.x, 3.0f, 0.01f);
+	EXPECT_NEAR(translation.y, 4.0f, 0.01f);
+	EXPECT_NEAR(translation.z, 5.0f, 0.01f);
+}
+
+TEST_F(ScriptRuntimeFixture, EntityFieldAndTextHudTimeAreBound)
+{
+	const char* source = R"JS(
+class Binder extends Hazel.Entity {
+  OnCreate() {
+    var target = Hazel.wrap(this.Target);
+    if (target) this.Translation = target.Translation;
+    var text = this.GetText();
+    if (text) text.SetText("ready");
+    Hazel.RuntimeHUD.SetLine(0, "hud");
+    Hazel.Time.SetTimeScale(0.5);
+  }
+}
+Hazel.register("Sample.Binder", Binder, [
+  { name: "Target", type: "Entity", default: "0" }
+]);
+)JS";
+	ASSERT_TRUE(Load("binder.js", source));
+
+	auto scene = Hazel::CreateRef<Hazel::Scene>();
+	Scripts().SetCurrentScene(scene);
+	Hazel::Entity target = scene->CreateEntityWithID(Hazel::UUID(21), "Goal");
+	target.GetComponent<Hazel::TransformComponent>().Translation = { 9.0f, 1.0f, 2.0f };
+	Hazel::Entity binder = Attach(scene, "Binder", 22, "Sample.Binder");
+	binder.AddComponent<Hazel::TextComponent>().Text = "old";
+	const Hazel::UUID scriptID = Scripts().GetScriptIDByFullName("Sample.Binder");
+	for (auto& [fieldID, field] : scene->GetScriptStorage().EntityStorage.at(binder.GetUUID()).Fields)
+	{
+		if (field.GetName() == "Target")
+			field.SetValue(target.GetUUID());
+	}
+
+	Hazel::Time::Reset();
+	Hazel::RuntimeHUD::Clear();
+	scene->OnRuntimeStart();
+	const glm::vec3 translation = binder.GetComponent<Hazel::TransformComponent>().Translation;
+	const std::string text = binder.GetComponent<Hazel::TextComponent>().Text;
+	const std::string hud = Hazel::RuntimeHUD::GetLines()[0];
+	const float timeScale = Hazel::Time::GetTimeScale();
+	scene->OnRuntimeStop();
+	Hazel::Time::Reset();
+	Hazel::RuntimeHUD::Clear();
+
+	EXPECT_NEAR(translation.x, 9.0f, 0.01f);
+	EXPECT_EQ(text, "ready");
+	EXPECT_EQ(hud, "hud");
+	EXPECT_NEAR(timeScale, 0.5f, 0.001f);
+	(void)scriptID;
 }

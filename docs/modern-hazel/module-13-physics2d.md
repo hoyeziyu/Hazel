@@ -27,6 +27,7 @@
 - `Init` → `b2CreateWorld`、创建 body/shape
 - `Step` → 固定 16ms 子步、`b2World_Step`、同步 Dynamic/Kinematic 实体 Translation/Rotation.z
 - `Shutdown` → `b2DestroyWorld`、清空运行时句柄
+- `GetLinearVelocity` / `SetLinearVelocity` / `SetGravityScale` / `ApplyLinearImpulse` 给脚本用
 
 重力：`{0, -9.81}`。
 
