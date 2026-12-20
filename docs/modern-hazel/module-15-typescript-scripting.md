@@ -207,8 +207,6 @@ ScriptComponent:
 | `tests/ScriptRuntimeTests.cpp` | 旋转、字段、重载、异常、Sample.js |
 | `benchmarks/ScriptBench.cpp` | 每帧更新 1 / 32 / 256 个实体 |
 
-`vendor/Coral` 还在仓库里，当前 CMake 不再编译它。
-
 ## 脚本现在能做什么
 
 TypeScript 这边已经接上：

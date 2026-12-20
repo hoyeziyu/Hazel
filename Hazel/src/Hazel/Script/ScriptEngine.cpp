@@ -1219,7 +1219,10 @@ Hazel.Entity.prototype.GetText = function() {
 			if (m_Host->Context)
 				JS_FreeContext(m_Host->Context);
 			if (m_Host->Runtime)
+			{
+				JS_RunGC(m_Host->Runtime);
 				JS_FreeRuntime(m_Host->Runtime);
+			}
 			delete m_Host;
 			m_Host = nullptr;
 		}

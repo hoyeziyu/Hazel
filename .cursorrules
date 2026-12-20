@@ -1,13 +1,17 @@
 # Hazel 游戏引擎 — Cursor 规则
 
-详细结构与模块说明见 `AGENTS.md`；子项目见 `Hazel/AGENTS.md`、`Sandbox/AGENTS.md`、`Hazelnut/AGENTS.md`。
+详细结构与模块说明见 `AGENTS.md`；引擎模块见 `Hazel/AGENTS.md`；客户端见 `Hazelnut/AGENTS.md`、`Sandbox/AGENTS.md`、`Hazel-Runtime/AGENTS.md`、`Hazel-Launcher/AGENTS.md`。游戏工程见 `C:\project\cherno\HazelCusGame\AGENTS.md`。
 
 ## 项目概览
 
-- C++17 游戏引擎（Cherno Hazel 教程），CMake + vcpkg manifest，当前仅 **Windows + OpenGL**
+- Windows + OpenGL。引擎库 CMake 为 C++20；Hazelnut / Runtime / Sandbox 目标仍写 cxx_std_17
+- CMake + vcpkg manifest
 - **Hazel/** → 静态库 `hazel-engine`（`Hazel::Engine`）
-- **Sandbox/** → 示例 exe，实现 `Hazel::CreateApplication()`
-- **Hazelnut/** → 预留编辑器，**空目录、未接入 CMake**，不要假设已有代码
+- **Sandbox/** → 示例 exe，`ExampleLayer` 驱动 Scene
+- **Hazelnut/** → 编辑器，已接入 CMake
+- **Hazel-Runtime/** → 无 ImGui 播放器
+- **Hazel-Launcher/** → 选项目并启动 Runtime
+- 游戏工程在 `C:\project\cherno\HazelCusGame`（Forest / Fragile / LD51）
 - 依赖：`vcpkg.json`；勿修改 `vendor/vcpkg_installed/`、`build/`、`bin/`、`bin-int/`
 
 ## 构建与运行
@@ -15,36 +19,42 @@
 ```powershell
 cmake --preset=windows-msvc-debug
 cmake --build --preset=debug
-.\bin\Debug-windows-x86_64\Sandbox\Sandbox.exe
+cd .\bin\Debug-windows-x86_64\Hazelnut
+.\Hazelnut.exe SampleProject\Sample.hzproj
 ```
 
 - 产物：`bin/<Config>-windows-x86_64/<ProjectName>/`
-- 新增引擎源文件放 `Hazel/src/` 即可（GLOB 自动收录）；**Sandbox 新 .cpp 须加入 `SANDBOX_SOURCES`**
+- 从 **exe 所在目录**启动
+- 新增引擎源文件放 `Hazel/src/` 即可（GLOB 自动收录）
+- Sandbox / Hazelnut / Runtime / Launcher 新 `.cpp` 须写入对应 `CMakeLists.txt`
 - 新 vcpkg 依赖：改 `vcpkg.json` + `Hazel/CMakeLists.txt`，然后重新 `cmake --preset`
 
 ## 代码约定
 
 - 命名空间 `Hazel`；智能指针：`Ref<T>`、`Scope<T>`（`Hazel/Core/Core.h`）
-- 渲染基类解绑方法名：**`UnBind`**（不是 `Unbind`）
+- 渲染基类解绑方法名：**`UnBind`**
 - 头文件自包含：用到 `Ref` / `std::vector` 等须自行 `#include`
 - EnTT：`#include <entt/entt.hpp>`
 - 日志：`HZ_CORE_*` / `HZ_*`；spdlog 用 **`critical()`**，不要用 `fatal()`
 - OpenGL：先 `#include <glad/glad.h>`，再 `#include <GLFW/glfw3.h>`
 - stb：仅在一个 `.cpp` 中 `#define STB_IMAGE_IMPLEMENTATION`（已在 `OpenGLTexture.cpp`）
-- ImGui：`vendor/imgui`（**ocornut docking** 分支）+ `vendor/ImGuizmo`；启用 Docking/Viewports；EditorLayer 使用 `DockSpace`
-- 平台抽象：渲染类用 `X::Create()` 工厂 + `Platform/OpenGL` 实现，不要直接在 Core 里调 GL API
+- ImGui：`vendor/imgui`（docking）+ `vendor/ImGuizmo`
+- 脚本：TypeScript → `tsc` → QuickJS；`module: none`，不要 import/export
+- 平台抽象：渲染类用 `X::Create()` 工厂 + `Platform/OpenGL` 实现
 
 ## 资源路径
 
-- 运行时相对 **exe 工作目录**：`assets/shaders/`、`assets/fonts/` 等
-- 资源源文件在 `Sandbox/assets/`；构建时 POST_BUILD 复制到 exe 旁，**改 assets 后需 rebuild Sandbox**
+- 运行时相对 **exe 工作目录**：`assets/shaders/`、`assets/fonts/`
+- Hazelnut shader 源在 `Hazelnut/assets/`；构建时 POST_BUILD 复制到 exe 旁
+- 游戏资源在各工程 `assets/`；Play 走 `AssetPack.hap`
 - `glGetString` 等返回指针传给 spdlog/fmt 时须转为 `const char*`
 
 ## 架构要点
 
-- `Application` → `LayerStack`（`OnUpdate` / `OnImGuiRender` / `OnEvent`）
-- `Renderer` / `Renderer2D` / `Scene`（EnTT ECS）/ `ImGuiLayer`
-- 默认 Sandbox 无绘制逻辑，**黑屏正常**；有 Layer 或 `Renderer2D` 调用后才有画面
+- `Application` → `LayerStack`；Runtime 可关闭 ImGui
+- Play / Runtime：`Project::SetActiveRuntime` + `AssetPack`
+- `Scene`：物理 → 动画 → NativeScript → TypeScript → Gameplay
+- 3D：`SceneRenderer`；2D：`Renderer2D`
 
 ## 修改原则
 

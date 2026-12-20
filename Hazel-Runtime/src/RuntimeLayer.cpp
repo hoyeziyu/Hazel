@@ -10,6 +10,7 @@
 #include "Hazel/Renderer/Renderer2D.h"
 #include "Hazel/Serialization/AssetPack.h"
 #include "Hazel/Audio/AudioEngine.h"
+#include "Hazel/Script/ScriptEngine.h"
 
 #include <GLFW/glfw3.h>
 
@@ -40,6 +41,7 @@ namespace Hazel {
 		if (m_Scene)
 		{
 			m_Scene->OnRuntimeStop();
+			ScriptEngine::GetMutable().SetCurrentScene(nullptr);
 			m_Scene.reset();
 		}
 
@@ -206,6 +208,7 @@ namespace Hazel {
 		if (window.GetWidth() > 0 && window.GetHeight() > 0)
 			m_Scene->OnViewportResize(window.GetWidth(), window.GetHeight());
 
+		ScriptEngine::GetMutable().SetCurrentScene(m_Scene);
 		m_Scene->OnRuntimeStart();
 		m_ProjectLoaded = true;
 

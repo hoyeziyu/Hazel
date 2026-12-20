@@ -6,15 +6,20 @@
       "includePath": [
         "${workspaceFolder}/Hazel/src",
         "${workspaceFolder}/Hazelnut/src",
+        "${workspaceFolder}/Hazel-Runtime/src",
+        "${workspaceFolder}/Hazel-Launcher/src",
         "${workspaceFolder}/Sandbox/src",
         "${workspaceFolder}/vendor/vcpkg_installed/x64-windows/include",
         "${workspaceFolder}/vendor/imgui",
         "${workspaceFolder}/vendor/imgui/backends",
-        "${workspaceFolder}/vendor/ImGuizmo/src"
+        "${workspaceFolder}/vendor/ImGuizmo/src",
+        "${workspaceFolder}/vendor/quickjs"
       ],
       "defines": [
         "HZ_PLATFORM_WINDOWS",
         "HZ_ENABLE_ASSERTS",
+        "HZ_SCRIPTING",
+        "HZ_AUDIO",
         "SPDLOG_SHARED_LIB",
         "SPDLOG_COMPILED_LIB",
         "SPDLOG_FMT_EXTERNAL",
@@ -22,7 +27,7 @@
         "GLFW_DLL"
       ],
       "windowsSdkVersion": "10.0.26100.0",
-      "compilerPath": "D:/Apps/vs2022/path/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe",
+      "compilerPath": "C:/Apps/vs2022/path/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe",
       "cStandard": "c17",
       "cppStandard": "c++17",
       "intelliSenseMode": "windows-msvc-x64"

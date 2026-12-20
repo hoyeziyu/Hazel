@@ -9,20 +9,14 @@ vcpkg_installed/
 Sandbox/log/
 Sandbox/assets/test_assets
 
-# clangd / compile DB (not used; project uses MSVC + ms-vscode.cpptools)
-.clangd
-compile_flags.txt
+# generated compile DB (VS generator does not emit this)
 compile_commands.json
 
-# leftover managed build artifacts
-Hazel-ScriptCore/obj/
+# generated TypeScript output
 Hazelnut/SampleProject/assets/Scripts/Binaries/
-Hazelnut/SampleProject/assets/Scripts/Intermediates/
-Hazelnut/SampleProject/assets/Scripts/obj/
-Hazelnut/LD51Project/assets/Scripts/Binaries/
-Hazelnut/LD51Project/assets/Scripts/Intermediates/
-Hazelnut/LD51Project/assets/Scripts/obj/
-build/dotnet/
+
+# local editor workspace
+*.code-workspace
 *.user
 Sandbox/assets/textures/text*.jpg
 Sandbox/assets/textures/text*.png

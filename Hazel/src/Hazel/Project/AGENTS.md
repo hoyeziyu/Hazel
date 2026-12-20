@@ -1,21 +1,71 @@
-# Hazel 引擎 — Project 模块
+# Project — 项目系统
 
-M1 缩小版项目系统，对照 StudioCherno `Hazel/Project/`。
+`.hzproj` 描述一个游戏/示例工程。编辑器与 Runtime 都通过 `Project::GetActive()` 取当前项目。
+
+上级索引：**[`../../../AGENTS.md`](../../../AGENTS.md)** · 笔记 `docs/modern-hazel/module-01-project.md`
+
+---
 
 ## 类型
 
-- `ProjectConfig` — Name、AssetDirectory、StartScene、ProjectDirectory
-- `Project` — 当前活动项目（`GetActive()` / `SetActive()`）
-- `ProjectSerializer` — `.hzproj` YAML 读写
+| 类型 | 职责 |
+|------|------|
+| `ProjectConfig` | Name、AssetDirectory、AssetRegistryPath、ScriptModulePath、StartScene、StartSceneHandle |
+| `Project` | 活动项目；Editor / Runtime 两套激活方式 |
+| `ProjectSerializer` | `.hzproj` YAML；`Project.hdat` 运行时数据 |
+| `ProjectRuntimeFormat.h` | HDAT：`StartScene` handle |
 
-## 路径
+`.hzproj` 示例：
 
-```cpp
-project->GetAssetDirectory();           // {ProjectDir}/assets
-project->GetStartScenePath();           // {ProjectDir}/assets/scenes/Main.hazel
-Project::GetRuntimeDirectory();         // exe 目录
+```yaml
+Project:
+  Name: Forest
+  AssetDirectory: assets
+  ScriptModulePath: assets/Scripts/Binaries
+  StartScene: scenes/Main.hazel
 ```
 
-## 编辑器
+---
 
-见 `Hazelnut/AGENTS.md` 与 `docs/modern-hazel/module-01-project.md`。
+## 激活方式
+
+| API | 谁用 | 资产来源 |
+|-----|------|----------|
+| `SetActive` / `SetActiveEditor` | Hazelnut Edit | `EditorAssetManager`，扫磁盘 `assets/` |
+| `SetActiveRuntime` | Play、Hazel-Runtime | `RuntimeAssetManager`，读 `AssetPack.hap` |
+| `ClearActive` | 关闭项目 / Runtime 退出 | 清空 |
+
+`IsRuntimeActive()` 为真时，`AssetManager::*` 走 Pack。
+
+常用路径：
+
+- `GetAssetDirectory()` → `{ProjectDir}/assets`
+- `GetStartScenePath()` → `{ProjectDir}/assets/scenes/Main.hazel`
+- `GetScriptModulePath()` → `{ProjectDir}/assets/Scripts/Binaries`
+- `GetRuntimeDirectory()` → exe 所在目录（Hazelnut 旁的 SampleProject）
+
+---
+
+## 运行时文件
+
+Runtime 启动需要：
+
+```
+MyGame/
+├── MyGame.hzproj
+└── assets/
+    ├── AssetPack.hap
+    ├── Project.hdat
+    ├── SoundBank.hsb          # Pack 引用了 SoundConfig 时必需
+    └── Scripts/Binaries/*.js  # 仍从磁盘加载，不进 hap
+```
+
+缺 Pack 或 hdat 时 Runtime 会报错并提示先 Build Asset Pack。
+
+---
+
+## 修改时注意
+
+- 打开项目时编辑器会 `ScriptBuilder::BuildScripts` 再 `ScriptEngine::LoadProjectScripts`。
+- Play 前会 Build Pack，然后 `SetActiveRuntime`。
+- Stop 后 `SetActive` 回到 Editor 资产管线并重载脚本。

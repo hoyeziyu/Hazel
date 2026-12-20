@@ -36,7 +36,6 @@ namespace Hazel {
 		std::filesystem::path GetStartScenePath() const;
 		std::filesystem::path GetAssetRegistryPath() const;
 		std::filesystem::path GetScriptModulePath() const;
-		std::filesystem::path GetScriptProjectPath() const;
 
 		Ref<EditorAssetManager> GetAssetManager() const { return m_AssetManager; }
 

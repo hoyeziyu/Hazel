@@ -1,33 +1,74 @@
 # Hazelnut（编辑器）
 
-Cherno 教程 **Hazel 编辑器**，链接 `Hazel::Engine`。
+Hazel 编辑器，链接 `Hazel::Engine`。打开 `.hzproj`，编辑场景，Play 时走 AssetPack。
+
+上级索引：**[`../AGENTS.md`](../AGENTS.md)**
+
+---
 
 ## 构建与运行
 
 ```powershell
 cmake --preset=windows-msvc-debug
 cmake --build --preset=debug --target Hazelnut
-.\bin\Debug-windows-x86_64\Hazelnut\Hazelnut.exe
+
+cd .\bin\Debug-windows-x86_64\Hazelnut
+.\Hazelnut.exe SampleProject\Sample.hzproj
+.\Hazelnut.exe C:\project\cherno\HazelCusGame\Forest\Forest.hzproj --play
 ```
 
-- CMake 开关：`HAZEL_BUILD_HAZELNUT`（根 `CMakeLists.txt`，默认 ON）
+- 开关：`HAZEL_BUILD_HAZELNUT`（默认 ON）
 - 产物：`bin/<Config>-windows-x86_64/Hazelnut/Hazelnut.exe`
-- 资源：`Hazelnut/assets/` 构建时 POST_BUILD 复制到 exe 旁
+- POST_BUILD 复制 `Hazelnut/assets/`（shader）和 `SampleProject/`
+- **必须在 exe 目录启动**，否则找不到 `assets/shaders/`
+- 无参数时打开 exe 旁 `SampleProject/Sample.hzproj`
+- 命令行：`.hzproj` 路径，可选 `--play`
+
+新 `.cpp` 必须写入 `Hazelnut/CMakeLists.txt` 的 `HAZELNUT_SOURCES`。当前源文件：
+
+- `src/HazelnutApp.cpp` — `CreateApplication`，解析命令行
+- `src/EditorLayer.*` — 视口、项目、Play、打包
+- `src/Panels/SceneHierarchyPanel.*`
+- `src/Panels/ContentBrowserPanel.*`
+- `src/Panels/ScriptFieldDrawer.*`
+
+---
 
 ## 功能
 
-- Scene Viewport（Framebuffer 离屏渲染）
-- Scene Hierarchy + Properties 面板
-- File → New / Open / Save As（`.hazel` 场景序列化）
-- **项目系统（M1）**：`.hzproj` — New / Open / Save / Close Project；启动加载 `SampleProject/`
-- **Play 模式（M2）**：Edit/Play 双场景；Viewport Play/Stop + `Alt+P`
-- **Content Browser（M3）**：浏览 `assets/`；双击 `.hazel` 打开场景
-- **Editor Camera（M4）**：Edit 用透视 EditorCamera；Play 用场景 Primary Camera
-- **资产系统（M5）**：`.hzr` 注册表 + `AssetHandle`；Content Browser / Sprite 纹理引用
-- Viewport **ImGuizmo Gizmo**（Q/W/E/R，Edit 模式，透视矩阵）
-- 示例场景：`assets/scenes/Example.hazel`
+- DockSpace：Hierarchy、Properties、Viewport、Stats、Project、Content Browser
+- 项目：New / Open / Save / Close（`.hzproj`）
+- 场景：New / Open / Save As（`.hazel`）
+- Content Browser 浏览工程 `assets/`
+- Edit：`EditorCamera` + ImGuizmo（Q/W/E/R）
+- Play：`Alt+P` 或视口 Play/Stop。Play 前自动 Build Asset Pack，从 Pack 加载
+- Build 菜单：Asset Pack、SoundBank、TypeScript
+- 打开工程时编译 `assets/Scripts/tsconfig.json`（若存在）并加载 `Binaries/*.js`
 
-## 说明
+---
 
-- ImGui 来自 **`vendor/imgui`**（docking）+ **`vendor/ImGuizmo`**；`DockSpace Demo` + 可停靠面板
-- 详见根目录 [`../AGENTS.md`](../AGENTS.md) §6
+## Play 流程
+
+```
+OnScenePlay
+  保存当前场景
+  AssetPack::CreateFromActiveProject
+  SetActiveRuntime
+  LoadScene → OnRuntimeStart
+
+OnSceneStop
+  OnRuntimeStop
+  SetActive（回到 Editor 资产）
+  重载脚本
+```
+
+Fragile Play 会锁定鼠标；**Esc** 解锁以便点 Stop。
+
+---
+
+## 示例与游戏工程
+
+- 内置：`Hazelnut/SampleProject/`
+- 游戏：`C:\project\cherno\HazelCusGame\{Forest,Fragile,LD51}\*.hzproj`
+
+ImGui 来自 `vendor/imgui`（docking）+ `vendor/ImGuizmo`。

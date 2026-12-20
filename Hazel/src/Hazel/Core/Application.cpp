@@ -38,6 +38,8 @@ namespace Hazel {
 	Application::~Application()
 	{
 		HZ_PROFILE_FUNCTION();
+		// 先拆层再关脚本引擎：脚本实例持有 QuickJS 对象，必须在 JS_FreeRuntime 之前释放。
+		m_LayerStack.Clear();
 		ScriptEngine::GetMutable().ShutdownHost();
 		AudioEngine::Get().Shutdown();
 		Renderer::Shutdown();

@@ -38,11 +38,6 @@ namespace Hazel {
 		return m_Config.ProjectDirectory / m_Config.ScriptModulePath;
 	}
 
-	std::filesystem::path Project::GetScriptProjectPath() const
-	{
-		return GetAssetDirectory() / "Scripts" / (m_Config.Name + ".csproj");
-	}
-
 	Ref<Project> Project::GetActive()
 	{
 		return s_ActiveProject;

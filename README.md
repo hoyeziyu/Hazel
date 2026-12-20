@@ -14,7 +14,7 @@ vendor/
 ├── vcpkg_installed/    # 已安装的包（自动生成，勿提交）
 ├── imgui/              # ocornut/imgui docking 分支（git submodule）
 ├── ImGuizmo/           # Viewport Gizmo（git submodule）
-└── Coral/              # 旧脚本宿主子模块，当前构建不再使用
+└── quickjs/            # TypeScript 脚本运行时
 ```
 
 ImGui / ImGuizmo 由 `cmake/HazelImGui.cmake` 编译，不在 vcpkg 中。

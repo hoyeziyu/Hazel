@@ -481,3 +481,18 @@ Hazel.register("Sample.Binder", Binder, [
 	EXPECT_NEAR(timeScale, 0.5f, 0.001f);
 	(void)scriptID;
 }
+
+TEST_F(ScriptRuntimeFixture, ShutdownHostAfterRuntimeStopReleasesScriptObjects)
+{
+	ASSERT_TRUE(Load("rotator.js", kRotator));
+
+	auto scene = Hazel::CreateRef<Hazel::Scene>();
+	Scripts().SetCurrentScene(scene);
+	Attach(scene, "Spin", 11, "Sample.Rotator");
+
+	scene->OnRuntimeStart();
+	scene->OnRuntimeStop();
+	Scripts().SetCurrentScene(nullptr);
+	Scripts().ShutdownHost();
+	Scripts().InitializeHost();
+}
