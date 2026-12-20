@@ -306,7 +306,7 @@ namespace Hazel {
 		for (auto entity : view)
 		{
 			auto [transform, light] = view.get<TransformComponent, DirectionalLightComponent>(entity);
-			environment.LightDirection = -glm::normalize(glm::mat3(transform.GetTransform()) * glm::vec3(1.0f));
+			environment.LightDirection = -glm::normalize(glm::mat3(transform.GetTransform()) * glm::vec3(0.0f, 1.0f, 0.0f));
 			environment.LightRadiance = light.Radiance;
 			environment.LightIntensity = light.Intensity;
 			environment.HasDirectionalLight = true;
