@@ -172,11 +172,15 @@ namespace Hazel {
 
 	void SceneSerializer::Serialize(const std::string& filepath)
 	{
+		std::ofstream fout(filepath);
+		fout << SerializeToString();
+	}
+
+	std::string SceneSerializer::SerializeToString()
+	{
 		YAML::Emitter out;
 		SerializeToYAML(out);
-
-		std::ofstream fout(filepath);
-		fout << out.c_str();
+		return out.c_str();
 	}
 
 	void SceneSerializer::SerializeEntity(YAML::Emitter& out, Entity entity)

@@ -16,6 +16,7 @@
 #include "Hazel/Asset/AnimationControllerAsset.h"
 #include "Hazel/Asset/SkeletonAsset.h"
 #include "Hazel/Audio/AudioEngine.h"
+#include "Hazel/Core/Application.h"
 
 #include <chrono>
 #include <vector>
@@ -118,6 +119,59 @@ namespace Hazel {
 			}
 		}
 		return false;
+	}
+
+	bool AssetPack::IsCurrentForActiveProject(const std::filesystem::path& packPath)
+	{
+		auto project = Project::GetActive();
+		if (!project)
+			return false;
+
+		std::error_code ec;
+		if (!std::filesystem::exists(packPath, ec))
+			return false;
+
+		const auto assetDirectory = project->GetAssetDirectory();
+		const auto runtimePath = assetDirectory / "Project.hdat";
+		if (!std::filesystem::exists(runtimePath, ec))
+			return false;
+
+		const auto packTime = std::filesystem::last_write_time(packPath, ec);
+		if (ec)
+			return false;
+
+		const auto isGenerated = [](const std::filesystem::path& path)
+		{
+			const auto filename = path.filename().string();
+			return filename == "AssetPack.hap"
+				|| filename == "Project.hdat"
+				|| filename == "SoundBank.hsb"
+				|| filename == "AssetRegistry.hzr";
+		};
+
+		for (const auto& entry : std::filesystem::recursive_directory_iterator(assetDirectory, ec))
+		{
+			if (ec)
+				return false;
+			if (!entry.is_regular_file(ec) || ec)
+				continue;
+			if (isGenerated(entry.path()))
+				continue;
+
+			const auto relative = std::filesystem::relative(entry.path(), assetDirectory, ec);
+			if (!ec && !relative.empty())
+			{
+				const auto first = relative.begin();
+				if (first != relative.end() && first->generic_string() == "Scripts")
+					continue;
+			}
+
+			const auto sourceTime = entry.last_write_time(ec);
+			if (ec || sourceTime > packTime)
+				return false;
+		}
+
+		return true;
 	}
 
 	bool AssetPack::CreateFromActiveProject(const std::filesystem::path& outputPath, std::atomic<float>& progress)
@@ -231,6 +285,7 @@ namespace Hazel {
 			}
 
 			progress.store(progress.load() + progressIncrement);
+			Application::PumpEvents();
 		}
 
 		if (assetPackFile.Index.Scenes.empty())

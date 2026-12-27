@@ -6,6 +6,8 @@
 #include "Hazel/Asset/AssetSerializer.h"
 #include "Scene.h"
 
+#include <string>
+
 namespace YAML {
 	class Emitter;
 	class Node;
@@ -18,6 +20,7 @@ namespace Hazel {
 		SceneSerializer(const Ref<Scene>& scene);
 
 		void Serialize(const std::string& filepath);
+		std::string SerializeToString();
 		void SerializeRuntime(const std::string& filepath);
 
 		bool Deserialize(const std::string& filepath);

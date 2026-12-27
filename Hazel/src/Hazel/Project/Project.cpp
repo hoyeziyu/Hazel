@@ -55,7 +55,9 @@ namespace Hazel {
 
 		if (s_ActiveProject)
 		{
-			s_ActiveProject->m_AssetManager = CreateRef<EditorAssetManager>();
+			// Play 期间编辑器资产仍留在 Project 上。Stop 时复用，避免重新扫盘并丢掉已加载网格。
+			if (!s_ActiveProject->m_AssetManager)
+				s_ActiveProject->m_AssetManager = CreateRef<EditorAssetManager>();
 			ScriptEngine::GetMutable().Initialize(s_ActiveProject);
 
 			const auto registryPath = s_ActiveProject->GetAssetDirectory() / "AudioCommandsRegistry.hzr";

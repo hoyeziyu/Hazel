@@ -32,6 +32,7 @@ namespace Hazel {
 		const std::filesystem::path& GetPath() const { return m_Path; }
 
 		static bool CreateFromActiveProject(const std::filesystem::path& outputPath, std::atomic<float>& progress);
+		static bool IsCurrentForActiveProject(const std::filesystem::path& packPath);
 		static Ref<AssetPack> Load(const std::filesystem::path& path);
 
 	private:

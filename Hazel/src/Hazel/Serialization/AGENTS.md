@@ -1,6 +1,6 @@
 # Serialization — AssetPack 与二进制流
 
-把工程资产打成 `assets/AssetPack.hap`，供 Editor Play 与 Hazel-Runtime 加载。
+把工程资产打成 `assets/AssetPack.hap`，供 Hazel-Runtime 加载。编辑器 Play 用 `CopyTo`，不走 Pack。
 
 上级索引：**[`../../../AGENTS.md`](../../../AGENTS.md)** · 笔记 `docs/modern-hazel/module-06-prefab-assetpack.md`、`module-22-play-from-pack.md`
 
@@ -22,11 +22,11 @@
 ## 流程
 
 ```
-Hazelnut Build Asset Pack 或 Play
+Hazelnut Build Asset Pack
   → AssetPack::CreateFromActiveProject
   → assets/AssetPack.hap + Project.hdat [+ SoundBank.hsb]
 
-Play / Runtime
+Hazel-Runtime
   → AssetPack::Load
   → Project::SetActiveRuntime
   → RuntimeAssetManager::LoadScene(StartSceneHandle)

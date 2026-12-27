@@ -41,6 +41,7 @@ namespace Hazel {
 		bool m_ShowGrid = true;
 
 		SceneState m_SceneState = SceneState::Edit;
+		bool m_SceneTransition = false;
 		Ref<Scene> m_EditorScene;
 		Ref<Scene> m_RuntimeScene;
 		std::optional<std::filesystem::path> m_ActiveScenePath;
@@ -63,7 +64,6 @@ namespace Hazel {
 		void OnScenePlay();
 		void OnSceneStop();
 		void UpdateRuntimeCameraControls(Timestep ts);
-		AssetHandle ResolveActiveSceneHandle() const;
 
 		void NewScene();
 		void OpenScene();

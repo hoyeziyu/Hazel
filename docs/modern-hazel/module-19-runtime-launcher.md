@@ -106,7 +106,7 @@ cmake --build --preset=debug
 - [x] `Hazel-Runtime.exe SampleProject` 加载 Main 场景并渲染
 - [x] Launcher Play 能启动 Runtime 进程
 - [x] `ctest` 含 HDAT 与 Runtime 路由测试
-- [x] Editor Play 从 Pack 加载（M22）
+- [x] Editor Play 用 CopyTo；Pack 只给 Runtime（M22 已改回）
 
 ## 刻意未做
 

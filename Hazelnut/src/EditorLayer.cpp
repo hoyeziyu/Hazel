@@ -21,8 +21,6 @@
 #include "Hazel/Script/ScriptEngine.h"
 #include "Hazel/Script/ScriptBuilder.h"
 #include "Hazel/Asset/AssetManager.h"
-#include "Hazel/Asset/AssetManager/EditorAssetManager.h"
-#include "Hazel/Asset/AssetManager/RuntimeAssetManager.h"
 #include "Hazel/Audio/AudioEngine.h"
 #include "Hazel/Serialization/AssetPack.h"
 #include "Hazel/Scene/Prefab.h"
@@ -31,10 +29,11 @@
 #include "Hazel/Debug/RuntimeHUD.h"
 
 #include <ImGuizmo.h>
-#include <algorithm>
 #include <atomic>
 #include <fstream>
+#include <iterator>
 #include <limits>
+#include <string>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -557,7 +556,7 @@ namespace Hazel {
 				UI::HoverRow(m_AssetPackStatus.c_str(), "Last AssetPack build status");
 
 			const std::string stateLine = std::string("State: ") + (m_SceneState == SceneState::Edit ? "Edit" : "Play");
-			UI::HoverRow(stateLine.c_str(), m_SceneState == SceneState::Edit ? "Editing the scene" : "Running the baked AssetPack scene");
+			UI::HoverRow(stateLine.c_str(), m_SceneState == SceneState::Edit ? "Editing the scene" : "Running the copied runtime scene");
 
 			ImGui::End();
 		}
@@ -1008,77 +1007,27 @@ namespace Hazel {
 
 	void EditorLayer::OnScenePlay()
 	{
-		if (m_SceneState == SceneState::Play)
+		if (m_SceneState == SceneState::Play || m_SceneTransition)
 			return;
 
-		auto project = Project::GetActive();
-		if (!project)
+		m_SceneTransition = true;
+
+		if (!Project::GetActive())
 		{
 			HZ_CORE_ERROR("Cannot enter Play mode without an active project.");
+			m_SceneTransition = false;
 			return;
 		}
 
-		if (m_ActiveScenePath && m_EditorScene)
+		if (!m_EditorScene)
 		{
-			SceneSerializer serializer(m_EditorScene);
-			serializer.Serialize(m_ActiveScenePath->string());
-		}
-
-		const auto outputPath = project->GetAssetDirectory() / "AssetPack.hap";
-		std::atomic<float> progress = 0.0f;
-		if (!AssetPack::CreateFromActiveProject(outputPath, progress))
-		{
-			HZ_CORE_ERROR("Play aborted: AssetPack build failed.");
+			HZ_CORE_ERROR("Cannot enter Play mode without an editor scene.");
+			m_SceneTransition = false;
 			return;
 		}
 
-		auto pack = AssetPack::Load(outputPath);
-		if (!pack)
-		{
-			HZ_CORE_ERROR("Play aborted: failed to load AssetPack.");
-			return;
-		}
-
-		const AssetHandle sceneHandle = ResolveActiveSceneHandle();
-		if ((uint64_t)sceneHandle == 0)
-		{
-			HZ_CORE_ERROR("Play aborted: active scene is not registered in the asset registry.");
-			return;
-		}
-
-		Project::SetActiveRuntime(project, pack);
-
-		const auto soundBankPath = project->GetAssetDirectory() / "SoundBank.hsb";
-		if (pack->RequiresSoundBank())
-		{
-			if (!std::filesystem::exists(soundBankPath) || !AudioEngine::Get().LoadSoundBank(soundBankPath))
-			{
-				HZ_CORE_ERROR("Play aborted: SoundBank required but missing or invalid at {}", soundBankPath.string());
-				Project::SetActive(project);
-				return;
-			}
-		}
-		else if (std::filesystem::exists(soundBankPath))
-		{
-			AudioEngine::Get().LoadSoundBank(soundBankPath);
-		}
-
-		auto runtimeAssetManager = Project::GetRuntimeAssetManager();
-		if (!runtimeAssetManager)
-		{
-			HZ_CORE_ERROR("Play aborted: runtime asset manager unavailable.");
-			Project::SetActive(project);
-			return;
-		}
-
-		m_RuntimeScene = runtimeAssetManager->LoadScene(sceneHandle);
-		if (!m_RuntimeScene)
-		{
-			HZ_CORE_ERROR("Play aborted: scene handle {} not found in AssetPack.", (uint64_t)sceneHandle);
-			Project::SetActive(project);
-			return;
-		}
-
+		m_RuntimeScene = CreateRef<Scene>();
+		m_EditorScene->CopyTo(m_RuntimeScene);
 		m_SceneState = SceneState::Play;
 
 		if (m_ViewportSize.x > 0.0f && m_ViewportSize.y > 0.0f)
@@ -1087,55 +1036,31 @@ namespace Hazel {
 		ScriptEngine::GetMutable().SetCurrentScene(m_RuntimeScene);
 		m_RuntimeScene->OnRuntimeStart();
 		Input::SetCursorMode(CursorMode::Locked);
-		HZ_CORE_INFO("Entered Play mode (AssetPack)");
+		m_EditorCamera.SetActive(false);
+		m_EditorCamera.ResetInput();
+		m_SceneTransition = false;
+		HZ_CORE_INFO("Entered Play mode");
 	}
 
 	void EditorLayer::OnSceneStop()
 	{
-		if (m_SceneState != SceneState::Play)
+		if (m_SceneState != SceneState::Play || m_SceneTransition)
 			return;
 
+		m_SceneTransition = true;
+
 		Input::SetCursorMode(CursorMode::Normal);
-		m_RuntimeScene->OnRuntimeStop();
-		ScriptEngine::GetMutable().SetCurrentScene(nullptr);
+		m_EditorCamera.ResetInput();
+		if (m_RuntimeScene)
+			m_RuntimeScene->OnRuntimeStop();
 		m_SceneState = SceneState::Edit;
 		m_RuntimeScene = nullptr;
 
-		if (Project::IsRuntimeActive())
-		{
-			if (auto project = Project::GetActive())
-				Project::SetActive(project);
-		}
-
+		ScriptEngine::GetMutable().SetCurrentScene(m_EditorScene);
 		Project::ReloadScriptEngine();
 		SyncScriptStorageAfterReload();
+		m_SceneTransition = false;
 		HZ_CORE_INFO("Stopped Play mode");
-	}
-
-	AssetHandle EditorLayer::ResolveActiveSceneHandle() const
-	{
-		auto project = Project::GetActive();
-		if (!project)
-			return AssetHandle(0);
-
-		auto assetManager = project->GetAssetManager();
-		if (!assetManager)
-			return AssetHandle(0);
-
-		if (m_ActiveScenePath)
-		{
-			std::error_code ec;
-			const auto relative = std::filesystem::relative(*m_ActiveScenePath, project->GetAssetDirectory(), ec);
-			if (!ec)
-			{
-				const auto& metadata = assetManager->GetMetadata(relative);
-				if (metadata.IsValid())
-					return metadata.Handle;
-			}
-		}
-
-		const auto& metadata = assetManager->GetMetadata(project->GetConfig().StartScene);
-		return metadata.IsValid() ? metadata.Handle : AssetHandle(0);
 	}
 
 	void EditorLayer::UpdateRuntimeCameraControls(Timestep ts)
@@ -1180,6 +1105,10 @@ namespace Hazel {
 
 		switch (e.GetKeyCode())
 		{
+		case HZ_KEY_ESCAPE:
+			if (m_SceneState == SceneState::Play)
+				Input::SetCursorMode(CursorMode::Normal);
+			break;
 		case HZ_KEY_P:
 			if (alt)
 			{

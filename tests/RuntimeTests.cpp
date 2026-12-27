@@ -10,9 +10,11 @@
 #include "Hazel/Audio/AudioEngine.h"
 #include "Hazel/Asset/SoundConfigAsset.h"
 
+#include <chrono>
 #include <cstring>
 #include <cstdlib>
 #include <filesystem>
+#include <fstream>
 
 TEST(RuntimeTest, ProjectRuntimeInfoRoundTrip)
 {
@@ -108,4 +110,68 @@ TEST(RuntimeTest, AssetManagerRoutesToRuntimeManager)
 
 	Hazel::Project::ClearActive();
 	EXPECT_FALSE(Hazel::Project::IsRuntimeActive());
+}
+
+TEST(RuntimeTest, SetActiveKeepsExistingEditorAssetManager)
+{
+	const auto root = std::filesystem::temp_directory_path() / "hazel_editor_manager_reuse";
+	std::filesystem::remove_all(root);
+	std::filesystem::create_directories(root / "assets");
+
+	auto project = Hazel::CreateRef<Hazel::Project>();
+	project->GetConfig().Name = "Reuse";
+	project->GetConfig().ProjectDirectory = root;
+	project->GetConfig().AssetDirectory = "assets";
+
+	Hazel::Project::SetActive(project);
+	auto firstManager = project->GetAssetManager();
+	ASSERT_NE(firstManager, nullptr);
+
+	Hazel::Project::SetActive(project);
+	EXPECT_EQ(project->GetAssetManager().get(), firstManager.get());
+
+	Hazel::Project::ClearActive();
+	std::filesystem::remove_all(root);
+}
+
+TEST(RuntimeTest, AssetPackIsCurrentDetectsSourceChanges)
+{
+	const auto root = std::filesystem::temp_directory_path() / "hazel_assetpack_current";
+	std::filesystem::remove_all(root);
+	const auto assets = root / "assets";
+	std::filesystem::create_directories(assets / "scenes");
+
+	const auto scenePath = assets / "scenes" / "Main.hazel";
+	{
+		std::ofstream scene(scenePath);
+		scene << "Scene: Untitled\nEntities:\n";
+	}
+
+	auto project = Hazel::CreateRef<Hazel::Project>();
+	project->GetConfig().Name = "PackCurrent";
+	project->GetConfig().ProjectDirectory = root;
+	project->GetConfig().AssetDirectory = "assets";
+	Hazel::Project::SetActive(project);
+
+	const auto packPath = assets / "AssetPack.hap";
+	const auto runtimePath = assets / "Project.hdat";
+	{
+		std::ofstream pack(packPath);
+		pack << "pack";
+		std::ofstream runtime(runtimePath);
+		runtime << "hdat";
+	}
+
+	const auto now = std::filesystem::file_time_type::clock::now();
+	std::filesystem::last_write_time(scenePath, now - std::chrono::seconds(5));
+	std::filesystem::last_write_time(packPath, now);
+	std::filesystem::last_write_time(runtimePath, now);
+
+	EXPECT_TRUE(Hazel::AssetPack::IsCurrentForActiveProject(packPath));
+
+	std::filesystem::last_write_time(scenePath, now + std::chrono::seconds(5));
+	EXPECT_FALSE(Hazel::AssetPack::IsCurrentForActiveProject(packPath));
+
+	Hazel::Project::ClearActive();
+	std::filesystem::remove_all(root);
 }

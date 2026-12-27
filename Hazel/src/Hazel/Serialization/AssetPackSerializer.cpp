@@ -2,6 +2,7 @@
 #include "AssetPackSerializer.h"
 
 #include "Hazel/Asset/AssetImporter.h"
+#include "Hazel/Core/Application.h"
 #include "Hazel/Core/Buffer.h"
 
 namespace Hazel {
@@ -66,6 +67,7 @@ namespace Hazel {
 			}
 
 			progress = progress + progressIncrement;
+			Application::PumpEvents();
 		}
 
 		serializer.SetStreamPosition(indexPos);

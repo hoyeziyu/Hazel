@@ -31,8 +31,8 @@ Project:
 
 | API | 谁用 | 资产来源 |
 |-----|------|----------|
-| `SetActive` / `SetActiveEditor` | Hazelnut Edit | `EditorAssetManager`，扫磁盘 `assets/` |
-| `SetActiveRuntime` | Play、Hazel-Runtime | `RuntimeAssetManager`，读 `AssetPack.hap` |
+| `SetActive` / `SetActiveEditor` | Hazelnut Edit / Play | `EditorAssetManager`，扫磁盘 `assets/` |
+| `SetActiveRuntime` | Hazel-Runtime | `RuntimeAssetManager`，读 `AssetPack.hap` |
 | `ClearActive` | 关闭项目 / Runtime 退出 | 清空 |
 
 `IsRuntimeActive()` 为真时，`AssetManager::*` 走 Pack。
@@ -67,5 +67,5 @@ MyGame/
 ## 修改时注意
 
 - 打开项目时编辑器会 `ScriptBuilder::BuildScripts` 再 `ScriptEngine::LoadProjectScripts`。
-- Play 前会 Build Pack，然后 `SetActiveRuntime`。
-- Stop 后 `SetActive` 回到 Editor 资产管线并重载脚本。
+- 编辑器 Play 用 `CopyTo`，不调用 `SetActiveRuntime`。
+- Stop 后重载脚本。`SetActiveRuntime` 只给 Hazel-Runtime 用。

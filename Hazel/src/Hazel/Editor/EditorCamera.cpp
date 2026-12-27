@@ -31,6 +31,14 @@ namespace Hazel {
 		UpdateView();
 	}
 
+	void EditorCamera::ResetInput()
+	{
+		m_InitialMousePosition = { Input::GetMouseX(), Input::GetMouseY() };
+		m_YawDelta = 0.0f;
+		m_PitchDelta = 0.0f;
+		m_PositionDelta = { 0.0f, 0.0f, 0.0f };
+	}
+
 	void EditorCamera::SetViewportSize(uint32_t width, uint32_t height)
 	{
 		if (width == 0 || height == 0)

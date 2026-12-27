@@ -73,12 +73,17 @@ namespace Hazel {
 
 	}
 
+	void Application::PollEvents()
+	{
+		glfwPollEvents();
+	}
+
 	void Application::Run() {
 		HZ_PROFILE_FUNCTION();
 
 		while (m_Running) {
 			HZ_PROFILE_SCOPE("RunLoop");
-			glfwPollEvents();
+			PollEvents();
 
 			float time = (float)glfwGetTime(); // TODO: use Platform::GetTime() instead of coupling to GLFW
 			Timestep timestep = time - m_LastFrameTime;

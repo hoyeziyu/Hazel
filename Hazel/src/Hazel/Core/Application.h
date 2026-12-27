@@ -19,6 +19,7 @@ namespace Hazel {
 		virtual ~Application();
 
 		void Run();
+		void PollEvents();
 
 		void OnEvent(Event& e);
 
@@ -28,6 +29,11 @@ namespace Hazel {
 		inline Window& GetWindow() { return *m_Window; }
 		inline static Application& Get() { return *s_Instance; }
 		inline static bool HasInstance() { return s_Instance != nullptr; }
+		static void PumpEvents()
+		{
+			if (s_Instance)
+				s_Instance->PollEvents();
+		}
 
 		void Close();
 

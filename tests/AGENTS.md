@@ -28,7 +28,7 @@ ctest --preset debug --output-on-failure
 | `MaterialTests` / `LightTests` / `MeshImportTests` | 材质、灯光、网格导入 |
 | `Physics2DTests` / `PhysicsTests` / `GameplayTests` | Box2D、Jolt、Fragile 组件 |
 | `NativeScriptTests` / `TypeScriptTests` / `ScriptRuntimeTests` | 脚本 |
-| `AudioTests` / `AnimationTests` / `RuntimeTests` | 音频、动画、Pack/Runtime |
+| `AudioTests` / `AnimationTests` / `RuntimeTests` | 音频、动画、Pack/Runtime、EditorAssetManager 复用 |
 
 `HAZEL_REPO_ROOT` 指向仓库根，方便加载 SampleProject。
 

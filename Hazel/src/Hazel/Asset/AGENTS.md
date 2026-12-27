@@ -1,6 +1,6 @@
 # Asset — 资产系统
 
-用 `AssetHandle` 引用资源。编辑器扫磁盘并写 `AssetRegistry.hzr`；Runtime / Play 从 `AssetPack.hap` 取。
+用 `AssetHandle` 引用资源。编辑器扫磁盘并写 `AssetRegistry.hzr`；Hazel-Runtime 从 `AssetPack.hap` 取。
 
 上级索引：**[`../../../AGENTS.md`](../../../AGENTS.md)** · 笔记 `docs/modern-hazel/module-05-asset-system.md`
 
@@ -44,8 +44,8 @@
 ## 流程
 
 ```
-Edit：ImportAsset / ScanAndRegisterAssets → EditorAssetManager::GetAsset
-Play / Runtime：AssetPack::Load → RuntimeAssetManager::GetAsset
+Edit / Editor Play：ImportAsset / ScanAndRegisterAssets → EditorAssetManager::GetAsset
+Hazel-Runtime：AssetPack::Load → RuntimeAssetManager::GetAsset
 ```
 
 `AssetManager::GetAsset<T>(handle)` 是场景组件取网格、材质、音频的入口。
@@ -56,4 +56,4 @@ Play / Runtime：AssetPack::Load → RuntimeAssetManager::GetAsset
 
 - 新资产类型：枚举、扩展名、Importer、Serializer、Pack 序列化、Content Browser。
 - 场景 YAML 里存的是 handle，不是路径。
-- Runtime 找不到 handle 时先查 Pack 是否在 Play / Build 时重新生成。
+- Runtime 找不到 handle 时先查 Pack 是否在 Build 时重新生成。

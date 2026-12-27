@@ -2,6 +2,7 @@
 #include "RuntimeAssetManager.h"
 
 #include "Hazel/Asset/AssetImporter.h"
+#include "Hazel/Core/Application.h"
 #include "Hazel/Scene/Scene.h"
 
 namespace Hazel {
@@ -26,11 +27,13 @@ namespace Hazel {
 		if (auto it = m_LoadedAssets.find(handle); it != m_LoadedAssets.end())
 			return it->second;
 
+		Application::PumpEvents();
 		Ref<Asset> asset = m_AssetPack->LoadAsset(m_ActiveScene, handle);
 		if (asset)
 		{
 			asset->Handle = handle;
 			m_LoadedAssets[handle] = asset;
+			Application::PumpEvents();
 		}
 		return asset;
 	}

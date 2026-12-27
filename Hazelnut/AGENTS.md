@@ -1,6 +1,6 @@
 # Hazelnut（编辑器）
 
-Hazel 编辑器，链接 `Hazel::Engine`。打开 `.hzproj`，编辑场景，Play 时走 AssetPack。
+Hazel 编辑器，链接 `Hazel::Engine`。打开 `.hzproj`，编辑场景，Play 时用 `CopyTo` 复制当前场景。
 
 上级索引：**[`../AGENTS.md`](../AGENTS.md)**
 
@@ -41,7 +41,7 @@ cd .\bin\Debug-windows-x86_64\Hazelnut
 - 场景：New / Open / Save As（`.hazel`）
 - Content Browser 浏览工程 `assets/`
 - Edit：`EditorCamera` + ImGuizmo（Q/W/E/R）
-- Play：`Alt+P` 或视口 Play/Stop。Play 前自动 Build Asset Pack，从 Pack 加载
+- Play：`Alt+P` 或视口 Play/Stop。Play 用 `CopyTo` 复制编辑场景，继续走 Editor 资产
 - Build 菜单：Asset Pack、SoundBank、TypeScript
 - 打开工程时编译 `assets/Scripts/tsconfig.json`（若存在）并加载 `Binaries/*.js`
 
@@ -51,18 +51,16 @@ cd .\bin\Debug-windows-x86_64\Hazelnut
 
 ```
 OnScenePlay
-  保存当前场景
-  AssetPack::CreateFromActiveProject
-  SetActiveRuntime
-  LoadScene → OnRuntimeStart
+  CopyTo 复制 m_EditorScene → m_RuntimeScene
+  OnRuntimeStart
 
 OnSceneStop
   OnRuntimeStop
-  SetActive（回到 Editor 资产）
+  丢弃 runtime 场景
   重载脚本
 ```
 
-Fragile Play 会锁定鼠标；**Esc** 解锁以便点 Stop。
+Play 会锁定鼠标；**Esc** 解锁以便点 Stop。
 
 ---
 

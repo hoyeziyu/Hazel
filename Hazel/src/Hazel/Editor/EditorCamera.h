@@ -14,6 +14,7 @@ namespace Hazel {
 
 		void SetActive(bool active) { m_IsActive = active; }
 		bool IsActive() const { return m_IsActive; }
+		void ResetInput();
 
 		void SetViewportSize(uint32_t width, uint32_t height);
 

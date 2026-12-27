@@ -3,6 +3,7 @@
 
 #include "Hazel/Asset/AssetExtensions.h"
 #include "Hazel/Asset/AssetImporter.h"
+#include "Hazel/Core/Application.h"
 #include "Hazel/Project/Project.h"
 
 #include <cerrno>
@@ -217,6 +218,7 @@ namespace Hazel {
 		if (metadata.Type == AssetType::Scene)
 			return nullptr;
 
+		Application::PumpEvents();
 		Ref<Asset> asset;
 		if (!AssetImporter::TryLoadData(metadata, asset) || !asset)
 			return nullptr;
@@ -224,6 +226,7 @@ namespace Hazel {
 		metadata.IsDataLoaded = true;
 		m_AssetRegistry.Set(metadata);
 		m_LoadedAssets[handle] = asset;
+		Application::PumpEvents();
 		return asset;
 	}
 
