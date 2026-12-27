@@ -4,7 +4,7 @@ declare namespace Hazel {
 	interface Vec4 { x: number; y: number; z: number; w: number; }
 
 	class Entity {
-		readonly ID: number;
+		readonly ID: string;
 		Tag: string;
 		Translation: Vec3;
 		Rotation: Vec3;

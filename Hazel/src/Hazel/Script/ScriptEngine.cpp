@@ -155,7 +155,7 @@ namespace Hazel {
 
 	static JSValue JsId(JSContext* context, JSValueConst, int, JSValueConst*)
 	{
-		return JS_NewFloat64(context, (double)s_CurrentEntity);
+		return MakeID(context, UUID(s_CurrentEntity));
 	}
 
 	static JSValue JsGetVec(JSContext* context, int component, int argc, JSValueConst* argv)
@@ -939,7 +939,7 @@ var Hazel = {
   register: function(name, ctor, fields) { Hazel._register(name, ctor, fields || []); }
 };
 function hazelID(entity) { return entity._id !== undefined ? entity._id : Hazel._id(); }
-Object.defineProperty(Hazel.Entity.prototype, "ID", { get: function() { return this._id !== undefined ? Number(this._id) : Hazel._id(); } });
+Object.defineProperty(Hazel.Entity.prototype, "ID", { get: function() { return this._id !== undefined ? this._id : Hazel._id(); } });
 Object.defineProperty(Hazel.Entity.prototype, "Tag", {
   get: function() { return Hazel._getTag(hazelID(this)); },
   set: function(value) { Hazel._setTag(String(value), hazelID(this)); }
@@ -1351,6 +1351,7 @@ Hazel.Entity.prototype.GetText = function() {
 			return object;
 		}
 
+		JS_SetPropertyStr(m_Host->Context, instance, "_id", MakeID(m_Host->Context, UUID(scriptEntityID)));
 		ApplyFields(m_Host->Context, instance, storage, entityUUID);
 		auto* handle = new JsHandle();
 		handle->EntityID = scriptEntityID;

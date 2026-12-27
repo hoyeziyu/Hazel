@@ -48,7 +48,7 @@ TimeScale
   → PhysicsScene::Step
   → AnimationSystem::Update
   → NativeScript OnCreate / OnUpdate
-  → TypeScript OnUpdate
+  → TypeScript OnUpdate（先快照实体，脚本里可以创建/销毁实体）
   → GameplayScene::Update
   → TextComponent → RuntimeHUD 世界标签
 ```

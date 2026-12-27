@@ -37,7 +37,9 @@ assets/Scripts/
 - 脚本 ID 是类全名的 FNV-1a 哈希，场景 YAML 写 `ScriptName`。
 - 打开工程或菜单 Build TypeScript 时编译；Runtime 只加载已有 `.js`。
 
-Play：`OnRuntimeStart` 构造 JS 对象、写入检查器字段、调 `OnCreate`；每帧 `OnUpdate(dt)`。
+Play：`OnRuntimeStart` 构造 JS 对象、写入 `_id` 与检查器字段、调 `OnCreate`；每帧 `OnUpdate(dt)`。
+
+实体 UUID 是 64 位整数，超过 JS `Number` 安全整数范围。脚本侧 `this.ID` / `Hazel._id()` 一律用十进制字符串，不要转成 `Number`。
 
 `hazel.d.ts` 暴露 Entity 变换、刚体、动画、音频、相机、文字，以及 `Hazel.Input` / `Scene` / `Audio` / `RuntimeHUD` / `Time`。
 

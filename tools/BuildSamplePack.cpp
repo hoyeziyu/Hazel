@@ -3,6 +3,7 @@
 #include "Hazel/Project/Project.h"
 #include "Hazel/Project/ProjectSerializer.h"
 #include "Hazel/Renderer/Renderer.h"
+#include "Hazel/Script/ScriptEngine.h"
 #include "Hazel/Serialization/AssetPack.h"
 
 #include <atomic>
@@ -54,6 +55,8 @@ int main(int argc, char** argv)
 	auto window = Hazel::Window::Create(props);
 	(void)window;
 	Hazel::Renderer::Init();
+	Hazel::ScriptEngine::GetMutable().Initialize(project);
+	Hazel::ScriptEngine::GetMutable().LoadProjectScripts();
 
 	const auto outputPath = project->GetAssetDirectory() / "AssetPack.hap";
 	std::cout << "Building pack to " << outputPath.string() << std::endl;
@@ -76,6 +79,7 @@ int main(int argc, char** argv)
 	else
 		std::cerr << "SoundBank not written (no SoundConfig wav references)" << std::endl;
 
+	Hazel::ScriptEngine::GetMutable().ShutdownHost();
 	Hazel::Renderer::Shutdown();
 	Hazel::Project::ClearActive();
 	return 0;

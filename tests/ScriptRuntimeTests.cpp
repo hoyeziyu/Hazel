@@ -131,6 +131,34 @@ Hazel.register("Sample.Xform", Xform, []);
 	EXPECT_NEAR(scale.z, 4.0f, 0.01f);
 }
 
+TEST_F(ScriptRuntimeFixture, TranslationWorksWithLargeEntityId)
+{
+	const char* source = R"JS(
+class Spawn extends Hazel.Entity {
+  OnCreate() {
+    var translation = this.Translation;
+    translation.z = translation.z - 1;
+    this.Translation = translation;
+  }
+}
+Hazel.register("Sample.Spawn", Spawn, []);
+)JS";
+	ASSERT_TRUE(Load("spawn.js", source));
+
+	auto scene = Hazel::CreateRef<Hazel::Scene>();
+	Scripts().SetCurrentScene(scene);
+	Hazel::Entity entity = Attach(scene, "Player", 16876354252294603920ull, "Sample.Spawn");
+	entity.GetComponent<Hazel::TransformComponent>().Translation = { 0.0f, 0.0f, -5.0f };
+
+	scene->OnRuntimeStart();
+	const glm::vec3 translation = entity.GetComponent<Hazel::TransformComponent>().Translation;
+	scene->OnRuntimeStop();
+
+	EXPECT_NEAR(translation.x, 0.0f, 0.01f);
+	EXPECT_NEAR(translation.y, 0.0f, 0.01f);
+	EXPECT_NEAR(translation.z, -6.0f, 0.01f);
+}
+
 TEST_F(ScriptRuntimeFixture, InspectorFieldsOverrideDefaults)
 {
 	ASSERT_TRUE(Load("fields.js", kFields));
@@ -400,6 +428,40 @@ TEST_F(ScriptRuntimeFixture, UnknownScriptIsSkippedOnDeserialize)
 
 	ASSERT_TRUE(found);
 	EXPECT_FALSE(found.HasComponent<Hazel::ScriptComponent>());
+}
+
+TEST_F(ScriptRuntimeFixture, LaterScriptStillUpdatesAfterEntityMutation)
+{
+	const char* source = R"JS(
+class Mutator extends Hazel.Entity {
+  OnUpdate(ts) {
+    var spawned = Hazel.Scene.CreateEntity("tmp");
+    if (spawned) Hazel.Scene.DestroyEntity(spawned);
+  }
+}
+class Survivor extends Hazel.Entity {
+  OnUpdate(ts) {
+    var translation = this.Translation;
+    translation.x = 9;
+    this.Translation = translation;
+  }
+}
+Hazel.register("Sample.Mutator", Mutator, []);
+Hazel.register("Sample.Survivor", Survivor, []);
+)JS";
+	ASSERT_TRUE(Load("mutate.js", source));
+
+	auto scene = Hazel::CreateRef<Hazel::Scene>();
+	Scripts().SetCurrentScene(scene);
+	Attach(scene, "Mutator", 31, "Sample.Mutator");
+	Hazel::Entity survivor = Attach(scene, "Survivor", 32, "Sample.Survivor");
+
+	scene->OnRuntimeStart();
+	scene->OnUpdateRuntime(Hazel::Timestep(0.016f));
+	const glm::vec3 translation = survivor.GetComponent<Hazel::TransformComponent>().Translation;
+	scene->OnRuntimeStop();
+
+	EXPECT_NEAR(translation.x, 9.0f, 0.01f);
 }
 
 TEST_F(ScriptRuntimeFixture, FindEntityByTagReadsTheOtherTransform)

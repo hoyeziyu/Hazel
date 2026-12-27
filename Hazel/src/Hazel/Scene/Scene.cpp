@@ -28,6 +28,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 
 #include <unordered_map>
+#include <vector>
 
 namespace Hazel {
 
@@ -382,15 +383,24 @@ namespace Hazel {
 			});
 		}
 
-		// TypeScript scripts
+		// TypeScript scripts. Snapshot first so OnUpdate can create or destroy entities.
 		{
 			const auto& scriptEngine = ScriptEngine::GetInstance();
-			m_Registry.view<ScriptComponent>().each([&](auto, ScriptComponent& sc) {
+			std::vector<entt::entity> scriptEntities;
+			for (auto entity : m_Registry.view<ScriptComponent>())
+				scriptEntities.push_back(entity);
+
+			for (auto entity : scriptEntities)
+			{
+				if (!m_Registry.valid(entity) || !m_Registry.all_of<ScriptComponent>(entity))
+					continue;
+
+				auto& sc = m_Registry.get<ScriptComponent>(entity);
 				if (!scriptEngine.IsValidScript(sc.ScriptID) || !sc.Instance.IsValid())
-					return;
+					continue;
 
 				sc.Instance.Invoke("OnUpdate", (float)ts);
-			});
+			}
 		}
 
 		GameplayScene::Update(*this, ts);
@@ -477,9 +487,16 @@ namespace Hazel {
 			scriptComponent.Instance = scriptEngine.Instantiate(idComponent.ID, m_ScriptStorage, (uint64_t)idComponent.ID);
 		}
 
+		std::vector<entt::entity> createdScripts;
 		for (auto entityID : view)
+			createdScripts.push_back(entityID);
+
+		for (auto entityID : createdScripts)
 		{
-			auto& scriptComponent = view.get<ScriptComponent>(entityID);
+			if (!m_Registry.valid(entityID) || !m_Registry.all_of<ScriptComponent>(entityID))
+				continue;
+
+			auto& scriptComponent = m_Registry.get<ScriptComponent>(entityID);
 			if (!scriptEngine.IsValidScript(scriptComponent.ScriptID) || !scriptComponent.Instance.IsValid())
 				continue;
 
