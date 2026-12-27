@@ -122,7 +122,7 @@ this.Translation = translation;
 
 `Rotator` 对 `Rotation` 同样处理。
 
-`this.ID` 仍用数字交出去，旧测试按数字比较。JS 的数字是双精度，超过 2^53 的整数不能精确表示。`FindEntityByTag`、`CreateEntity` 和检查器里的 Entity 字段走字符串 ID，脚本用 `Hazel.wrap(id)` 得到另一个实体，再读它的 `Translation`。不要用 `this.ID` 去比较一个完整的 64 位随机 UUID。
+实体 UUID 是 64 位整数，超过 JS `Number` 的安全整数范围。`this.ID`、`Hazel._id()`、`FindEntityByTag`、`CreateEntity` 和检查器里的 Entity 字段都用十进制字符串。脚本用 `Hazel.wrap(id)` 得到另一个实体，再读它的 `Translation`。不要把这些 ID 转成 `Number`。
 
 ## 登记和两个哈希
 

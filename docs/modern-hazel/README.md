@@ -31,7 +31,7 @@
 | M17 | miniaudio 基础 | ✅ 完成 | [module-17-miniaudio.md](./module-17-miniaudio.md) |
 | M18 | AnimationGraph 缩小版 | ✅ 完成 | [module-18-animation.md](./module-18-animation.md) |
 | M19–M22 | Runtime / SoundBank / Play-from-Pack | ✅ 完成 | [ROADMAP.md](./ROADMAP.md) |
-| M23 | LD51 关卡工程 | 进行中 | 工程在 `C:\project\cherno\HazelCusGame\LD51` |
+| M23 | LD51 关卡工程 | ✅ 完成 | [module-23-ld51.md](./module-23-ld51.md) |
 | Fragile | 导弹 + 第三人称 | ✅ 缩小版 | 工程在 `C:\project\cherno\HazelCusGame\Fragile`，见 [module-fragile-gameplay.md](./module-fragile-gameplay.md) |
 
 完整路线见 [ROADMAP.md](./ROADMAP.md)。

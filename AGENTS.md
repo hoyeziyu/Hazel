@@ -43,7 +43,7 @@ Hazel/                          # 仓库根
 ├── tools/
 ├── tests/
 ├── benchmarks/
-├── docs/modern-hazel/          # M1–M22 模块笔记
+├── docs/modern-hazel/          # M1–M23 模块笔记
 ├── vendor/                     # vcpkg、imgui、ImGuizmo、quickjs；勿改 vcpkg_installed
 ├── build/                      # CMake 生成文件
 ├── bin/<Config>-windows-x86_64/<ProjectName>/
@@ -186,7 +186,7 @@ Hazelnut.exe / Hazel-Runtime.exe / Sandbox.exe
 |------|------|
 | `README.md` | 依赖、构建、运行、打包 |
 | `Hazel/AGENTS.md` | 引擎模块索引 |
-| `docs/modern-hazel/` | M1–M22 与 Fragile 玩法笔记 |
+| `docs/modern-hazel/` | M1–M23 与 Fragile 玩法笔记 |
 | `../HazelCusGame/AGENTS.md` | Forest / Fragile / LD51 |
 
 ---
